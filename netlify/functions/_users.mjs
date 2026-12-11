@@ -1,8 +1,20 @@
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
-const STORE_NAME = 'pmp-workspace';
+const BASE_STORE_NAME = 'pmp-workspace';
 const USERS_KEY = 'users/catalog.json';
+
+export function getWorkspaceStoreName() {
+  const ctx = String(process.env.CONTEXT || '').trim().toLowerCase();
+  const branch = String(process.env.BRANCH || '').trim().toLowerCase();
+  if (!ctx || ctx === 'production') return BASE_STORE_NAME;
+  const suffix = (branch || ctx).replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'preview';
+  return `${BASE_STORE_NAME}-${suffix}`;
+}
+
+export function getWorkspaceStore() {
+  return getStore({ name: getWorkspaceStoreName(), consistency: 'strong' });
+}
 
 const USERNAME_RE = /^[a-zA-Z0-9._-]{2,32}$/;
 
@@ -126,7 +138,7 @@ async function saveUserCatalog(store, catalog) {
 }
 
 export async function listUsers() {
-  const store = getStore(STORE_NAME);
+  const store = getWorkspaceStore();
   const catalog = await getUserCatalog(store);
   return catalog.users.map(sanitizeUser);
 }
@@ -134,7 +146,7 @@ export async function listUsers() {
 export async function getUserByUsername(username) {
   const u = normalizeUsername(username).toLowerCase();
   if (!u) return null;
-  const store = getStore(STORE_NAME);
+  const store = getWorkspaceStore();
   const catalog = await getUserCatalog(store);
   const found = catalog.users.find((x) => String(x.username || '').toLowerCase() === u);
   return sanitizeUser(found);
@@ -143,7 +155,7 @@ export async function getUserByUsername(username) {
 export async function authenticateUser(username, password) {
   const u = normalizeUsername(username).toLowerCase();
   if (!u || !password) return null;
-  const store = getStore(STORE_NAME);
+  const store = getWorkspaceStore();
   const catalog = await getUserCatalog(store);
   const found = catalog.users.find((x) => String(x.username || '').toLowerCase() === u);
   if (!found) return null;
@@ -158,7 +170,7 @@ export async function createUser({ username, password, displayName = '', role = 
   const pErr = validatePassword(password);
   if (pErr) return { ok: false, status: 400, error: pErr };
 
-  const store = getStore(STORE_NAME);
+  const store = getWorkspaceStore();
   const catalog = await getUserCatalog(store);
   if (catalog.users.some((x) => String(x.username || '').toLowerCase() === cleanUser.toLowerCase())) {
     return { ok: false, status: 409, error: `账号「${cleanUser}」已存在` };
@@ -182,7 +194,7 @@ export async function updateUserPassword(username, newPassword, { displayName, r
   const target = normalizeUsername(username).toLowerCase();
   if (!target) return { ok: false, status: 400, error: '缺少账号参数' };
 
-  const store = getStore(STORE_NAME);
+  const store = getWorkspaceStore();
   const catalog = await getUserCatalog(store);
   const record = catalog.users.find((x) => String(x.username || '').toLowerCase() === target);
   if (!record) return { ok: false, status: 404, error: `账号「${username}」不存在` };
@@ -220,7 +232,7 @@ export async function deleteUser(username, actorUsername = '') {
     return { ok: false, status: 400, error: '不能删除当前正在登录的账号' };
   }
 
-  const store = getStore(STORE_NAME);
+  const store = getWorkspaceStore();
   const catalog = await getUserCatalog(store);
   const idx = catalog.users.findIndex((x) => String(x.username || '').toLowerCase() === target);
   if (idx < 0) return { ok: false, status: 404, error: `账号「${username}」不存在` };

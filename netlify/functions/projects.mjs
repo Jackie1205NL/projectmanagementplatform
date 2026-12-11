@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getStore } from '@netlify/blobs';
 import {
   CORS_HEADERS,
   jsonResponse,
   verifyTokenFromRequest
 } from './_auth.mjs';
+import { getWorkspaceStore } from './_users.mjs';
 
-const STORE_NAME = 'pmp-workspace';
 const INDEX_KEY = 'catalog/index.json';
 const DEFAULT_PROJECT_ID = 'pdms-trial-migration';
 
@@ -148,7 +147,7 @@ export default async (req) => {
 
   let store;
   try {
-    store = getStore(STORE_NAME);
+    store = getWorkspaceStore();
   } catch (err) {
     return jsonResponse(
       { ok: false, error: 'Netlify Blobs 存储未初始化', detail: err?.message || String(err) },
