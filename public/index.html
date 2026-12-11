@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>项目管理工作台 · Pharmaron</title>
+<title>项目管理工作台</title>
 <style>
   :root {
     --bg: #F4F7FB;
@@ -318,10 +318,60 @@
     display: flex; justify-content: flex-end; gap: 8px;
   }
   .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-wide { max-width: 680px; }
+
+  /* ==================== USER MANAGEMENT ==================== */
+  .um-notice {
+    padding: 9px 12px; border-radius: 8px; margin-bottom: 14px;
+    font-size: 12.2px; font-weight: 600; border: 1px solid transparent;
+  }
+  .um-notice.ok  { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-bd); }
+  .um-notice.err { background: var(--danger-bg); color: var(--danger); border-color: #FECDD3; }
+  .um-notice.info { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-bd); }
+
+  .um-section { margin-bottom: 18px; }
+  .um-section:last-child { margin-bottom: 0; }
+  .um-section-title {
+    font-size: 13px; font-weight: 800; color: var(--ink);
+    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .um-table-wrap {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .um-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .um-table th {
+    background: #F8FAFC; color: var(--ink-3); font-weight: 700; text-align: left;
+    padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 11.6px;
+  }
+  .um-table td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  .um-table tr:last-child td { border-bottom: none; }
+  .um-username { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+  .role-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: 11px; font-weight: 700; border: 1px solid transparent;
+  }
+  .role-admin  { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bd); }
+  .role-member { background: var(--subtle); color: var(--ink-2); border-color: var(--border); }
+  .self-badge {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 700; background: var(--primary-bg); color: var(--primary);
+  }
+  .um-card {
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+  }
+  .um-reset-card {
+    margin-top: 12px; background: var(--warn-bg); border: 1px solid var(--warn-bd);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .um-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   @media (max-width: 900px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .proj-grid { grid-template-columns: 1fr; }
+    .form-row-2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -334,7 +384,7 @@
       <div class="brand-logo">P</div>
       <div>
         <div class="login-title">项目管理工作台</div>
-        <div class="login-sub">Pharmaron 临床数字化项目协同与排期平台</div>
+        <div class="login-sub">个人多项目规划、排期与协作工作台</div>
       </div>
     </div>
 
@@ -342,8 +392,8 @@
 
     <form id="loginForm">
       <div class="form-group">
-        <label class="form-label" for="loginUser">通用账号</label>
-        <input type="text" class="form-input" id="loginUser" value="pharmaron" autocomplete="username" required placeholder="请输入账号">
+        <label class="form-label" for="loginUser">账号</label>
+        <input type="text" class="form-input" id="loginUser" autocomplete="username" required placeholder="请输入账号（如 admin）">
       </div>
       <div class="form-group">
         <label class="form-label" for="loginPass">密码</label>
@@ -351,7 +401,7 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="loginNick">协作昵称（可选，用于记录编辑人）</label>
-        <input type="text" class="form-input" id="loginNick" placeholder="例如：架构 / BDS / 徐钰（留空默认 pharmaron）">
+        <input type="text" class="form-input" id="loginNick" placeholder="例如：Jackie / 架构（留空默认账号名）">
       </div>
       <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
         <label class="form-check">
@@ -375,7 +425,7 @@
       <div class="brand-logo topbar-logo">P</div>
       <div>
         <div class="topbar-title">项目管理工作台</div>
-        <div class="topbar-sub">Pharmaron · 多项目协同管理 · 流程图 / 甘特图 / 工作表一体化</div>
+        <div class="topbar-sub">个人多项目规划与跟踪 · 流程图 / 甘特图 / 工作表一体化</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -383,7 +433,8 @@
         <span class="pill-dot"></span>
         <span id="cloudModeText">云端协同已连接</span>
       </span>
-      <span class="pill pill-user" id="userNamePill">👤 pharmaron</span>
+      <span class="pill pill-user" id="userNamePill">👤 admin</span>
+      <button class="btn btn-sm" id="openUserMgrBtn">👥 用户管理</button>
       <button class="btn btn-sm" id="refreshProjectsBtn">↻ 刷新数据</button>
       <button class="btn btn-sm" id="logoutBtn">退出登录</button>
     </div>
@@ -392,8 +443,8 @@
   <main class="container">
     <section class="hero">
       <div>
-        <h1>欢迎来到项目管理工作台</h1>
-        <p>统一管理各业务系统试运行、数据迁移、里程碑排期与跨系统依赖。团队成员登录后即可实时协同编辑，所有数据采用 Schema v2 结构化云端存储，并支持一键导出 JSON / CSV 用于分析。</p>
+        <h1>我的项目管理工作台</h1>
+        <p>统一管理各项目的流程架构、里程碑排期、任务拆解与跨模块依赖。支持多账号协作编辑，数据采用 Schema v2 结构化存储，随时一键导出 JSON / CSV。</p>
       </div>
       <div class="hero-actions">
         <button class="hero-btn solid" id="openNewProjBtn">+ 新建项目</button>
@@ -454,7 +505,7 @@
         <input type="hidden" id="pmEditId">
         <div class="form-group">
           <label class="form-label" for="pmName">项目名称 *</label>
-          <input type="text" class="form-input" id="pmName" required placeholder="例如：PDMS 试运行二期上线项目">
+          <input type="text" class="form-input" id="pmName" required placeholder="例如：二期系统上线项目">
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -473,7 +524,7 @@
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" for="pmOwner">负责人 / 团队</label>
-            <input type="text" class="form-input" id="pmOwner" placeholder="例如：PMO / 架构组">
+            <input type="text" class="form-input" id="pmOwner" placeholder="例如：Jackie / 项目组">
           </div>
           <div class="form-group">
             <label class="form-label" for="pmMilestone">目标里程碑</label>
@@ -482,7 +533,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="pmCategory">项目分类</label>
-          <input type="text" class="form-input" id="pmCategory" placeholder="例如：临床数字化 · 灰度与试运行">
+          <input type="text" class="form-input" id="pmCategory" placeholder="例如：系统建设 · 灰度与试运行">
         </div>
         <div class="form-group" id="pmTemplateGroup">
           <label class="form-label" for="pmTemplate">初始模板</label>
@@ -501,6 +552,134 @@
         <button type="submit" class="btn btn-primary" id="saveProjModalBtn">确认保存</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ==================== USER MANAGEMENT MODAL ==================== -->
+<div class="modal-backdrop hidden" id="userModalBackdrop">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title" id="userModalTitle">👥 用户管理</div>
+      <button class="btn btn-sm" id="closeUserModalBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="um-notice hidden" id="userMgrNotice"></div>
+
+      <!-- Admin Full Management Panel -->
+      <div id="userAdminPanel" class="hidden">
+        <div class="um-section">
+          <div class="um-section-title">
+            <span>平台账号列表</span>
+            <span style="font-size:11.6px; color:var(--ink-3); font-weight:600;" id="userCountHint">共 0 个账号</span>
+          </div>
+          <div class="um-table-wrap">
+            <table class="um-table">
+              <thead>
+                <tr>
+                  <th>账号</th>
+                  <th>显示名称</th>
+                  <th>角色</th>
+                  <th>更新时间</th>
+                  <th style="width:146px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Inline Reset Password Card -->
+          <div class="um-reset-card hidden" id="userResetPwdCard">
+            <div style="font-size:12.6px; font-weight:800; color:var(--warn); margin-bottom:10px;">
+              修改账号 <span class="um-username" id="resetPwdTargetLabel"></span> 的密码
+            </div>
+            <form id="adminResetPwdForm">
+              <input type="hidden" id="resetPwdUsername">
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom:10px;">
+                  <label class="form-label" for="resetPwdNew">新密码（至少 4 位）*</label>
+                  <input type="password" class="form-input" id="resetPwdNew" minlength="4" maxlength="64" required placeholder="输入新密码">
+                </div>
+                <div class="form-group" style="margin-bottom:10px;">
+                  <label class="form-label" for="resetPwdConfirm">确认新密码 *</label>
+                  <input type="password" class="form-input" id="resetPwdConfirm" minlength="4" maxlength="64" required placeholder="再次输入新密码">
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-sm" id="cancelResetPwdBtn">取消</button>
+                <button type="submit" class="btn btn-sm btn-primary" id="saveResetPwdBtn">确认修改密码</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="um-section">
+          <div class="um-section-title"><span>新增用户</span></div>
+          <div class="um-card">
+            <form id="createUserForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="nuUsername">登录账号 *</label>
+                  <input type="text" class="form-input" id="nuUsername" required pattern="[A-Za-z0-9._\-]{2,32}" placeholder="2-32位字母/数字/._-">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nuDisplayName">显示名称（可选）</label>
+                  <input type="text" class="form-input" id="nuDisplayName" maxlength="32" placeholder="留空默认与账号一致">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="nuPassword">初始密码（至少 4 位）*</label>
+                  <input type="password" class="form-input" id="nuPassword" minlength="4" maxlength="64" required placeholder="请输入初始密码">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="nuRole">账号角色</label>
+                  <select class="form-select" id="nuRole">
+                    <option value="member">普通成员（可编辑项目、改自己密码）</option>
+                    <option value="admin">管理员（可增删用户、重置所有密码）</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary" id="createUserSubmitBtn">+ 添加用户</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member Self-Service Password Panel -->
+      <div id="userMemberPanel" class="hidden">
+        <div class="um-notice info" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span>当前为普通成员账号，可修改自己的密码；如需增删用户或重置他人密码，请使用 <strong>admin</strong> 管理员账号登录。</span>
+          <button type="button" class="btn btn-sm" id="switchToAdminBtn">切换账号</button>
+        </div>
+        <div class="um-card">
+          <div class="um-section-title"><span>修改我的密码</span></div>
+          <form id="selfChangePwdForm">
+            <div class="form-group">
+              <label class="form-label" for="selfCurPwd">当前密码 *</label>
+              <input type="password" class="form-input" id="selfCurPwd" required placeholder="请输入当前密码">
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="selfNewPwd">新密码（至少 4 位）*</label>
+                <input type="password" class="form-input" id="selfNewPwd" minlength="4" maxlength="64" required placeholder="请输入新密码">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="selfConfirmPwd">确认新密码 *</label>
+                <input type="password" class="form-input" id="selfConfirmPwd" minlength="4" maxlength="64" required placeholder="再次输入新密码">
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="selfChangePwdBtn">保存新密码</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="closeUserModalFootBtn">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -543,13 +722,17 @@
     } else {
       loginErrBox.classList.add('hidden');
     }
-    document.getElementById('loginPass').focus();
+    const userEl = document.getElementById('loginUser');
+    if (userEl && !userEl.value.trim()) userEl.focus();
+    else document.getElementById('loginPass').focus();
   }
 
   async function showDashboard(session) {
     loginView.classList.add('hidden');
     dashboardView.classList.remove('hidden');
-    document.getElementById('userNamePill').textContent = `👤 ${session.user.displayName || session.user.username}`;
+    const nameLabel = session.user.displayName || session.user.username;
+    const roleSuffix = (session.user.role === 'admin' && nameLabel !== '管理员') ? ' · 管理员' : '';
+    document.getElementById('userNamePill').textContent = `👤 ${nameLabel}${roleSuffix}`;
     await refreshProjects();
   }
 
@@ -666,7 +849,7 @@
           </div>
           <div class="proj-foot">
             <div class="proj-meta-time">
-              Rev #${p.revision || 1} · ${escapeHtml(updatedStr)} · ${escapeHtml(p.updatedBy || 'pharmaron')}
+              Rev #${p.revision || 1} · ${escapeHtml(updatedStr)} · ${escapeHtml(p.updatedBy || 'admin')}
             </div>
             <div class="proj-actions">
               <button class="btn btn-sm" data-export-proj="${escapeAttr(p.id)}" title="导出 Schema v2 JSON">导出 JSON</button>
@@ -722,7 +905,7 @@
     document.getElementById('pmStatus').value = editProj ? (editProj.status || '进行中') : '进行中';
     document.getElementById('pmOwner').value = editProj ? (editProj.owner || '') : '';
     document.getElementById('pmMilestone').value = editProj ? (editProj.targetMilestone || '') : '';
-    document.getElementById('pmCategory').value = editProj ? (editProj.category || '') : '临床数字化';
+    document.getElementById('pmCategory').value = editProj ? (editProj.category || '') : '项目管理';
     document.getElementById('pmDesc').value = editProj ? (editProj.description || '') : '';
     document.getElementById('pmTemplateGroup').classList.toggle('hidden', !!editProj);
     modalBackdrop.classList.remove('hidden');
@@ -800,7 +983,7 @@
               code: `PMP-${String(allProjects.length + 1).padStart(3, '0')}`,
               category: 'JSON 导入项目',
               status: '进行中',
-              owner: PMPClient.getSession()?.user?.displayName || 'pharmaron',
+              owner: PMPClient.getSession()?.user?.displayName || 'admin',
               targetMilestone: '',
               description: `由旧版工作表 JSON（${file.name}）自动升级为 Schema v2 导入。`,
               templateType: 'generic'
@@ -837,6 +1020,203 @@
 
   document.getElementById('refreshProjectsBtn').addEventListener('click', refreshProjects);
   document.getElementById('logoutBtn').addEventListener('click', () => PMPClient.logout());
+
+  // ==================== USER MANAGEMENT MODAL LOGIC ====================
+  const userModalBackdrop = document.getElementById('userModalBackdrop');
+  const userMgrNotice = document.getElementById('userMgrNotice');
+  const userAdminPanel = document.getElementById('userAdminPanel');
+  const userMemberPanel = document.getElementById('userMemberPanel');
+  const userTableBody = document.getElementById('userTableBody');
+  const userResetPwdCard = document.getElementById('userResetPwdCard');
+
+  let managedUsers = [];
+  let currentAuthUser = null;
+
+  function showUserNotice(msg, type = 'ok') {
+    userMgrNotice.textContent = msg;
+    userMgrNotice.className = `um-notice ${type}`;
+  }
+  function hideUserNotice() {
+    userMgrNotice.className = 'um-notice hidden';
+  }
+  function closeResetPwdCard() {
+    userResetPwdCard.classList.add('hidden');
+    document.getElementById('adminResetPwdForm').reset();
+  }
+  function closeUserModal() {
+    userModalBackdrop.classList.add('hidden');
+    closeResetPwdCard();
+    hideUserNotice();
+  }
+
+  async function refreshUserList() {
+    const res = await PMPClient.listUsers();
+    managedUsers = res.users || [];
+    currentAuthUser = res.currentUser || PMPClient.getSession()?.user || null;
+    updateModePill(res.mode);
+
+    if (res.isAdmin) {
+      document.getElementById('userModalTitle').textContent = '👥 用户管理';
+      userAdminPanel.classList.remove('hidden');
+      userMemberPanel.classList.add('hidden');
+      renderUserTable();
+    } else {
+      document.getElementById('userModalTitle').textContent = '🔐 账号与密码设置';
+      userAdminPanel.classList.add('hidden');
+      userMemberPanel.classList.remove('hidden');
+    }
+  }
+
+  function renderUserTable() {
+    document.getElementById('userCountHint').textContent = `共 ${managedUsers.length} 个账号`;
+    const adminCount = managedUsers.filter((u) => u.role === 'admin').length;
+    const curName = String(currentAuthUser?.username || '').toLowerCase();
+
+    userTableBody.innerHTML = managedUsers.map((u) => {
+      const isSelf = String(u.username || '').toLowerCase() === curName;
+      const isLastAdmin = u.role === 'admin' && adminCount <= 1;
+      const disableDel = isSelf || isLastAdmin;
+      const delTitle = isSelf ? '不能删除当前登录账号' : (isLastAdmin ? '至少保留一个管理员账号' : '删除该用户');
+      const roleCls = u.role === 'admin' ? 'role-admin' : 'role-member';
+      const roleText = u.role === 'admin' ? '管理员' : '普通成员';
+      const updated = u.updatedAt ? PMPSchema.formatTimeDisplay(u.updatedAt) : '-';
+
+      return `
+        <tr>
+          <td>
+            <span class="um-username">${escapeHtml(u.username)}</span>
+            ${isSelf ? '<span class="self-badge">当前</span>' : ''}
+          </td>
+          <td>${escapeHtml(u.displayName || u.username)}</td>
+          <td><span class="role-badge ${roleCls}">${roleText}</span></td>
+          <td style="color:var(--ink-3); font-size:11.8px;">${escapeHtml(updated)}</td>
+          <td>
+            <div class="um-actions">
+              <button type="button" class="btn btn-sm" data-reset-user="${escapeAttr(u.username)}">改密码</button>
+              <button type="button" class="btn btn-sm btn-danger-ghost" data-del-user="${escapeAttr(u.username)}" ${disableDel ? 'disabled' : ''} title="${escapeAttr(delTitle)}">删除</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    userTableBody.querySelectorAll('[data-reset-user]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const uname = btn.dataset.resetUser;
+        document.getElementById('resetPwdUsername').value = uname;
+        document.getElementById('resetPwdTargetLabel').textContent = uname;
+        document.getElementById('resetPwdNew').value = '';
+        document.getElementById('resetPwdConfirm').value = '';
+        userResetPwdCard.classList.remove('hidden');
+        document.getElementById('resetPwdNew').focus();
+      });
+    });
+
+    userTableBody.querySelectorAll('[data-del-user]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const uname = btn.dataset.delUser;
+        if (!confirm(`确定删除账号「${uname}」吗？删除后该账号将无法登录。`)) return;
+        hideUserNotice();
+        try {
+          await PMPClient.deleteUser(uname);
+          closeResetPwdCard();
+          await refreshUserList();
+          showUserNotice(`已删除账号「${uname}」`, 'ok');
+        } catch (err) {
+          showUserNotice(err.message || '删除失败', 'err');
+        }
+      });
+    });
+  }
+
+  document.getElementById('openUserMgrBtn').addEventListener('click', async () => {
+    hideUserNotice();
+    closeResetPwdCard();
+    userModalBackdrop.classList.remove('hidden');
+    try {
+      await refreshUserList();
+    } catch (err) {
+      showUserNotice('加载用户列表失败：' + (err.message || err), 'err');
+    }
+  });
+  document.getElementById('closeUserModalBtn').addEventListener('click', closeUserModal);
+  document.getElementById('closeUserModalFootBtn').addEventListener('click', closeUserModal);
+  document.getElementById('cancelResetPwdBtn').addEventListener('click', closeResetPwdCard);
+  userModalBackdrop.addEventListener('click', (e) => { if (e.target === userModalBackdrop) closeUserModal(); });
+
+  document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideUserNotice();
+    const btn = document.getElementById('createUserSubmitBtn');
+    const username = document.getElementById('nuUsername').value.trim();
+    const displayName = document.getElementById('nuDisplayName').value.trim();
+    const password = document.getElementById('nuPassword').value;
+    const role = document.getElementById('nuRole').value;
+    btn.disabled = true;
+    try {
+      await PMPClient.createUser({ username, displayName, password, role });
+      e.target.reset();
+      await refreshUserList();
+      showUserNotice(`已新增用户「${username}」`, 'ok');
+    } catch (err) {
+      showUserNotice(err.message || '新增用户失败', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('adminResetPwdForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideUserNotice();
+    const uname = document.getElementById('resetPwdUsername').value.trim();
+    const newPassword = document.getElementById('resetPwdNew').value;
+    const confirmPwd = document.getElementById('resetPwdConfirm').value;
+    if (newPassword !== confirmPwd) {
+      showUserNotice('两次输入的新密码不一致', 'err');
+      return;
+    }
+    const btn = document.getElementById('saveResetPwdBtn');
+    btn.disabled = true;
+    try {
+      await PMPClient.changePassword({ username: uname, newPassword });
+      closeResetPwdCard();
+      await refreshUserList();
+      showUserNotice(`账号「${uname}」的密码已更新`, 'ok');
+    } catch (err) {
+      showUserNotice(err.message || '修改密码失败', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('selfChangePwdForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideUserNotice();
+    const currentPassword = document.getElementById('selfCurPwd').value;
+    const newPassword = document.getElementById('selfNewPwd').value;
+    const confirmPwd = document.getElementById('selfConfirmPwd').value;
+    if (newPassword !== confirmPwd) {
+      showUserNotice('两次输入的新密码不一致', 'err');
+      return;
+    }
+    const btn = document.getElementById('selfChangePwdBtn');
+    btn.disabled = true;
+    try {
+      const me = PMPClient.getSession()?.user?.username;
+      await PMPClient.changePassword({ username: me, currentPassword, newPassword });
+      e.target.reset();
+      showUserNotice('密码修改成功，下次登录请使用新密码', 'ok');
+    } catch (err) {
+      showUserNotice(err.message || '修改密码失败', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('switchToAdminBtn').addEventListener('click', () => {
+    closeUserModal();
+    PMPClient.logout();
+  });
 
   // Login submission
   loginForm.addEventListener('submit', async (e) => {

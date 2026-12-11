@@ -1,14 +1,10 @@
 import crypto from 'node:crypto';
 
-const DEFAULT_USER = 'pharmaron';
-const DEFAULT_PASS = '123456';
-const DEFAULT_SECRET = 'pmp-pharmaron-pdms-netlify-v2-secret-2026';
+const DEFAULT_SECRET = 'pmp-workspace-netlify-v2-secret-2026';
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export function getAuthConfig() {
   return {
-    username: process.env.PMP_USERNAME || DEFAULT_USER,
-    password: process.env.PMP_PASSWORD || DEFAULT_PASS,
     secret: process.env.PMP_AUTH_SECRET || process.env.SITE_ID || DEFAULT_SECRET
   };
 }
@@ -18,12 +14,6 @@ function safeEqual(a, b) {
   const bufB = Buffer.from(String(b || ''), 'utf8');
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
-}
-
-export function verifyCredentials(username, password) {
-  const cfg = getAuthConfig();
-  return safeEqual(String(username || '').trim(), cfg.username)
-    && safeEqual(String(password || ''), cfg.password);
 }
 
 function b64urlEncode(str) {
@@ -50,12 +40,13 @@ function sign(payloadB64, secret) {
     .replace(/\//g, '_');
 }
 
-export function issueToken(username, displayName = '') {
+export function issueToken(username, displayName = '', role = 'member') {
   const cfg = getAuthConfig();
   const now = Date.now();
   const payload = {
     sub: username,
     name: String(displayName || username).trim().slice(0, 32) || username,
+    role: role === 'admin' ? 'admin' : 'member',
     iat: now,
     exp: now + TOKEN_TTL_MS
   };
@@ -63,7 +54,7 @@ export function issueToken(username, displayName = '') {
   const sig = sign(payloadB64, cfg.secret);
   return {
     token: `${payloadB64}.${sig}`,
-    user: { username: payload.sub, displayName: payload.name },
+    user: { username: payload.sub, displayName: payload.name, role: payload.role },
     expiresAt: new Date(payload.exp).toISOString()
   };
 }
@@ -82,7 +73,11 @@ export function verifyTokenFromRequest(req) {
   try {
     const payload = JSON.parse(b64urlDecode(payloadB64));
     if (!payload || !payload.sub || !payload.exp || Date.now() > payload.exp) return null;
-    return { username: payload.sub, displayName: payload.name || payload.sub };
+    return {
+      username: payload.sub,
+      displayName: payload.name || payload.sub,
+      role: payload.role === 'admin' ? 'admin' : 'member'
+    };
   } catch {
     return null;
   }

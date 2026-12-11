@@ -1,11 +1,13 @@
-/* Shared Authentication & Cloud Storage Client (Netlify Functions + Local Preview Fallback) */
+/* Shared Authentication, User Management & Cloud Storage Client (Netlify Functions + Local Preview Fallback) */
 (function (global) {
   'use strict';
 
   const SESSION_KEY = 'pmp_auth_session_v2';
   const LOCAL_CATALOG_KEY = 'pmp_local_catalog_v2';
   const LOCAL_DOC_PREFIX = 'pmp_local_doc_v2:';
+  const LOCAL_USERS_KEY = 'pmp_local_users_v2';
   const DEFAULT_PROJECT_ID = 'pdms-trial-migration';
+  const USERNAME_RE = /^[a-zA-Z0-9._-]{2,32}$/;
 
   let detectedMode = null; // 'cloud' | 'local'
 
@@ -34,6 +36,18 @@
     } catch {
       sessionStorage.setItem(SESSION_KEY, raw);
     }
+  }
+
+  function updateSessionUser(patch) {
+    const sess = getSession();
+    if (!sess) return null;
+    const remember = !!localStorage.getItem(SESSION_KEY);
+    const next = {
+      ...sess,
+      user: { ...(sess.user || {}), ...patch }
+    };
+    saveSession(next, remember);
+    return next;
   }
 
   function clearSession() {
@@ -73,7 +87,7 @@
       throw err;
     }
     const ct = resp.headers.get('content-type') || '';
-    // Static servers without Netlify Functions return 404 HTML for /api/*
+    // Static servers without Netlify Functions return 404/501 HTML for /api/*
     if (!ct.includes('application/json')) {
       const err = new Error('API_NOT_DEPLOYED');
       err.isNetworkFallback = true;
@@ -90,11 +104,119 @@
     return data;
   }
 
+  // ==================== LOCAL PREVIEW USER STORE ====================
+  function randomHex(len = 16) {
+    try {
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      return Math.random().toString(16).slice(2) + Date.now().toString(16);
+    }
+  }
+
+  function fallbackHash(str) {
+    let h1 = 0xdeadbeef ^ str.length;
+    let h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  async function hashLocalPassword(password, salt = null) {
+    const s = salt || randomHex(12);
+    const input = `${s}:${String(password || '')}`;
+    if (global.crypto && global.crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const buf = await global.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+      const hex = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+      return `sha256$${s}$${hex}`;
+    }
+    return `fb$${s}$${fallbackHash(input)}`;
+  }
+
+  async function verifyLocalPassword(password, storedHash) {
+    if (!storedHash || typeof storedHash !== 'string') return false;
+    const parts = storedHash.split('$');
+    if (parts.length !== 3) return false;
+    const [alg, salt] = parts;
+    if (alg === 'sha256') {
+      const expected = await hashLocalPassword(password, salt);
+      return expected === storedHash;
+    }
+    if (alg === 'fb') {
+      const input = `${salt}:${String(password || '')}`;
+      return `fb$${salt}$${fallbackHash(input)}` === storedHash;
+    }
+    return false;
+  }
+
+  function sanitizeUserRecord(u) {
+    if (!u) return null;
+    return {
+      username: u.username,
+      displayName: u.displayName || u.username,
+      role: u.role === 'admin' ? 'admin' : 'member',
+      createdAt: u.createdAt || null,
+      updatedAt: u.updatedAt || null
+    };
+  }
+
+  async function ensureLocalUsersSeeded() {
+    let catalog = null;
+    try {
+      const raw = localStorage.getItem(LOCAL_USERS_KEY);
+      if (raw) catalog = JSON.parse(raw);
+    } catch {}
+    if (!catalog || !Array.isArray(catalog.users) || catalog.users.length === 0) {
+      const now = new Date().toISOString();
+      const users = [
+        {
+          username: 'admin',
+          displayName: '管理员',
+          role: 'admin',
+          passwordHash: await hashLocalPassword('123456'),
+          createdAt: now,
+          updatedAt: now
+        },
+        {
+          username: 'pharmaron',
+          displayName: 'pharmaron',
+          role: 'member',
+          passwordHash: await hashLocalPassword('123456'),
+          createdAt: now,
+          updatedAt: now
+        },
+        {
+          username: 'pharmaronrpm',
+          displayName: 'pharmaronrpm',
+          role: 'member',
+          passwordHash: await hashLocalPassword('123456'),
+          createdAt: now,
+          updatedAt: now
+        }
+      ];
+      catalog = { schemaVersion: 1, updatedAt: now, users };
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(catalog));
+    }
+    return catalog;
+  }
+
+  function saveLocalUsersCatalog(catalog) {
+    catalog.updatedAt = new Date().toISOString();
+    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(catalog));
+    return catalog;
+  }
+
   // ==================== AUTH ====================
   async function login(username, password, displayName = '', remember = true) {
     const u = String(username || '').trim();
     const p = String(password || '');
-    const dn = String(displayName || '').trim() || u;
+    const dn = String(displayName || '').trim();
 
     try {
       const res = await apiFetch('/api/auth', {
@@ -115,10 +237,16 @@
         return { ok: false, error: err.message || '账号或密码不正确' };
       }
       // Graceful local preview auth when running without Netlify Functions
-      if (u === 'pharmaron' && p === '123456') {
+      const catalog = await ensureLocalUsersSeeded();
+      const found = catalog.users.find((x) => String(x.username || '').toLowerCase() === u.toLowerCase());
+      if (found && await verifyLocalPassword(p, found.passwordHash)) {
         const sess = {
           token: 'local-preview-token',
-          user: { username: u, displayName: dn },
+          user: {
+            username: found.username,
+            displayName: dn || found.displayName || found.username,
+            role: found.role === 'admin' ? 'admin' : 'member'
+          },
           expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
           mode: 'local'
         };
@@ -126,7 +254,7 @@
         saveSession(sess, remember);
         return { ok: true, session: sess, mode: 'local' };
       }
-      return { ok: false, error: '账号或密码不正确（默认账号：pharmaron）' };
+      return { ok: false, error: '账号或密码不正确' };
     }
   }
 
@@ -135,16 +263,43 @@
     if (!sess) return null;
     if (sess.mode === 'local' || isLocalFileProtocol()) {
       detectedMode = 'local';
-      return sess;
+      const catalog = await ensureLocalUsersSeeded();
+      const found = catalog.users.find(
+        (x) => String(x.username || '').toLowerCase() === String(sess.user?.username || '').toLowerCase()
+      );
+      if (!found) {
+        clearSession();
+        return null;
+      }
+      const enriched = updateSessionUser({
+        username: found.username,
+        displayName: sess.user?.displayName || found.displayName || found.username,
+        role: found.role === 'admin' ? 'admin' : 'member'
+      });
+      return enriched || sess;
     }
     try {
       const res = await apiFetch('/api/auth', { method: 'GET' });
       detectedMode = 'cloud';
-      return { ...sess, user: res.user, mode: 'cloud' };
+      const updated = updateSessionUser(res.user);
+      return { ...(updated || sess), user: res.user, mode: 'cloud' };
     } catch (err) {
       if (err.isNetworkFallback) {
         detectedMode = 'local';
-        return { ...sess, mode: 'local' };
+        const catalog = await ensureLocalUsersSeeded();
+        const found = catalog.users.find(
+          (x) => String(x.username || '').toLowerCase() === String(sess.user?.username || '').toLowerCase()
+        );
+        if (!found) {
+          clearSession();
+          return null;
+        }
+        const enriched = updateSessionUser({
+          username: found.username,
+          displayName: sess.user?.displayName || found.displayName || found.username,
+          role: found.role === 'admin' ? 'admin' : 'member'
+        });
+        return { ...(enriched || sess), mode: 'local' };
       }
       if (err.status === 401) {
         clearSession();
@@ -157,6 +312,170 @@
   function logout() {
     clearSession();
     window.location.href = 'index.html';
+  }
+
+  // ==================== USER MANAGEMENT API ====================
+  async function listUsers() {
+    try {
+      const res = await apiFetch('/api/users', { method: 'GET' });
+      return {
+        users: res.users || [],
+        isAdmin: !!res.isAdmin,
+        currentUser: res.currentUser,
+        mode: 'cloud'
+      };
+    } catch (err) {
+      if (!err.isNetworkFallback) throw err;
+      detectedMode = 'local';
+      const sess = getSession();
+      if (!sess?.user?.username) throw new Error('未登录或会话已过期');
+      const catalog = await ensureLocalUsersSeeded();
+      const current = catalog.users.find(
+        (x) => String(x.username || '').toLowerCase() === String(sess.user.username).toLowerCase()
+      );
+      if (!current) throw new Error('当前账号已失效，请重新登录');
+      const currentSanitized = sanitizeUserRecord(current);
+      const isAdmin = currentSanitized.role === 'admin';
+      return {
+        users: isAdmin ? catalog.users.map(sanitizeUserRecord) : [currentSanitized],
+        isAdmin,
+        currentUser: currentSanitized,
+        mode: 'local'
+      };
+    }
+  }
+
+  async function createUser({ username, password, displayName = '', role = 'member' }) {
+    try {
+      const res = await apiFetch('/api/users', {
+        method: 'POST',
+        body: JSON.stringify({ username, password, displayName, role })
+      });
+      return { ok: true, user: res.user, mode: 'cloud' };
+    } catch (err) {
+      if (!err.isNetworkFallback) throw err;
+      detectedMode = 'local';
+      const sess = getSession();
+      const catalog = await ensureLocalUsersSeeded();
+      const actor = catalog.users.find(
+        (x) => String(x.username || '').toLowerCase() === String(sess?.user?.username || '').toLowerCase()
+      );
+      if (!actor || actor.role !== 'admin') throw new Error('仅管理员可执行新增用户操作');
+
+      const cleanUser = String(username || '').trim();
+      if (!USERNAME_RE.test(cleanUser)) {
+        throw new Error('账号仅支持 2-32 位字母、数字、点、下划线或连字符');
+      }
+      const p = String(password || '');
+      if (p.length < 4 || p.length > 64) {
+        throw new Error('密码长度需在 4-64 位之间');
+      }
+      if (catalog.users.some((x) => String(x.username || '').toLowerCase() === cleanUser.toLowerCase())) {
+        throw new Error(`账号「${cleanUser}」已存在`);
+      }
+
+      const now = new Date().toISOString();
+      const record = {
+        username: cleanUser,
+        displayName: String(displayName || '').trim().slice(0, 32) || cleanUser,
+        role: role === 'admin' ? 'admin' : 'member',
+        passwordHash: await hashLocalPassword(p),
+        createdAt: now,
+        updatedAt: now
+      };
+      catalog.users.push(record);
+      saveLocalUsersCatalog(catalog);
+      return { ok: true, user: sanitizeUserRecord(record), mode: 'local' };
+    }
+  }
+
+  async function changePassword({ username, newPassword, currentPassword = '', displayName, role }) {
+    try {
+      const res = await apiFetch('/api/users', {
+        method: 'PUT',
+        body: JSON.stringify({ username, newPassword, currentPassword, displayName, role })
+      });
+      return { ok: true, user: res.user, mode: 'cloud' };
+    } catch (err) {
+      if (!err.isNetworkFallback) throw err;
+      detectedMode = 'local';
+      const sess = getSession();
+      const catalog = await ensureLocalUsersSeeded();
+      const actor = catalog.users.find(
+        (x) => String(x.username || '').toLowerCase() === String(sess?.user?.username || '').toLowerCase()
+      );
+      if (!actor) throw new Error('当前账号已失效，请重新登录');
+
+      const targetName = String(username || actor.username).trim().toLowerCase();
+      const isSelf = targetName === actor.username.toLowerCase();
+      const isAdmin = actor.role === 'admin';
+
+      if (!isAdmin && !isSelf) throw new Error('普通用户仅支持修改自己的密码');
+
+      const target = catalog.users.find((x) => String(x.username || '').toLowerCase() === targetName);
+      if (!target) throw new Error(`账号「${username}」不存在`);
+
+      if (!isAdmin) {
+        const okCur = await verifyLocalPassword(currentPassword, target.passwordHash);
+        if (!okCur) throw new Error('当前密码不正确');
+      }
+
+      if (newPassword !== undefined && newPassword !== null && String(newPassword) !== '') {
+        const p = String(newPassword);
+        if (p.length < 4 || p.length > 64) throw new Error('密码长度需在 4-64 位之间');
+        target.passwordHash = await hashLocalPassword(p);
+      }
+
+      if (isAdmin && displayName !== undefined) {
+        target.displayName = String(displayName || '').trim().slice(0, 32) || target.username;
+      }
+      if (isAdmin && role !== undefined) {
+        const nextRole = role === 'admin' ? 'admin' : 'member';
+        if (target.role === 'admin' && nextRole !== 'admin') {
+          const adminCnt = catalog.users.filter((x) => x.role === 'admin').length;
+          if (adminCnt <= 1) throw new Error('系统至少需要保留一名管理员账号');
+        }
+        target.role = nextRole;
+      }
+
+      target.updatedAt = new Date().toISOString();
+      saveLocalUsersCatalog(catalog);
+      return { ok: true, user: sanitizeUserRecord(target), mode: 'local' };
+    }
+  }
+
+  async function deleteUser(username) {
+    try {
+      const res = await apiFetch(`/api/users?username=${encodeURIComponent(username)}`, {
+        method: 'DELETE'
+      });
+      return { ok: true, deletedUsername: res.deletedUsername, mode: 'cloud' };
+    } catch (err) {
+      if (!err.isNetworkFallback) throw err;
+      detectedMode = 'local';
+      const sess = getSession();
+      const catalog = await ensureLocalUsersSeeded();
+      const actor = catalog.users.find(
+        (x) => String(x.username || '').toLowerCase() === String(sess?.user?.username || '').toLowerCase()
+      );
+      if (!actor || actor.role !== 'admin') throw new Error('仅管理员可执行删除用户操作');
+
+      const targetName = String(username || '').trim().toLowerCase();
+      if (targetName === actor.username.toLowerCase()) {
+        throw new Error('不能删除当前正在登录的账号');
+      }
+      const idx = catalog.users.findIndex((x) => String(x.username || '').toLowerCase() === targetName);
+      if (idx < 0) throw new Error(`账号「${username}」不存在`);
+
+      const target = catalog.users[idx];
+      if (target.role === 'admin') {
+        const adminCnt = catalog.users.filter((x) => x.role === 'admin').length;
+        if (adminCnt <= 1) throw new Error('不能删除最后一个管理员账号');
+      }
+      catalog.users.splice(idx, 1);
+      saveLocalUsersCatalog(catalog);
+      return { ok: true, deletedUsername: target.username, mode: 'local' };
+    }
   }
 
   // ==================== LOCAL PREVIEW FALLBACK STORAGE ====================
@@ -186,7 +505,7 @@
       templateType: p.templateType || 'generic',
       createdAt: p.createdAt || new Date().toISOString(),
       updatedAt: p.updatedAt || new Date().toISOString(),
-      updatedBy: p.updatedBy || 'pharmaron',
+      updatedBy: p.updatedBy || 'admin',
       revision: p.revision || 1,
       stats
     };
@@ -211,6 +530,54 @@
       } else {
         catalog = { schemaVersion: 2, updatedAt: new Date().toISOString(), projects: [] };
       }
+    } else {
+      let dirty = false;
+      catalog.projects.forEach((p) => {
+        if (p.category === '临床数字化 · 灰度与试运行') {
+          p.category = '系统迁移 · 灰度与试运行';
+          dirty = true;
+        }
+        if (p.id === DEFAULT_PROJECT_ID && (p.revision || 1) === 1 && p.updatedBy === 'pharmaron') {
+          p.updatedBy = 'admin';
+          dirty = true;
+        }
+      });
+      if (dirty) {
+        localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(catalog));
+      }
+      // One-time migration for untouched default project doc cached before 进度% column existed
+      try {
+        const rawDef = localStorage.getItem(LOCAL_DOC_PREFIX + DEFAULT_PROJECT_ID);
+        if (rawDef) {
+          const defDoc = JSON.parse(rawDef);
+          if (defDoc && (defDoc.project?.revision || 1) === 1 && defDoc.workspaces) {
+            let docDirty = false;
+            const wsOld = defDoc.workspaces.old;
+            if (wsOld && Array.isArray(wsOld.columns) && !wsOld.columns.some((c) => String(c.name || '').includes('进度'))) {
+              const c13Idx = wsOld.columns.findIndex((c) => c.id === 'c13' && String(c.name || '').trim() === '自定义列 13');
+              if (c13Idx >= 0) {
+                wsOld.columns.splice(c13Idx, 1);
+              }
+              const startIdx = wsOld.columns.findIndex((c) => c.id === 'c11');
+              const progCol = { id: 'c13', name: '进度%', type: 'progress' };
+              if (startIdx >= 0) wsOld.columns.splice(startIdx + 1, 0, progCol);
+              else wsOld.columns.push(progCol);
+              docDirty = true;
+            }
+            const wsNew = defDoc.workspaces.new;
+            if (wsNew && Array.isArray(wsNew.columns) && !wsNew.columns.some((c) => String(c.name || '').includes('进度'))) {
+              const ddlIdx = wsNew.columns.findIndex((c) => c.id === 'c6');
+              const progCol = { id: 'c8', name: '进度%', type: 'progress' };
+              if (ddlIdx >= 0) wsNew.columns.splice(ddlIdx + 1, 0, progCol);
+              else wsNew.columns.push(progCol);
+              docDirty = true;
+            }
+            if (docDirty) {
+              localStorage.setItem(LOCAL_DOC_PREFIX + DEFAULT_PROJECT_ID, JSON.stringify(defDoc));
+            }
+          }
+        }
+      } catch {}
     }
     return catalog;
   }
@@ -263,7 +630,7 @@
       detectedMode = 'local';
       const catalog = await ensureLocalSeeded();
       const sess = getSession();
-      const who = sess?.user?.displayName || 'pharmaron';
+      const who = sess?.user?.displayName || sess?.user?.username || 'admin';
       const nowIso = new Date().toISOString();
       const sanitize = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
 
@@ -326,6 +693,7 @@
                   { id: 'c2', name: '负责人', type: 'person' },
                   { id: 'c3', name: '开始日期', type: 'date' },
                   { id: 'c4', name: 'DDL', type: 'date' },
+                  { id: 'c8', name: '进度%', type: 'progress' },
                   { id: 'c5', name: '状态', type: 'stage' },
                   { id: 'c6', name: '交付物', type: 'text' },
                   { id: 'c7', name: '备注', type: 'text' }
@@ -369,7 +737,7 @@
       detectedMode = 'local';
       const catalog = await ensureLocalSeeded();
       const sess = getSession();
-      const who = sess?.user?.displayName || 'pharmaron';
+      const who = sess?.user?.displayName || sess?.user?.username || 'admin';
       const nowIso = new Date().toISOString();
       const prevRaw = localStorage.getItem(LOCAL_DOC_PREFIX + projectId);
       const prevRev = prevRaw ? (JSON.parse(prevRaw)?.project?.revision || 1) : 1;
@@ -435,6 +803,10 @@
     login,
     verifySession,
     logout,
+    listUsers,
+    createUser,
+    changePassword,
+    deleteUser,
     listProjects,
     getProject,
     getProjectMeta,

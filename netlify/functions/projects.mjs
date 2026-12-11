@@ -32,7 +32,7 @@ function loadDefaultSeedDoc() {
       id: DEFAULT_PROJECT_ID,
       name: 'PDMS试运行数据迁移项目',
       code: 'PMP-PDMS-001',
-      category: '临床数字化 · 灰度与试运行',
+      category: '系统迁移 · 灰度与试运行',
       status: '进行中',
       owner: 'PMO / 产品架构组',
       targetMilestone: '2027-01 UAT & 试运行',
@@ -40,7 +40,7 @@ function loadDefaultSeedDoc() {
       templateType: 'pdms-flow',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      updatedBy: 'pharmaron',
+      updatedBy: 'admin',
       revision: 1
     },
     workspaces: {
@@ -105,7 +105,7 @@ function toCatalogEntry(doc) {
     templateType: p.templateType || 'generic',
     createdAt: p.createdAt || new Date().toISOString(),
     updatedAt: p.updatedAt || new Date().toISOString(),
-    updatedBy: p.updatedBy || 'pharmaron',
+    updatedBy: p.updatedBy || 'admin',
     revision: p.revision || 1,
     stats: computeDocStats(doc)
   };
@@ -177,7 +177,7 @@ export default async (req) => {
           id: doc.project.id,
           revision: doc.project.revision || 1,
           updatedAt: doc.project.updatedAt,
-          updatedBy: doc.project.updatedBy || 'pharmaron'
+          updatedBy: doc.project.updatedBy || 'admin'
         });
       }
       return jsonResponse({ ok: true, doc });
@@ -257,6 +257,7 @@ export default async (req) => {
                   { id: 'c2', name: '负责人', type: 'person' },
                   { id: 'c3', name: '开始日期', type: 'date' },
                   { id: 'c4', name: 'DDL', type: 'date' },
+                  { id: 'c8', name: '进度%', type: 'progress' },
                   { id: 'c5', name: '状态', type: 'stage' },
                   { id: 'c6', name: '交付物', type: 'text' },
                   { id: 'c7', name: '备注', type: 'text' }

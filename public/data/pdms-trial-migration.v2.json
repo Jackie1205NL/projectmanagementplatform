@@ -4,7 +4,7 @@
     "id": "pdms-trial-migration",
     "name": "PDMS试运行数据迁移项目",
     "code": "PMP-PDMS-001",
-    "category": "临床数字化 · 灰度与试运行",
+    "category": "系统迁移 · 灰度与试运行",
     "status": "进行中",
     "owner": "PMO / 产品架构组",
     "targetMilestone": "2027-01 UAT & 试运行",
@@ -12,7 +12,7 @@
     "templateType": "pdms-flow",
     "createdAt": "2026-12-08T09:00:00+08:00",
     "updatedAt": "2026-12-11T13:44:00+08:00",
-    "updatedBy": "pharmaron",
+    "updatedBy": "admin",
     "revision": 1
   },
   "workspaces": {
@@ -50,6 +50,11 @@
           "id": "c6",
           "name": "DDL",
           "type": "date"
+        },
+        {
+          "id": "c8",
+          "name": "进度%",
+          "type": "progress"
         },
         {
           "id": "c7",
@@ -613,13 +618,13 @@
           "type": "date"
         },
         {
-          "id": "c12",
-          "name": "Deliverable",
-          "type": "text"
+          "id": "c13",
+          "name": "进度%",
+          "type": "progress"
         },
         {
-          "id": "c13",
-          "name": "自定义列 13",
+          "id": "c12",
+          "name": "Deliverable",
           "type": "text"
         }
       ],

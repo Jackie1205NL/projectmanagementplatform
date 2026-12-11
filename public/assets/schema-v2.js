@@ -7,6 +7,7 @@
   function inferColType(name) {
     const n = String(name || '').trim();
     if (n.includes('优先级')) return 'priority';
+    if (n.includes('进度') || n.toLowerCase().includes('progress')) return 'progress';
     if (n.includes('是否') || n.includes('脚本') || n.includes('样例') || n.includes('线下')) return 'boolean_cn';
     if (n.toUpperCase().includes('DDL') || n.includes('日期') || n.includes('开始') || n.includes('时间')) return 'date';
     if (n.includes('负责人') || n.includes('用户')) return 'person';

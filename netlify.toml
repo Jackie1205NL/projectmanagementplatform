@@ -12,6 +12,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/users"
+  to = "/.netlify/functions/users"
+  status = 200
+
+[[redirects]]
   from = "/api/projects"
   to = "/.netlify/functions/projects"
   status = 200
