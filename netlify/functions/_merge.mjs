@@ -184,36 +184,71 @@ function mergeWorkspaceV2(baseWs, serverWs, localWs, stats) {
     }
   }
 
-  // Build ordered task array: start with server order, then insert local additions near parent/predecessor
+  // Build ordered task array: honor local parent reordering if user explicitly reordered parents,
+  // otherwise keep server order and insert local additions near parent/predecessor
+  const bParentOrder = (bWs.tasks || []).filter((t) => !t.parentId).map((t) => t.id);
+  const lParentOrder = (lWs.tasks || []).filter((t) => !t.parentId).map((t) => t.id);
+  const localReorderedParents = arrayOrderChanged(bParentOrder, lParentOrder);
+
   const mergedTasks = [];
   const placed = new Set();
-  for (const st of (sWs.tasks || [])) {
-    if (survivingTasks.has(st.id) && !placed.has(st.id)) {
-      mergedTasks.push(survivingTasks.get(st.id));
-      placed.add(st.id);
+
+  if (localReorderedParents) {
+    const subsByParent = new Map();
+    const allOrderedForSubs = [...(sWs.tasks || []), ...(lWs.tasks || [])];
+    const seenSub = new Set();
+    for (const t of allOrderedForSubs) {
+      if (!t.parentId || !survivingTasks.has(t.id) || seenSub.has(t.id)) continue;
+      seenSub.add(t.id);
+      if (!subsByParent.has(t.parentId)) subsByParent.set(t.parentId, []);
+      subsByParent.get(t.parentId).push(survivingTasks.get(t.id));
     }
-  }
-  const localTaskList = lWs.tasks || [];
-  for (let i = 0; i < localTaskList.length; i++) {
-    const lt = localTaskList[i];
-    if (!survivingTasks.has(lt.id) || placed.has(lt.id)) continue;
-    const taskObj = survivingTasks.get(lt.id);
-    let insertAt = mergedTasks.length;
-    if (taskObj.parentId) {
-      const pIdx = mergedTasks.findIndex((x) => x.id === taskObj.parentId);
-      if (pIdx >= 0) {
-        insertAt = pIdx + 1;
-        while (insertAt < mergedTasks.length && mergedTasks[insertAt].parentId === taskObj.parentId) {
-          insertAt++;
+    const pushParentBlock = (pid) => {
+      if (!survivingTasks.has(pid) || placed.has(pid)) return;
+      mergedTasks.push(survivingTasks.get(pid));
+      placed.add(pid);
+      for (const st of (subsByParent.get(pid) || [])) {
+        if (!placed.has(st.id)) {
+          mergedTasks.push(st);
+          placed.add(st.id);
         }
       }
-    } else if (i > 0) {
-      const prevId = localTaskList[i - 1]?.id;
-      const prevIdx = mergedTasks.findIndex((x) => x.id === prevId);
-      if (prevIdx >= 0) insertAt = prevIdx + 1;
+    };
+    for (const lt of (lWs.tasks || [])) {
+      if (!lt.parentId) pushParentBlock(lt.id);
     }
-    mergedTasks.splice(insertAt, 0, taskObj);
-    placed.add(lt.id);
+    for (const st of (sWs.tasks || [])) {
+      if (!st.parentId) pushParentBlock(st.id);
+    }
+  } else {
+    for (const st of (sWs.tasks || [])) {
+      if (survivingTasks.has(st.id) && !placed.has(st.id)) {
+        mergedTasks.push(survivingTasks.get(st.id));
+        placed.add(st.id);
+      }
+    }
+    const localTaskList = lWs.tasks || [];
+    for (let i = 0; i < localTaskList.length; i++) {
+      const lt = localTaskList[i];
+      if (!survivingTasks.has(lt.id) || placed.has(lt.id)) continue;
+      const taskObj = survivingTasks.get(lt.id);
+      let insertAt = mergedTasks.length;
+      if (taskObj.parentId) {
+        const pIdx = mergedTasks.findIndex((x) => x.id === taskObj.parentId);
+        if (pIdx >= 0) {
+          insertAt = pIdx + 1;
+          while (insertAt < mergedTasks.length && mergedTasks[insertAt].parentId === taskObj.parentId) {
+            insertAt++;
+          }
+        }
+      } else if (i > 0) {
+        const prevId = localTaskList[i - 1]?.id;
+        const prevIdx = mergedTasks.findIndex((x) => x.id === prevId);
+        if (prevIdx >= 0) insertAt = prevIdx + 1;
+      }
+      mergedTasks.splice(insertAt, 0, taskObj);
+      placed.add(lt.id);
+    }
   }
 
   // 3. Merge Relations by stable rel.id

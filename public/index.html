@@ -580,11 +580,29 @@
                   <th>显示名称</th>
                   <th>角色</th>
                   <th>更新时间</th>
-                  <th style="width:146px;">操作</th>
+                  <th style="width:200px;">操作</th>
                 </tr>
               </thead>
               <tbody id="userTableBody"></tbody>
             </table>
+          </div>
+
+          <!-- Inline Rename DisplayName Card -->
+          <div class="um-reset-card hidden" id="userRenameCard" style="background:var(--primary-bg); border-color:var(--primary-bd);">
+            <div style="font-size:12.6px; font-weight:800; color:var(--primary); margin-bottom:10px;">
+              修改账号 <span class="um-username" id="renameTargetLabel"></span> 的显示名称
+            </div>
+            <form id="adminRenameUserForm">
+              <input type="hidden" id="renameUsername">
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label" for="renameDisplayName">新的显示名称 *</label>
+                <input type="text" class="form-input" id="renameDisplayName" maxlength="32" required placeholder="输入新的显示名称">
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-sm" id="cancelRenameBtn">取消</button>
+                <button type="submit" class="btn btn-sm btn-primary" id="saveRenameBtn">保存名称</button>
+              </div>
+            </form>
           </div>
 
           <!-- Inline Reset Password Card -->
@@ -650,8 +668,18 @@
       <!-- Member Self-Service Password Panel -->
       <div id="userMemberPanel" class="hidden">
         <div class="um-notice info" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <span>当前为普通成员账号，可修改自己的密码；如需增删用户或重置他人密码，请使用 <strong>admin</strong> 管理员账号登录。</span>
+          <span>当前为普通成员账号，可修改自己的显示名称与密码；如需增删用户或管理他人账号，请使用 <strong>admin</strong> 管理员账号登录。</span>
           <button type="button" class="btn btn-sm" id="switchToAdminBtn">切换账号</button>
+        </div>
+        <div class="um-card" style="margin-bottom:14px;">
+          <div class="um-section-title"><span>修改我的显示名称</span></div>
+          <form id="selfRenameForm" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="form-group" style="flex:1; min-width:200px; margin-bottom:0;">
+              <label class="form-label" for="selfDisplayName">显示名称 *</label>
+              <input type="text" class="form-input" id="selfDisplayName" maxlength="32" required placeholder="输入新的显示名称">
+            </div>
+            <button type="submit" class="btn btn-primary" id="selfRenameBtn">保存名称</button>
+          </form>
         </div>
         <div class="um-card">
           <div class="um-section-title"><span>修改我的密码</span></div>
@@ -1027,10 +1055,19 @@
   const userAdminPanel = document.getElementById('userAdminPanel');
   const userMemberPanel = document.getElementById('userMemberPanel');
   const userTableBody = document.getElementById('userTableBody');
+  const userRenameCard = document.getElementById('userRenameCard');
   const userResetPwdCard = document.getElementById('userResetPwdCard');
 
   let managedUsers = [];
   let currentAuthUser = null;
+
+  function syncTopbarUserPill() {
+    const sess = PMPClient.getSession();
+    if (!sess?.user) return;
+    const nameLabel = sess.user.displayName || sess.user.username;
+    const roleSuffix = (sess.user.role === 'admin' && nameLabel !== '管理员') ? ' · 管理员' : '';
+    document.getElementById('userNamePill').textContent = `👤 ${nameLabel}${roleSuffix}`;
+  }
 
   function showUserNotice(msg, type = 'ok') {
     userMgrNotice.textContent = msg;
@@ -1039,12 +1076,17 @@
   function hideUserNotice() {
     userMgrNotice.className = 'um-notice hidden';
   }
+  function closeRenameCard() {
+    userRenameCard.classList.add('hidden');
+    document.getElementById('adminRenameUserForm').reset();
+  }
   function closeResetPwdCard() {
     userResetPwdCard.classList.add('hidden');
     document.getElementById('adminResetPwdForm').reset();
   }
   function closeUserModal() {
     userModalBackdrop.classList.add('hidden');
+    closeRenameCard();
     closeResetPwdCard();
     hideUserNotice();
   }
@@ -1054,6 +1096,7 @@
     managedUsers = res.users || [];
     currentAuthUser = res.currentUser || PMPClient.getSession()?.user || null;
     updateModePill(res.mode);
+    syncTopbarUserPill();
 
     if (res.isAdmin) {
       document.getElementById('userModalTitle').textContent = '👥 用户管理';
@@ -1064,6 +1107,10 @@
       document.getElementById('userModalTitle').textContent = '🔐 账号与密码设置';
       userAdminPanel.classList.add('hidden');
       userMemberPanel.classList.remove('hidden');
+      const selfNameEl = document.getElementById('selfDisplayName');
+      if (selfNameEl && currentAuthUser) {
+        selfNameEl.value = currentAuthUser.displayName || currentAuthUser.username || '';
+      }
     }
   }
 
@@ -1092,6 +1139,7 @@
           <td style="color:var(--ink-3); font-size:11.8px;">${escapeHtml(updated)}</td>
           <td>
             <div class="um-actions">
+              <button type="button" class="btn btn-sm" data-rename-user="${escapeAttr(u.username)}" data-cur-name="${escapeAttr(u.displayName || u.username)}">改名称</button>
               <button type="button" class="btn btn-sm" data-reset-user="${escapeAttr(u.username)}">改密码</button>
               <button type="button" class="btn btn-sm btn-danger-ghost" data-del-user="${escapeAttr(u.username)}" ${disableDel ? 'disabled' : ''} title="${escapeAttr(delTitle)}">删除</button>
             </div>
@@ -1100,8 +1148,21 @@
       `;
     }).join('');
 
+    userTableBody.querySelectorAll('[data-rename-user]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeResetPwdCard();
+        const uname = btn.dataset.renameUser;
+        document.getElementById('renameUsername').value = uname;
+        document.getElementById('renameTargetLabel').textContent = uname;
+        document.getElementById('renameDisplayName').value = btn.dataset.curName || uname;
+        userRenameCard.classList.remove('hidden');
+        document.getElementById('renameDisplayName').focus();
+      });
+    });
+
     userTableBody.querySelectorAll('[data-reset-user]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        closeRenameCard();
         const uname = btn.dataset.resetUser;
         document.getElementById('resetPwdUsername').value = uname;
         document.getElementById('resetPwdTargetLabel').textContent = uname;
@@ -1131,6 +1192,7 @@
 
   document.getElementById('openUserMgrBtn').addEventListener('click', async () => {
     hideUserNotice();
+    closeRenameCard();
     closeResetPwdCard();
     userModalBackdrop.classList.remove('hidden');
     try {
@@ -1141,8 +1203,54 @@
   });
   document.getElementById('closeUserModalBtn').addEventListener('click', closeUserModal);
   document.getElementById('closeUserModalFootBtn').addEventListener('click', closeUserModal);
+  document.getElementById('cancelRenameBtn').addEventListener('click', closeRenameCard);
   document.getElementById('cancelResetPwdBtn').addEventListener('click', closeResetPwdCard);
   userModalBackdrop.addEventListener('click', (e) => { if (e.target === userModalBackdrop) closeUserModal(); });
+
+  document.getElementById('adminRenameUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideUserNotice();
+    const uname = document.getElementById('renameUsername').value.trim();
+    const displayName = document.getElementById('renameDisplayName').value.trim();
+    if (!displayName) {
+      showUserNotice('显示名称不能为空', 'err');
+      return;
+    }
+    const btn = document.getElementById('saveRenameBtn');
+    btn.disabled = true;
+    try {
+      await PMPClient.changePassword({ username: uname, displayName });
+      closeRenameCard();
+      await refreshUserList();
+      showUserNotice(`账号「${uname}」的显示名称已修改为「${displayName}」`, 'ok');
+    } catch (err) {
+      showUserNotice(err.message || '修改名称失败', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('selfRenameForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideUserNotice();
+    const displayName = document.getElementById('selfDisplayName').value.trim();
+    if (!displayName) {
+      showUserNotice('显示名称不能为空', 'err');
+      return;
+    }
+    const btn = document.getElementById('selfRenameBtn');
+    btn.disabled = true;
+    try {
+      const me = PMPClient.getSession()?.user?.username;
+      await PMPClient.changePassword({ username: me, displayName });
+      await refreshUserList();
+      showUserNotice(`您的显示名称已更新为「${displayName}」`, 'ok');
+    } catch (err) {
+      showUserNotice(err.message || '修改名称失败', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   document.getElementById('createUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();

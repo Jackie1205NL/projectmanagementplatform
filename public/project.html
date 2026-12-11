@@ -759,21 +759,22 @@
   /* ==================== UAT DDL GANTT CHART ==================== */
   .gantt-toolbar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    margin-bottom: 12px; padding: 8px 12px;
+    margin-bottom: 10px; padding: 7px 12px;
     background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
-    font-size: 11.8px;
+    font-size: 11.6px;
   }
-  .gantt-filter-bar {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    padding: 8px 12px; margin-bottom: 10px; border-radius: 8px;
-    background: #F8FAFC; border: 1px solid var(--border);
+  .gantt-head-controls {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   }
-  .gantt-filter-left, .gantt-filter-right {
-    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  .gantt-head-filters {
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding-left: 8px; margin-left: 2px;
+    border-left: 1px solid var(--border-strong);
   }
-  .gantt-filter-label {
-    font-size: 11.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap;
-  }
+  .gantt-head-filters .seg-group { padding: 2px; }
+  .gantt-head-filters .seg-btn { padding: 3px 8px; font-size: 11.4px; }
+  .gantt-head-filters .ms-trigger { height: 28px; padding: 0 8px; font-size: 11.6px; }
+  .gantt-head-filters .gantt-ms-panel { right: 0; left: auto; }
   .gantt-ms-trigger.is-filtered {
     border-color: var(--primary); background: #EFF6FF; color: #1D4ED8; font-weight: 700;
   }
@@ -1100,11 +1101,11 @@
   .sheet-table thead th.col-freeze {
     z-index: 35;
   }
-  .sheet-table .col-f0 { width: 40px;  min-width: 40px;  max-width: 40px;  left: 0; }
-  .sheet-table .col-f1 { width: 96px;  min-width: 96px;  max-width: 96px;  left: 40px; }
-  .sheet-table .col-f2 { width: 164px; min-width: 164px; max-width: 164px; left: 136px; }
+  .sheet-table .col-f0 { width: 52px;  min-width: 52px;  max-width: 52px;  left: 0; }
+  .sheet-table .col-f1 { width: 96px;  min-width: 96px;  max-width: 96px;  left: 52px; }
+  .sheet-table .col-f2 { width: 164px; min-width: 164px; max-width: 164px; left: 148px; }
   .sheet-table .col-f3 {
-    width: 220px; min-width: 220px; max-width: 220px; left: 300px;
+    width: 220px; min-width: 220px; max-width: 220px; left: 312px;
     border-right: 2px solid #CBD5E1 !important;
     box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.08);
   }
@@ -1227,9 +1228,36 @@
   .focus-yes-pill input { accent-color: #16A34A; cursor: pointer; }
 
   .cell-idx {
-    width: 40px; text-align: center; padding: 9px 4px !important;
+    width: 52px; text-align: center; padding: 6px 3px !important;
     color: var(--ink-3); font-family: var(--mono); font-size: 11px;
     background: #F8FAFC !important; user-select: none;
+  }
+  .row-idx-top {
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  }
+  .row-drag-handle {
+    cursor: grab; color: #94A3B8; font-size: 11px; line-height: 1;
+    padding: 1px 2px; border-radius: 3px;
+  }
+  .row-drag-handle:hover { background: #E2E8F0; color: var(--ink-2); }
+  .row-drag-handle:active { cursor: grabbing; }
+  .row-order-btns {
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    margin-top: 3px; opacity: 0; transition: opacity 0.12s;
+  }
+  .sheet-table tbody tr:hover .row-order-btns { opacity: 1; }
+  .row-move-btn {
+    width: 17px; height: 15px; border: 1px solid var(--border); border-radius: 3px;
+    background: #FFFFFF; color: var(--ink-3); font-size: 9.5px; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .row-move-btn:hover:not(:disabled) { background: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; }
+  .row-move-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+  .sheet-table tbody tr.tr-dragging { opacity: 0.42; }
+  .sheet-table tbody tr.tr-drag-over-top td { box-shadow: inset 0 2.5px 0 #2563EB; }
+  .sheet-table tbody tr.tr-drag-over-bottom td { box-shadow: inset 0 -2.5px 0 #2563EB; }
+  .ms-trigger.is-filtered {
+    border-color: var(--primary); background: #EFF6FF; color: #1D4ED8; font-weight: 700;
   }
   .cell-edit {
     width: 100%; min-height: 40px; padding: 8px 9px;
@@ -1854,7 +1882,7 @@
           </div>
           <div class="panel-sub">自动汇总表格中已填写 <b>DDL</b> 的任务及其子任务（子任务默认收起，可点击父任务前的 <code>▸</code> 展开）。支持按负责人、系统、优先级、状态多选筛选或高亮；<b>点击任意任务行/条可同步在下方表格定位该任务快速编辑</b>。</div>
         </div>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div class="gantt-head-controls">
           <select class="filter-select" id="ganttSortSelect" title="甘特图排序方式" style="height:28px; font-size:11.8px;">
             <option value="ddl">排序：按 DDL 升序</option>
             <option value="sys">排序：按系统分组</option>
@@ -1865,12 +1893,7 @@
           </select>
           <button class="btn btn-sm hidden" id="toggleGanttAllSubsBtn" title="一键展开或收起甘特图中的全部子任务">展开全部子任务</button>
           <button class="btn btn-sm" id="toggleGanttCollapseBtn">收起甘特图</button>
-        </div>
-      </div>
-      <div class="panel-body" id="ganttPanelBody">
-        <div class="gantt-filter-bar" id="ganttFilterBar">
-          <div class="gantt-filter-left">
-            <span class="gantt-filter-label">甘特视图：</span>
+          <div class="gantt-head-filters" id="ganttHeadFilters">
             <div class="seg-group" id="ganttFilterModeSwitch" title="筛选仅展示命中任务；高亮保留全量排期并突出命中项">
               <button type="button" class="seg-btn active" data-gf-mode="filter">筛选</button>
               <button type="button" class="seg-btn" data-gf-mode="highlight">高亮</button>
@@ -1939,12 +1962,12 @@
                 <div class="ms-list" id="gfStatusesList"></div>
               </div>
             </div>
-          </div>
-          <div class="gantt-filter-right">
             <span class="tag tag-blue hidden" id="ganttFilterStatsTag"></span>
-            <button type="button" class="btn btn-sm hidden" id="clearGanttFilterBtn">✕ 清空甘特筛选</button>
+            <button type="button" class="btn btn-sm hidden" id="clearGanttFilterBtn">✕ 清空</button>
           </div>
         </div>
+      </div>
+      <div class="panel-body" id="ganttPanelBody">
         <div class="gantt-toolbar">
           <div class="gantt-legend" id="ganttLegend"></div>
           <div style="color:var(--ink-3); font-size:11.2px;" id="ganttRangeInfo"></div>
@@ -2008,10 +2031,26 @@
                 <div class="ms-list" id="tableFilterCfgList"></div>
               </div>
             </div>
+            <div class="ms-wrap" id="tableColVisWrap">
+              <button type="button" class="ms-trigger" id="tableColVisBtn" title="仅调整当前浏览器显示的表格字段，不影响其他用户、流程图与甘特图">
+                <span id="tableColVisLabel">👁 显示字段</span>
+                <span style="font-size:10px; opacity:0.7;">▾</span>
+              </button>
+              <div class="ms-panel" id="tableColVisPanel" style="right:0; left:auto; min-width:268px;">
+                <div class="ms-actions">
+                  <span style="color:var(--ink-3); font-weight:600;">个人显示字段（仅本地生效）</span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="ms-act-btn" id="colVisAllBtn">全显</button>
+                    <button type="button" class="ms-act-btn" id="colVisCoreBtn">核心列</button>
+                  </div>
+                </div>
+                <div style="padding:4px 10px 6px; font-size:11px; color:var(--ink-3); border-bottom:1px solid var(--border);">
+                  仅影响当前浏览器表格展示，不影响他人及流程图 / 甘特图
+                </div>
+                <div class="ms-list" id="tableColVisList"></div>
+              </div>
+            </div>
             <button type="button" class="btn btn-sm hidden" id="clearTableFiltersBtn" title="一键清空所有表格筛选条件">✕ 重置筛选</button>
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--ink-2); cursor:pointer;">
-              <input type="checkbox" id="toggleRelColChk" checked> 显示「关联流向」
-            </label>
             <span class="tag tag-blue hidden" id="tableMatchStatsTag"></span>
             <span class="tag tag-muted" id="filledStatsTag">自定义区已填：0 / 189 格</span>
           </div>
@@ -2025,7 +2064,7 @@
         </div>
 
         <div class="sheet-footer-hint">
-          <div>💡 <b>操作技巧</b>：点击蓝色顶边表头可直接修改自定义列名；<b>拖拽表头左上角 <code>⋮⋮</code> 或点击 <code>← / →</code> 调整列顺序，点击 <code>✕</code> 可删除自定义列</b>；点击「+ 子任务」可在主任务下拆分子任务；表格内支持 <code>Enter</code> 换行、<code>Tab</code> 切格、<code>⌘/Ctrl + S</code> 立即保存。</div>
+          <div>💡 <b>操作技巧</b>：拖拽父任务行号旁的 <code>⋮⋮</code> 或点击 <code>↑ / ↓</code> 可调整父任务顺序（子任务自动跟随）；点击蓝色顶边表头可直接修改自定义列名，拖拽 <code>⋮⋮</code> 或点击 <code>← / →</code> 调整列序，点击 <code>✕</code> 删除自定义列；点击「👁 显示字段」可自定义个人可见列（仅本地生效）。</div>
           <div id="lastSavedFoot">数据格式：Schema v2 结构化存储（支持随时导出 JSON / CSV）</div>
         </div>
 
@@ -2355,6 +2394,7 @@ let uiState = null;
 let cloudSaveTimer = null;
 let cloudSaveInFlight = false;
 let cloudSaveQueued = false;
+let pendingMergedDocOnBlur = null;
 let remotePollTimer = null;
 let syncChannel = null;
 const tabClientId = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -2598,7 +2638,6 @@ function syncFilterControlsFromUiState() {
     searchEl.value = uiState.search || "";
     searchEl.classList.toggle("is-filtered", !!(uiState.search || "").trim());
   }
-  document.getElementById("toggleRelColChk").checked = !!uiState.showRelCol;
   document.getElementById("ganttSortSelect").value = uiState.ganttSort || "ddl";
   document.getElementById("ganttColorSelect").value = uiState.ganttColor || "sys";
 }
@@ -2737,11 +2776,13 @@ async function flushCloudSave(force = false, retryCount = 0) {
       }
 
       if (!isActivelyEditingCell() && !typedDuringFlight) {
+        pendingMergedDocOnBlur = null;
         const who = res.mergedWithBy || "同事";
         applyMergedDocPreservingView(nextLocalDoc, `☁ 已自动合并 ${who} 的改动 · Rev #${currentRevision}`);
       } else {
         currentDoc = nextLocalDoc;
         lastSyncedDoc = deepClone(res.doc);
+        pendingMergedDocOnBlur = deepClone(nextLocalDoc);
         hasUnsavedChanges = typedDuringFlight;
         updateSaveIndicator(`☁ 已自动合并并保存 · Rev #${currentRevision}`, PMPSchema.formatTimeDisplay(res.updatedAt), "ok");
       }
@@ -4832,6 +4873,8 @@ function renderGanttChart() {
 
   sec.classList.toggle('hidden', uiState.layout === 'table');
   if (bodyEl) bodyEl.classList.toggle('hidden', !!uiState.ganttCollapsed);
+  const headFiltersEl = document.getElementById('ganttHeadFilters');
+  if (headFiltersEl) headFiltersEl.classList.toggle('hidden', !!uiState.ganttCollapsed);
   if (colBtn) colBtn.textContent = uiState.ganttCollapsed ? '展开甘特图' : '收起甘特图';
 
   // 2. Link dynamic relations from tableState.relations (prereq + sync) across main tasks & subtasks
@@ -5455,13 +5498,127 @@ function l1PillClass(val) {
   return 'pill-other';
 }
 
+function getHiddenColsStorageKey(menuKey = activeMenu) {
+  return `pmp_table_hidden_cols_v2:${currentProjectId}:${menuKey}`;
+}
+
+function getPersonalHiddenCols() {
+  if (!(uiState.personalHiddenCols instanceof Set)) {
+    let arr = [];
+    try {
+      const raw = localStorage.getItem(getHiddenColsStorageKey());
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) arr = parsed;
+      }
+    } catch {}
+    uiState.personalHiddenCols = new Set(arr);
+  }
+  return uiState.personalHiddenCols;
+}
+
+function savePersonalHiddenCols() {
+  try {
+    const set = getPersonalHiddenCols();
+    localStorage.setItem(getHiddenColsStorageKey(), JSON.stringify([...set]));
+  } catch {}
+}
+
+function renderTableColVisPicker() {
+  const listEl = document.getElementById('tableColVisList');
+  const labelEl = document.getElementById('tableColVisLabel');
+  const btnEl = document.getElementById('tableColVisBtn');
+  if (!listEl || !labelEl || !btnEl) return;
+
+  const hiddenSet = getPersonalHiddenCols();
+  const headers = tableState.customHeaders || [];
+  const allItems = [
+    { key: '__rel__', label: '关联流向（可配置）', isCore: false },
+    ...headers.map((h, idx) => {
+      const name = String(h || `自定义列 ${idx + 1}`).trim() || `自定义列 ${idx + 1}`;
+      const nl = name.toLowerCase();
+      const isCore = name.includes('优先级') || name.includes('负责人') || name.toUpperCase().includes('DDL') || name.includes('开始') || name.includes('进度') || name.includes('状态') || nl.includes('ready');
+      return { key: getColumnKeyByIdx(idx), label: name, isCore };
+    })
+  ];
+
+  // Clean stale hidden keys
+  const validKeys = new Set(allItems.map(it => it.key));
+  let cleaned = false;
+  [...hiddenSet].forEach(k => { if (!validKeys.has(k)) { hiddenSet.delete(k); cleaned = true; } });
+  if (cleaned) savePersonalHiddenCols();
+
+  const visibleCnt = allItems.filter(it => !hiddenSet.has(it.key)).length;
+  const hiddenCnt = allItems.length - visibleCnt;
+  if (hiddenCnt > 0) {
+    labelEl.textContent = `👁 显示字段 (${visibleCnt}/${allItems.length})`;
+    btnEl.classList.add('is-filtered');
+  } else {
+    labelEl.textContent = '👁 显示字段';
+    btnEl.classList.remove('is-filtered');
+  }
+  btnEl._colVisItems = allItems;
+
+  listEl.innerHTML = allItems.map(it => `
+    <label class="ms-item">
+      <input type="checkbox" data-colvis-key="${escapeAttr(it.key)}" ${!hiddenSet.has(it.key) ? 'checked' : ''}>
+      <span class="ms-item-label">${escapeHtml(it.label)}</span>
+      ${it.isCore ? '<span class="ms-item-cnt">核心</span>' : ''}
+    </label>
+  `).join('');
+
+  listEl.querySelectorAll('input[data-colvis-key]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const k = chk.dataset.colvisKey;
+      if (chk.checked) hiddenSet.delete(k);
+      else hiddenSet.add(k);
+      savePersonalHiddenCols();
+      renderTable();
+    });
+  });
+}
+
+function moveParentTaskBlock(fromParentId, toParentId, placeAfter = false) {
+  if (!fromParentId || !toParentId || fromParentId === toParentId) return;
+  const rows = tableState.rows || [];
+  const fromRow = rows.find(r => r.id === fromParentId && !r.parentId);
+  const toRow = rows.find(r => r.id === toParentId && !r.parentId);
+  if (!fromRow || !toRow) return;
+
+  // Extract parent + all its subtasks as one atomic block
+  const block = [fromRow, ...rows.filter(r => r.parentId === fromParentId)];
+  const blockIds = new Set(block.map(r => r.id));
+  const remaining = rows.filter(r => !blockIds.has(r.id));
+
+  let targetIdx = remaining.findIndex(r => r.id === toParentId);
+  if (targetIdx < 0) return;
+  if (placeAfter) {
+    targetIdx++;
+    while (targetIdx < remaining.length && remaining[targetIdx].parentId === toParentId) {
+      targetIdx++;
+    }
+  }
+  remaining.splice(targetIdx, 0, ...block);
+  tableState.rows = remaining;
+  persistNow();
+  renderTable();
+}
+
 function renderTable() {
   const thead = document.getElementById('sheetThead');
   const tbody = document.getElementById('sheetTbody');
   const colLen = tableState.customHeaders.length;
+  renderTableColVisPicker();
+  const hiddenSet = getPersonalHiddenCols();
+  const showRelColNow = !hiddenSet.has('__rel__');
+  const visibleCustomCols = tableState.customHeaders
+    .map((h, idx) => ({ h, idx, key: getColumnKeyByIdx(idx) }))
+    .filter(c => !hiddenSet.has(c.key));
+  const visColLen = visibleCustomCols.length;
+
   const sheetTable = document.getElementById('sheetTable');
   if (sheetTable) {
-    sheetTable.style.minWidth = `${Math.max(1520, 760 + colLen * 158)}px`;
+    sheetTable.style.minWidth = `${Math.max(820, (showRelColNow ? 760 : 540) + visColLen * 158)}px`;
   }
   const secTitleEl = document.getElementById('tableSecTitle');
   if (secTitleEl) {
@@ -5470,7 +5627,8 @@ function renderTable() {
   }
   const secSubEl = document.getElementById('tableSecSub');
   if (secSubEl) {
-    secSubEl.innerHTML = `当前共 <b>${tableState.rows.length}</b> 条任务（第一层 → 第二层 → 第三层），右侧附带 <b>${colLen} 列可自由新增、删除、修改表头与调整列序的自定义列</b>。所有修改自动保存。`;
+    const hiddenHint = visColLen < colLen ? `（当前个人视图显示 ${visColLen}/${colLen} 列，不影响他人与图表）` : '';
+    secSubEl.innerHTML = `当前共 <b>${tableState.rows.length}</b> 条任务（第一层 → 第二层 → 第三层），右侧附带 <b>${colLen} 列自定义列</b>${hiddenHint}。所有修改自动同步。`;
   }
 
   thead.innerHTML = `
@@ -5479,14 +5637,14 @@ function renderTable() {
       <th class="th-fixed h1 col-freeze col-f1">第一层（系统）</th>
       <th class="th-fixed h2 col-freeze col-f2">第二层（模块/阶段）</th>
       <th class="th-fixed h3 col-freeze col-f3">第三层（具体内容）</th>
-      ${uiState.showRelCol ? '<th class="th-fixed hrel" style="width:242px;">关联流向（可配置）</th>' : ''}
-      ${tableState.customHeaders.map((h, idx) => `
+      ${showRelColNow ? '<th class="th-fixed hrel" style="width:242px;">关联流向（可配置）</th>' : ''}
+      ${visibleCustomCols.map(({ h, idx }, vPos) => `
         <th class="th-custom" data-col-idx="${idx}">
           <div class="th-col-bar">
             <span class="th-drag-handle" draggable="true" data-col-idx="${idx}" title="按住拖拽调整列顺序">⋮⋮ 列${idx + 1}</span>
             <span class="th-move-btns">
-              <button type="button" class="th-move-btn" data-move-dir="-1" data-col-idx="${idx}" title="向左移动一列" ${idx === 0 ? 'disabled' : ''}>←</button>
-              <button type="button" class="th-move-btn" data-move-dir="1" data-col-idx="${idx}" title="向右移动一列" ${idx === tableState.customHeaders.length - 1 ? 'disabled' : ''}>→</button>
+              <button type="button" class="th-move-btn" data-move-target="${vPos > 0 ? visibleCustomCols[vPos - 1].idx : -1}" data-col-idx="${idx}" title="向左移动一列" ${vPos === 0 ? 'disabled' : ''}>←</button>
+              <button type="button" class="th-move-btn" data-move-target="${vPos < visColLen - 1 ? visibleCustomCols[vPos + 1].idx : -1}" data-col-idx="${idx}" title="向右移动一列" ${vPos === visColLen - 1 ? 'disabled' : ''}>→</button>
               <button type="button" class="th-move-btn th-del-btn" data-del-col="${idx}" title="删除此自定义列">✕</button>
             </span>
           </div>
@@ -5500,6 +5658,7 @@ function renderTable() {
     inp.addEventListener('input', () => {
       const i = Number(inp.dataset.colIdx);
       tableState.customHeaders[i] = inp.value;
+      renderTableColVisPicker();
       renderAdaptiveTableFilters();
       if (isPdmsFlowTemplate) syncFlowNodePriorities();
       else renderGanttChart();
@@ -5508,12 +5667,12 @@ function renderTable() {
   });
 
   // Bind column move buttons (← / →) and delete button (✕)
-  thead.querySelectorAll('.th-move-btn[data-move-dir]').forEach(btn => {
+  thead.querySelectorAll('.th-move-btn[data-move-target]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const fromIdx = Number(btn.dataset.colIdx);
-      const dir = Number(btn.dataset.moveDir);
-      moveCustomColumn(fromIdx, fromIdx + dir);
+      const toIdx = Number(btn.dataset.moveTarget);
+      if (toIdx >= 0) moveCustomColumn(fromIdx, toIdx);
     });
   });
   thead.querySelectorAll('.th-del-btn[data-del-col]').forEach(btn => {
@@ -5678,10 +5837,13 @@ function renderTable() {
   }
 
   if (!visibleRows.length) {
-    const colSpan = 4 + (uiState.showRelCol ? 1 : 0) + colLen;
+    const colSpan = 4 + (showRelColNow ? 1 : 0) + visColLen;
     tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:28px; color:var(--ink-3);">当前筛选下无匹配行</td></tr>`;
     return;
   }
+
+  const visibleParentIds = visibleRows.filter(({ r }) => !r.parentId).map(({ r }) => r.id);
+  const parentPosMap = new Map(visibleParentIds.map((pid, idx) => [pid, idx]));
 
   let lastL1 = '';
   tbody.innerHTML = visibleRows.map(({ r, realIdx }, vIdx) => {
@@ -5693,18 +5855,30 @@ function renderTable() {
 
     const subCnt = subCountMap.get(r.id) || 0;
     const isSubCollapsed = collapsedParents.has(r.id);
+    const pPos = !isSub ? parentPosMap.get(r.id) : -1;
+    const prevParentId = (!isSub && pPos > 0) ? visibleParentIds[pPos - 1] : '';
+    const nextParentId = (!isSub && pPos >= 0 && pPos < visibleParentIds.length - 1) ? visibleParentIds[pPos + 1] : '';
+
     const rowClasses = [
       isNewSys ? 'sys-sep' : '',
-      isSub ? 'is-subtask' : '',
+      isSub ? 'is-subtask' : 'is-parent-row',
       rowHasCollectYes(r) ? 'row-collect-yes' : '',
       uiState.ganttSelectedRowId === r.id ? 'is-gantt-focused' : ''
     ].filter(Boolean).join(' ');
 
     return `
-      <tr class="${rowClasses}" data-row-idx="${realIdx}" data-row-id="${escapeAttr(r.id)}">
+      <tr class="${rowClasses}" data-row-idx="${realIdx}" data-row-id="${escapeAttr(r.id)}" ${!isSub ? `data-parent-row-id="${escapeAttr(r.id)}"` : ''}>
         <td class="cell-idx col-freeze col-f0">
-          <div>${rowNumMap.get(r.id) || (vIdx + 1)}</div>
-          ${isSub ? '<div class="sub-badge">子</div>' : ''}
+          <div class="row-idx-top">
+            ${!isSub ? `<span class="row-drag-handle" draggable="true" data-drag-parent="${escapeAttr(r.id)}" title="按住拖拽调整父任务顺序（子任务自动跟随）">⋮⋮</span>` : ''}
+            <span>${rowNumMap.get(r.id) || (vIdx + 1)}</span>
+          </div>
+          ${isSub ? '<div class="sub-badge">子</div>' : `
+            <div class="row-order-btns">
+              <button type="button" class="row-move-btn" data-move-from="${escapeAttr(r.id)}" data-move-to="${escapeAttr(prevParentId)}" data-move-after="0" title="上移此父任务" ${!prevParentId ? 'disabled' : ''}>↑</button>
+              <button type="button" class="row-move-btn" data-move-from="${escapeAttr(r.id)}" data-move-to="${escapeAttr(nextParentId)}" data-move-after="1" title="下移此父任务" ${!nextParentId ? 'disabled' : ''}>↓</button>
+            </div>
+          `}
           <button class="row-del-btn" data-del-idx="${realIdx}" title="${isSub ? '删除此子任务' : '删除此行'}">✕</button>
         </td>
         <td class="col-freeze col-f1">
@@ -5728,8 +5902,9 @@ function renderTable() {
             </div>
           ` : ''}
         </td>
-        ${uiState.showRelCol ? `<td><div class="cell-rel-box">${getRelationsHtmlForRow(r)}</div></td>` : ''}
-        ${customCols.map((val, cIdx) => {
+        ${showRelColNow ? `<td><div class="cell-rel-box">${getRelationsHtmlForRow(r)}</div></td>` : ''}
+        ${visibleCustomCols.map(({ idx: cIdx }) => {
+          const val = customCols[cIdx] ?? '';
           const enumCls = getEnumCellClass(val);
           return `
           <td class="${enumCls}">
@@ -5740,6 +5915,59 @@ function renderTable() {
       </tr>
     `;
   }).join('');
+
+  // Bind parent row reorder buttons (↑ / ↓) & drag-and-drop
+  tbody.querySelectorAll('.row-move-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const fromId = btn.dataset.moveFrom;
+      const toId = btn.dataset.moveTo;
+      if (fromId && toId) moveParentTaskBlock(fromId, toId, btn.dataset.moveAfter === '1');
+    });
+  });
+
+  let dragParentId = null;
+  tbody.querySelectorAll('.row-drag-handle[data-drag-parent]').forEach(handle => {
+    handle.addEventListener('dragstart', (e) => {
+      dragParentId = handle.dataset.dragParent;
+      const tr = handle.closest('tr');
+      if (tr) tr.classList.add('tr-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/pmp-parent', dragParentId);
+    });
+    handle.addEventListener('dragend', () => {
+      dragParentId = null;
+      tbody.querySelectorAll('tr').forEach(tr => tr.classList.remove('tr-dragging', 'tr-drag-over-top', 'tr-drag-over-bottom'));
+    });
+  });
+  tbody.querySelectorAll('tr.is-parent-row').forEach(tr => {
+    tr.addEventListener('dragover', (e) => {
+      if (!dragParentId) return;
+      const targetId = tr.dataset.parentRowId;
+      if (!targetId || targetId === dragParentId) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const rect = tr.getBoundingClientRect();
+      const after = (e.clientY - rect.top) > rect.height / 2;
+      tr.classList.remove('tr-drag-over-top', 'tr-drag-over-bottom');
+      tr.classList.add(after ? 'tr-drag-over-bottom' : 'tr-drag-over-top');
+    });
+    tr.addEventListener('dragleave', () => {
+      tr.classList.remove('tr-drag-over-top', 'tr-drag-over-bottom');
+    });
+    tr.addEventListener('drop', (e) => {
+      if (!dragParentId) return;
+      const targetId = tr.dataset.parentRowId;
+      if (!targetId || targetId === dragParentId) return;
+      e.preventDefault();
+      const rect = tr.getBoundingClientRect();
+      const after = (e.clientY - rect.top) > rect.height / 2;
+      tr.classList.remove('tr-drag-over-top', 'tr-drag-over-bottom');
+      const fromId = dragParentId;
+      dragParentId = null;
+      moveParentTaskBlock(fromId, targetId, after);
+    });
+  });
 
   // Bind subtask create & collapse buttons
   tbody.querySelectorAll('.sub-add-btn').forEach(btn => {
@@ -6108,11 +6336,13 @@ document.getElementById('clearFlowHighlightBtn').addEventListener('click', () =>
 
 const msPanelEl = document.getElementById('flowFieldMsPanel');
 const tfCfgPanelEl = document.getElementById('tableFilterCfgPanel');
+const colVisPanelEl = document.getElementById('tableColVisPanel');
 const ganttMsPanels = [...document.querySelectorAll('.gantt-ms-panel')];
 
 function closeAllDropdownPanels(exceptPanel = null) {
   if (msPanelEl && msPanelEl !== exceptPanel) msPanelEl.classList.remove('open');
   if (tfCfgPanelEl && tfCfgPanelEl !== exceptPanel) tfCfgPanelEl.classList.remove('open');
+  if (colVisPanelEl && colVisPanelEl !== exceptPanel) colVisPanelEl.classList.remove('open');
   ganttMsPanels.forEach(p => { if (p !== exceptPanel) p.classList.remove('open'); });
 }
 
@@ -6130,6 +6360,39 @@ if (document.getElementById('tableFilterCfgBtn') && tfCfgPanelEl) {
   });
   tfCfgPanelEl.addEventListener('click', (e) => e.stopPropagation());
 }
+if (document.getElementById('tableColVisBtn') && colVisPanelEl) {
+  document.getElementById('tableColVisBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAllDropdownPanels(colVisPanelEl);
+    colVisPanelEl.classList.toggle('open');
+  });
+  colVisPanelEl.addEventListener('click', (e) => e.stopPropagation());
+}
+document.getElementById('colVisAllBtn')?.addEventListener('click', () => {
+  const hiddenSet = getPersonalHiddenCols();
+  hiddenSet.clear();
+  savePersonalHiddenCols();
+  renderTable();
+});
+document.getElementById('colVisCoreBtn')?.addEventListener('click', () => {
+  const hiddenSet = getPersonalHiddenCols();
+  const items = document.getElementById('tableColVisBtn')?._colVisItems || [];
+  hiddenSet.clear();
+  items.forEach(it => { if (!it.isCore) hiddenSet.add(it.key); });
+  savePersonalHiddenCols();
+  renderTable();
+});
+
+// Auto-apply any deferred server-merged UI update right after the user finishes typing in a cell
+document.getElementById('sheetTable')?.addEventListener('focusout', () => {
+  setTimeout(() => {
+    if (pendingMergedDocOnBlur && !isActivelyEditingCell() && !cloudSaveInFlight && !hasUnsavedChanges) {
+      const docToApply = pendingMergedDocOnBlur;
+      pendingMergedDocOnBlur = null;
+      applyMergedDocPreservingView(docToApply, `☁ 已自动合并同事改动 · Rev #${docToApply.project?.revision || currentRevision}`);
+    }
+  }, 120);
+});
 document.querySelectorAll('.gantt-ms-wrap').forEach(wrap => {
   const trigger = wrap.querySelector('.gantt-ms-trigger');
   const panel = wrap.querySelector('.gantt-ms-panel');
@@ -6276,11 +6539,6 @@ document.getElementById("clearTableFiltersBtn").addEventListener("click", () => 
     searchEl.value = "";
     searchEl.classList.remove("is-filtered");
   }
-  renderTable();
-});
-
-document.getElementById("toggleRelColChk").addEventListener("change", (e) => {
-  uiState.showRelCol = e.target.checked;
   renderTable();
 });
 

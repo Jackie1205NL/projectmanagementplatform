@@ -395,6 +395,10 @@
         method: 'PUT',
         body: JSON.stringify({ username, newPassword, currentPassword, displayName, role })
       });
+      const curSess = getSession();
+      if (res.user && curSess?.user?.username && String(res.user.username).toLowerCase() === String(curSess.user.username).toLowerCase()) {
+        updateSessionUser({ displayName: res.user.displayName, role: res.user.role });
+      }
       return { ok: true, user: res.user, mode: 'cloud' };
     } catch (err) {
       if (!err.isNetworkFallback) throw err;
@@ -410,23 +414,24 @@
       const isSelf = targetName === actor.username.toLowerCase();
       const isAdmin = actor.role === 'admin';
 
-      if (!isAdmin && !isSelf) throw new Error('普通用户仅支持修改自己的密码');
+      if (!isAdmin && !isSelf) throw new Error('普通用户仅支持修改自己的资料或密码');
 
       const target = catalog.users.find((x) => String(x.username || '').toLowerCase() === targetName);
       if (!target) throw new Error(`账号「${username}」不存在`);
 
-      if (!isAdmin) {
+      const wantsPwd = newPassword !== undefined && newPassword !== null && String(newPassword) !== '';
+      if (!isAdmin && wantsPwd) {
         const okCur = await verifyLocalPassword(currentPassword, target.passwordHash);
         if (!okCur) throw new Error('当前密码不正确');
       }
 
-      if (newPassword !== undefined && newPassword !== null && String(newPassword) !== '') {
+      if (wantsPwd) {
         const p = String(newPassword);
         if (p.length < 4 || p.length > 64) throw new Error('密码长度需在 4-64 位之间');
         target.passwordHash = await hashLocalPassword(p);
       }
 
-      if (isAdmin && displayName !== undefined) {
+      if ((isAdmin || isSelf) && displayName !== undefined) {
         target.displayName = String(displayName || '').trim().slice(0, 32) || target.username;
       }
       if (isAdmin && role !== undefined) {
@@ -440,7 +445,11 @@
 
       target.updatedAt = new Date().toISOString();
       saveLocalUsersCatalog(catalog);
-      return { ok: true, user: sanitizeUserRecord(target), mode: 'local' };
+      const sanitized = sanitizeUserRecord(target);
+      if (isSelf) {
+        updateSessionUser({ displayName: sanitized.displayName, role: sanitized.role });
+      }
+      return { ok: true, user: sanitized, mode: 'local' };
     }
   }
 

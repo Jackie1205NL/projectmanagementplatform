@@ -73,18 +73,27 @@ export default async (req) => {
       const isSelf = targetUsername.toLowerCase() === currentUser.username.toLowerCase();
 
       if (!isAdmin && !isSelf) {
-        return jsonResponse({ ok: false, error: '普通用户仅支持修改自己的密码' }, 403);
+        return jsonResponse({ ok: false, error: '普通用户仅支持修改自己的资料或密码' }, 403);
       }
 
       if (!isAdmin) {
-        const verified = await authenticateUser(currentUser.username, body?.currentPassword, req);
-        if (!verified) {
-          return jsonResponse({ ok: false, error: '当前密码不正确' }, 400);
+        const wantsPwd = body?.newPassword !== undefined && body?.newPassword !== null && String(body.newPassword) !== '';
+        const wantsName = body?.displayName !== undefined;
+        if (!wantsPwd && !wantsName) {
+          return jsonResponse({ ok: false, error: '请提供要修改的显示名称或新密码' }, 400);
         }
-        if (!body?.newPassword) {
-          return jsonResponse({ ok: false, error: '请输入新密码' }, 400);
+        if (wantsPwd) {
+          const verified = await authenticateUser(currentUser.username, body?.currentPassword, req);
+          if (!verified) {
+            return jsonResponse({ ok: false, error: '当前密码不正确' }, 400);
+          }
         }
-        const res = await updateUserPassword(currentUser.username, body.newPassword, {}, req);
+        const res = await updateUserPassword(
+          currentUser.username,
+          wantsPwd ? body.newPassword : undefined,
+          wantsName ? { displayName: body.displayName } : {},
+          req
+        );
         if (!res.ok) {
           return jsonResponse({ ok: false, error: res.error }, res.status || 400);
         }
