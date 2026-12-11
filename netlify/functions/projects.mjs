@@ -147,7 +147,7 @@ export default async (req) => {
 
   let store;
   try {
-    store = getWorkspaceStore();
+    store = getWorkspaceStore(req);
   } catch (err) {
     return jsonResponse(
       { ok: false, error: 'Netlify Blobs 存储未初始化', detail: err?.message || String(err) },
