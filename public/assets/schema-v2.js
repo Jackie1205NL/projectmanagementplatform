@@ -284,6 +284,194 @@
     return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
+  // ==================== 3-WAY FIELD-LEVEL MERGE ====================
+  function mergeScalar(b, s, l) {
+    const bv = b ?? '', sv = s ?? '', lv = l ?? '';
+    return lv !== bv ? lv : sv;
+  }
+  function isTaskModified(bt, ct) {
+    if (!bt || !ct) return true;
+    for (const k of ['parentId', 'flowNodeId', 'system', 'module', 'title', 'note']) {
+      if (cleanCell(bt[k]) !== cleanCell(ct[k])) return true;
+    }
+    const keys = new Set([...Object.keys(bt.fields || {}), ...Object.keys(ct.fields || {})]);
+    for (const k of keys) {
+      if (cleanCell(bt.fields?.[k]) !== cleanCell(ct.fields?.[k])) return true;
+    }
+    return false;
+  }
+  function arrayOrderChanged(baseIds, curIds) {
+    const cb = baseIds.filter((id) => curIds.includes(id));
+    const cc = curIds.filter((id) => baseIds.includes(id));
+    if (cb.length !== cc.length) return false;
+    for (let i = 0; i < cb.length; i++) if (cb[i] !== cc[i]) return true;
+    return false;
+  }
+  function mergeWorkspaceV2(baseWs, serverWs, localWs, stats) {
+    const bWs = baseWs || { columns: [], tasks: [], relations: [] };
+    const sWs = serverWs || { columns: [], tasks: [], relations: [] };
+    const lWs = localWs || { columns: [], tasks: [], relations: [] };
+
+    const bCols = new Map((bWs.columns || []).map((c) => [c.id, c]));
+    const sCols = new Map((sWs.columns || []).map((c) => [c.id, c]));
+    const lCols = new Map((lWs.columns || []).map((c) => [c.id, c]));
+    const survivingColIds = new Set();
+    for (const cid of new Set([...bCols.keys(), ...sCols.keys(), ...lCols.keys()])) {
+      const inB = bCols.has(cid), inS = sCols.has(cid), inL = lCols.has(cid);
+      if ((inS && inL) || (!inB && inL) || (!inB && inS)) survivingColIds.add(cid);
+      else if (inB && inS && !inL && cleanCell(sCols.get(cid).name) !== cleanCell(bCols.get(cid).name)) survivingColIds.add(cid);
+      else if (inB && inL && !inS && cleanCell(lCols.get(cid).name) !== cleanCell(bCols.get(cid).name)) survivingColIds.add(cid);
+    }
+    const bColOrder = (bWs.columns || []).map((c) => c.id);
+    const sColOrder = (sWs.columns || []).map((c) => c.id);
+    const lColOrder = (lWs.columns || []).map((c) => c.id);
+    const localReordered = arrayOrderChanged(bColOrder, lColOrder);
+    const orderedColIds = [];
+    const seenCols = new Set();
+    for (const cid of [...(localReordered ? lColOrder : sColOrder), ...(localReordered ? sColOrder : lColOrder)]) {
+      if (survivingColIds.has(cid) && !seenCols.has(cid)) { seenCols.add(cid); orderedColIds.push(cid); }
+    }
+    const mergedColumns = orderedColIds.map((cid) => ({
+      id: cid,
+      name: mergeScalar(bCols.get(cid)?.name, sCols.get(cid)?.name, lCols.get(cid)?.name) || cid,
+      type: mergeScalar(bCols.get(cid)?.type, sCols.get(cid)?.type, lCols.get(cid)?.type) || 'text'
+    }));
+
+    const bTasks = new Map((bWs.tasks || []).map((t) => [t.id, t]));
+    const sTasks = new Map((sWs.tasks || []).map((t) => [t.id, t]));
+    const lTasks = new Map((lWs.tasks || []).map((t) => [t.id, t]));
+    const survivingTasks = new Map();
+    for (const tid of new Set([...bTasks.keys(), ...sTasks.keys(), ...lTasks.keys()])) {
+      const bt = bTasks.get(tid), st = sTasks.get(tid), lt = lTasks.get(tid);
+      if (st && lt) {
+        const fields = {};
+        for (const cid of new Set([...Object.keys(bt?.fields || {}), ...Object.keys(st.fields || {}), ...Object.keys(lt.fields || {})])) {
+          if (!survivingColIds.has(cid)) continue;
+          const bv = cleanCell(bt?.fields?.[cid]), sv = cleanCell(st.fields?.[cid]), lv = cleanCell(lt.fields?.[cid]);
+          let val;
+          if (lv !== bv) { val = lv; if (sv !== bv && sv !== lv) stats.cellConflicts++; }
+          else { val = sv; if (sv !== bv) stats.serverFieldsKept++; }
+          if (val !== '') fields[cid] = val;
+        }
+        survivingTasks.set(tid, {
+          id: tid,
+          parentId: mergeScalar(bt?.parentId || null, st.parentId || null, lt.parentId || null) || null,
+          flowNodeId: mergeScalar(bt?.flowNodeId || null, st.flowNodeId || null, lt.flowNodeId || null) || null,
+          system: cleanCell(mergeScalar(cleanCell(bt?.system), cleanCell(st.system), cleanCell(lt.system))),
+          module: cleanCell(mergeScalar(cleanCell(bt?.module), cleanCell(st.module), cleanCell(lt.module))),
+          title: cleanCell(mergeScalar(cleanCell(bt?.title), cleanCell(st.title), cleanCell(lt.title))),
+          note: cleanCell(mergeScalar(cleanCell(bt?.note), cleanCell(st.note), cleanCell(lt.note))),
+          fields
+        });
+      } else if (!bt && lt) {
+        const fields = {};
+        for (const [cid, v] of Object.entries(lt.fields || {})) if (survivingColIds.has(cid) && cleanCell(v) !== '') fields[cid] = cleanCell(v);
+        survivingTasks.set(tid, { ...lt, fields });
+        stats.localTasksAdded++;
+      } else if (!bt && st) {
+        const fields = {};
+        for (const [cid, v] of Object.entries(st.fields || {})) if (survivingColIds.has(cid) && cleanCell(v) !== '') fields[cid] = cleanCell(v);
+        survivingTasks.set(tid, { ...st, fields });
+        stats.serverTasksAdded++;
+      } else if (bt && st && !lt && isTaskModified(bt, st)) {
+        survivingTasks.set(tid, st);
+        stats.serverTasksAdded++;
+      } else if (bt && lt && !st && isTaskModified(bt, lt)) {
+        survivingTasks.set(tid, lt);
+        stats.localTasksAdded++;
+      }
+    }
+    for (const [tid, task] of [...survivingTasks.entries()]) {
+      if (task.parentId && !survivingTasks.has(task.parentId)) survivingTasks.delete(tid);
+    }
+
+    const mergedTasks = [];
+    const placed = new Set();
+    for (const st of (sWs.tasks || [])) {
+      if (survivingTasks.has(st.id) && !placed.has(st.id)) { mergedTasks.push(survivingTasks.get(st.id)); placed.add(st.id); }
+    }
+    const localList = lWs.tasks || [];
+    for (let i = 0; i < localList.length; i++) {
+      const lt = localList[i];
+      if (!survivingTasks.has(lt.id) || placed.has(lt.id)) continue;
+      const obj = survivingTasks.get(lt.id);
+      let insertAt = mergedTasks.length;
+      if (obj.parentId) {
+        const pIdx = mergedTasks.findIndex((x) => x.id === obj.parentId);
+        if (pIdx >= 0) {
+          insertAt = pIdx + 1;
+          while (insertAt < mergedTasks.length && mergedTasks[insertAt].parentId === obj.parentId) insertAt++;
+        }
+      } else if (i > 0) {
+        const prevIdx = mergedTasks.findIndex((x) => x.id === localList[i - 1]?.id);
+        if (prevIdx >= 0) insertAt = prevIdx + 1;
+      }
+      mergedTasks.splice(insertAt, 0, obj);
+      placed.add(lt.id);
+    }
+
+    const bRels = new Map((bWs.relations || []).map((r) => [r.id, r]));
+    const sRels = new Map((sWs.relations || []).map((r) => [r.id, r]));
+    const lRels = new Map((lWs.relations || []).map((r) => [r.id, r]));
+    const mergedRelations = [];
+    const seenRels = new Set();
+    const considerRel = (rel) => {
+      if (!rel || seenRels.has(rel.id)) return;
+      if (rel.kind !== 'module') {
+        const fr = rel.fromTaskId || rel.fromRowId, tr = rel.toTaskId || rel.toRowId;
+        if (!fr || !tr || !survivingTasks.has(fr) || !survivingTasks.has(tr)) return;
+      }
+      seenRels.add(rel.id);
+      mergedRelations.push(rel);
+    };
+    for (const sr of (sWs.relations || [])) {
+      const lr = lRels.get(sr.id);
+      if (bRels.has(sr.id) && !lr) continue;
+      if (lr) {
+        const br = bRels.get(sr.id);
+        considerRel({ ...sr, type: mergeScalar(br?.type, sr.type, lr.type), pill: mergeScalar(br?.pill, sr.pill, lr.pill), desc: mergeScalar(br?.desc, sr.desc, lr.desc) });
+      } else considerRel(sr);
+    }
+    for (const lr of (lWs.relations || [])) {
+      if (seenRels.has(lr.id)) continue;
+      if (bRels.has(lr.id) && !sRels.has(lr.id)) continue;
+      considerRel(lr);
+    }
+
+    return {
+      key: mergeScalar(bWs.key, sWs.key, lWs.key) || sWs.key || lWs.key,
+      label: mergeScalar(bWs.label, sWs.label, lWs.label) || sWs.label || lWs.label,
+      description: mergeScalar(bWs.description, sWs.description, lWs.description) || '',
+      columns: mergedColumns,
+      tasks: mergedTasks,
+      relations: mergedRelations
+    };
+  }
+
+  function mergeProjectV2(baseDoc, serverDoc, localDoc) {
+    const stats = { serverFieldsKept: 0, serverTasksAdded: 0, localTasksAdded: 0, cellConflicts: 0 };
+    const bp = baseDoc?.project || {}, sp = serverDoc?.project || {}, lp = localDoc?.project || {};
+    const project = {
+      ...sp,
+      name: mergeScalar(bp.name, sp.name, lp.name) || sp.name || lp.name,
+      code: mergeScalar(bp.code, sp.code, lp.code),
+      category: mergeScalar(bp.category, sp.category, lp.category),
+      status: mergeScalar(bp.status, sp.status, lp.status),
+      owner: mergeScalar(bp.owner, sp.owner, lp.owner),
+      targetMilestone: mergeScalar(bp.targetMilestone, sp.targetMilestone, lp.targetMilestone),
+      description: mergeScalar(bp.description, sp.description, lp.description),
+      templateType: mergeScalar(bp.templateType, sp.templateType, lp.templateType) || sp.templateType || 'generic'
+    };
+    const bW = baseDoc?.workspaces || {}, sW = serverDoc?.workspaces || {}, lW = localDoc?.workspaces || {};
+    const workspaces = {};
+    for (const k of new Set([...Object.keys(sW), ...Object.keys(lW)])) {
+      if (bW[k] && !lW[k] && sW[k]) continue;
+      if (bW[k] && !sW[k] && lW[k]) continue;
+      workspaces[k] = mergeWorkspaceV2(bW[k], sW[k], lW[k], stats);
+    }
+    return { doc: { schemaVersion: 2, project, workspaces }, stats };
+  }
+
   global.PMPSchema = {
     SCHEMA_VERSION,
     inferColType,
@@ -291,6 +479,7 @@
     workbenchToV2Workspace,
     upgradeLegacyV1ToV2Workspace,
     computeDocStats,
+    mergeProjectV2,
     exportProjectV2JSON,
     exportWorkspaceCSV,
     formatTimeDisplay,

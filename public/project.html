@@ -763,6 +763,64 @@
     background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
     font-size: 11.8px;
   }
+  .gantt-filter-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 8px 12px; margin-bottom: 10px; border-radius: 8px;
+    background: #F8FAFC; border: 1px solid var(--border);
+  }
+  .gantt-filter-left, .gantt-filter-right {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .gantt-filter-label {
+    font-size: 11.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap;
+  }
+  .gantt-ms-trigger.is-filtered {
+    border-color: var(--primary); background: #EFF6FF; color: #1D4ED8; font-weight: 700;
+  }
+  .gantt-row-label.is-gantt-dimmed,
+  .gantt-track-wrap.is-gantt-dimmed {
+    opacity: 0.22; transition: opacity 0.14s;
+  }
+  .gantt-row-label.is-gantt-hit {
+    background: #EFF6FF; box-shadow: inset 3px 0 0 #2563EB;
+  }
+  .gantt-track-wrap.is-gantt-hit {
+    background: rgba(219, 234, 254, 0.34);
+  }
+  .gantt-bar.is-gantt-hit {
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #2563EB;
+  }
+  .gantt-row-label.is-gantt-selected {
+    background: #DBEAFE !important; box-shadow: inset 4px 0 0 #1D4ED8;
+  }
+  .gantt-track-wrap.is-gantt-selected {
+    background: rgba(191, 219, 254, 0.45) !important;
+  }
+  .gantt-bar.is-gantt-selected {
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4.5px #1D4ED8; filter: brightness(1.06);
+  }
+  .gantt-empty-state {
+    padding: 28px 16px; text-align: center; color: var(--ink-3); font-size: 12.6px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .gantt-link-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 29px; padding: 0 10px; border-radius: 16px;
+    background: #EFF6FF; border: 1px solid #93C5FD; color: #1D4ED8;
+    font-size: 11.8px; font-weight: 700; white-space: nowrap;
+  }
+  .gantt-link-chip button {
+    border: none; background: rgba(29, 78, 216, 0.12); color: #1D4ED8;
+    border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .gantt-link-chip button:hover { background: #1D4ED8; color: #FFFFFF; }
+  .sheet-table tbody tr.is-gantt-focused td {
+    background: #EFF6FF !important;
+  }
+  .sheet-table tbody tr.is-gantt-focused td.col-f0 {
+    box-shadow: inset 3px 0 0 #1D4ED8;
+  }
   .gantt-legend {
     display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--ink-2);
   }
@@ -1794,7 +1852,7 @@
             <span id="ganttSecTitle">UAT 准备排期甘特图（实时联动 UAT准备DDL）</span>
             <span class="tag tag-blue" id="ganttCountBadge">0 项</span>
           </div>
-          <div class="panel-sub">自动汇总表格中已填写 <b>DDL</b> 的任务及其子任务（子任务默认收起，可点击父任务前的 <code>▸</code> 展开）。颜色条按系统着色并展示 <b>负责人</b> 与 <b>进度%</b>；点击任务条可高亮定位上方流程图节点。</div>
+          <div class="panel-sub">自动汇总表格中已填写 <b>DDL</b> 的任务及其子任务（子任务默认收起，可点击父任务前的 <code>▸</code> 展开）。支持按负责人、系统、优先级、状态多选筛选或高亮；<b>点击任意任务行/条可同步在下方表格定位该任务快速编辑</b>。</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <select class="filter-select" id="ganttSortSelect" title="甘特图排序方式" style="height:28px; font-size:11.8px;">
@@ -1810,6 +1868,83 @@
         </div>
       </div>
       <div class="panel-body" id="ganttPanelBody">
+        <div class="gantt-filter-bar" id="ganttFilterBar">
+          <div class="gantt-filter-left">
+            <span class="gantt-filter-label">甘特视图：</span>
+            <div class="seg-group" id="ganttFilterModeSwitch" title="筛选仅展示命中任务；高亮保留全量排期并突出命中项">
+              <button type="button" class="seg-btn active" data-gf-mode="filter">筛选</button>
+              <button type="button" class="seg-btn" data-gf-mode="highlight">高亮</button>
+            </div>
+            <div class="ms-wrap gantt-ms-wrap" data-gf-dim="owners">
+              <button type="button" class="ms-trigger gantt-ms-trigger" id="gfOwnersBtn">
+                <span id="gfOwnersLabel">👤 负责人</span>
+                <span style="font-size:10px; opacity:0.7;">▾</span>
+              </button>
+              <div class="ms-panel gantt-ms-panel" id="gfOwnersPanel">
+                <div class="ms-actions">
+                  <span style="color:var(--ink-3); font-weight:600;">按负责人多选</span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="ms-act-btn" data-gf-all="owners">全选</button>
+                    <button type="button" class="ms-act-btn" data-gf-clear="owners">清空</button>
+                  </div>
+                </div>
+                <div class="ms-list" id="gfOwnersList"></div>
+              </div>
+            </div>
+            <div class="ms-wrap gantt-ms-wrap" data-gf-dim="systems">
+              <button type="button" class="ms-trigger gantt-ms-trigger" id="gfSystemsBtn">
+                <span id="gfSystemsLabel">🗂 系统</span>
+                <span style="font-size:10px; opacity:0.7;">▾</span>
+              </button>
+              <div class="ms-panel gantt-ms-panel" id="gfSystemsPanel">
+                <div class="ms-actions">
+                  <span style="color:var(--ink-3); font-weight:600;">按系统/分组多选</span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="ms-act-btn" data-gf-all="systems">全选</button>
+                    <button type="button" class="ms-act-btn" data-gf-clear="systems">清空</button>
+                  </div>
+                </div>
+                <div class="ms-list" id="gfSystemsList"></div>
+              </div>
+            </div>
+            <div class="ms-wrap gantt-ms-wrap" data-gf-dim="pris">
+              <button type="button" class="ms-trigger gantt-ms-trigger" id="gfPrisBtn">
+                <span id="gfPrisLabel">🏷 优先级</span>
+                <span style="font-size:10px; opacity:0.7;">▾</span>
+              </button>
+              <div class="ms-panel gantt-ms-panel" id="gfPrisPanel">
+                <div class="ms-actions">
+                  <span style="color:var(--ink-3); font-weight:600;">按优先级多选</span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="ms-act-btn" data-gf-all="pris">全选</button>
+                    <button type="button" class="ms-act-btn" data-gf-clear="pris">清空</button>
+                  </div>
+                </div>
+                <div class="ms-list" id="gfPrisList"></div>
+              </div>
+            </div>
+            <div class="ms-wrap gantt-ms-wrap" data-gf-dim="statuses">
+              <button type="button" class="ms-trigger gantt-ms-trigger" id="gfStatusesBtn">
+                <span id="gfStatusesLabel">📊 状态</span>
+                <span style="font-size:10px; opacity:0.7;">▾</span>
+              </button>
+              <div class="ms-panel gantt-ms-panel" id="gfStatusesPanel">
+                <div class="ms-actions">
+                  <span style="color:var(--ink-3); font-weight:600;">按进度状态多选</span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="ms-act-btn" data-gf-all="statuses">全选</button>
+                    <button type="button" class="ms-act-btn" data-gf-clear="statuses">清空</button>
+                  </div>
+                </div>
+                <div class="ms-list" id="gfStatusesList"></div>
+              </div>
+            </div>
+          </div>
+          <div class="gantt-filter-right">
+            <span class="tag tag-blue hidden" id="ganttFilterStatsTag"></span>
+            <button type="button" class="btn btn-sm hidden" id="clearGanttFilterBtn">✕ 清空甘特筛选</button>
+          </div>
+        </div>
         <div class="gantt-toolbar">
           <div class="gantt-legend" id="ganttLegend"></div>
           <div style="color:var(--ink-3); font-size:11.2px;" id="ganttRangeInfo"></div>
@@ -1849,6 +1984,10 @@
             <div class="seg-group" id="sysFilterGroup">
               <button class="seg-btn active" data-sys="ALL">全部 (27)</button>
             </div>
+            <span class="gantt-link-chip hidden" id="tableGanttFocusChip">
+              <span id="tableGanttFocusLabel">🎯 已从甘特图定位</span>
+              <button type="button" id="clearTableGanttFocusBtn" title="取消定位并显示全部任务">显示全部 ✕</button>
+            </span>
           </div>
           <div class="table-controls-right">
             <div class="table-dyn-filters" id="dynamicTableFilters"></div>
@@ -2202,6 +2341,8 @@ const DEFAULT_CUSTOM_HEADERS = ["优先级", "负责人", "开始日期", "DDL",
 
 let currentProjectId = new URLSearchParams(window.location.search).get("id") || PMPClient.DEFAULT_PROJECT_ID;
 let currentDoc = null;
+let lastSyncedDoc = null;
+let hasUnsavedChanges = false;
 let currentRevision = 1;
 let isPdmsFlowTemplate = true;
 let activeMenu = "old";
@@ -2215,6 +2356,18 @@ let cloudSaveTimer = null;
 let cloudSaveInFlight = false;
 let cloudSaveQueued = false;
 let remotePollTimer = null;
+let syncChannel = null;
+const tabClientId = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+function deepClone(obj) {
+  return obj ? JSON.parse(JSON.stringify(obj)) : null;
+}
+
+function isActivelyEditingCell() {
+  const el = document.activeElement;
+  if (!el) return false;
+  return el.getAttribute?.("contenteditable") === "true" || el.classList?.contains("th-input");
+}
 
 const FLOW_FIELD_DEFS = {
   new: [
@@ -2267,6 +2420,12 @@ function createDefaultUiState(menuKey) {
     ganttSort: "ddl",
     ganttColor: "sys",
     ganttCollapsed: false,
+    ganttFilterMode: "filter",
+    ganttFilterOwners: new Set(),
+    ganttFilterSystems: new Set(),
+    ganttFilterPris: new Set(),
+    ganttFilterStatuses: new Set(),
+    ganttSelectedRowId: null,
     search: ""
   };
 }
@@ -2342,6 +2501,8 @@ function applyTemplateVisibility() {
 
 function applyLoadedDocToWorkbench(doc, preserveTab = false) {
   currentDoc = doc;
+  lastSyncedDoc = deepClone(doc);
+  hasUnsavedChanges = false;
   currentRevision = doc.project?.revision || 1;
   isPdmsFlowTemplate = (doc.project?.templateType === "pdms-flow");
 
@@ -2476,6 +2637,7 @@ function syncDocFromMenuStates() {
 }
 
 function scheduleSave() {
+  hasUnsavedChanges = true;
   syncDocFromMenuStates();
   updateFilledStats();
   if (isPdmsFlowTemplate) syncFlowNodePriorities();
@@ -2487,16 +2649,68 @@ function scheduleSave() {
 }
 
 function persistNow(force = false) {
+  hasUnsavedChanges = true;
   syncDocFromMenuStates();
   updateFilledStats();
   if (isPdmsFlowTemplate) syncFlowNodePriorities();
   else renderGanttChart();
 
   if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = null;
   flushCloudSave(force);
 }
 
-async function flushCloudSave(force = false) {
+function broadcastSyncUpdate(rev, updatedBy, updatedAt) {
+  try {
+    if (syncChannel) {
+      syncChannel.postMessage({ type: "saved", from: tabClientId, revision: rev, updatedBy, updatedAt });
+    }
+  } catch {}
+}
+
+function applyMergedDocPreservingView(mergedDoc, statusLabel) {
+  const winY = window.scrollY;
+  const sheetWrap = document.querySelector(".sheet-wrap");
+  const sheetTop = sheetWrap ? sheetWrap.scrollTop : 0;
+  const sheetLeft = sheetWrap ? sheetWrap.scrollLeft : 0;
+  const ganttScroll = document.querySelector(".gantt-scroll");
+  const ganttLeft = ganttScroll ? ganttScroll.scrollLeft : 0;
+
+  applyLoadedDocToWorkbench(mergedDoc, true);
+  syncFilterControlsFromUiState();
+  renderTable();
+  applyCollapseState();
+  updateHighlights();
+  if (isPdmsFlowTemplate) {
+    requestAnimationFrame(() => drawFlowArrows());
+  }
+  if (statusLabel) {
+    updateSaveIndicator(statusLabel, PMPSchema.formatTimeDisplay(mergedDoc.project?.updatedAt), "ok");
+  }
+  requestAnimationFrame(() => {
+    window.scrollTo(window.scrollX, winY);
+    const sw = document.querySelector(".sheet-wrap");
+    if (sw) { sw.scrollTop = sheetTop; sw.scrollLeft = sheetLeft; }
+    const gs = document.querySelector(".gantt-scroll");
+    if (gs) gs.scrollLeft = ganttLeft;
+  });
+}
+
+async function silentPullLatestFromCloud() {
+  if (cloudSaveInFlight || hasUnsavedChanges || isActivelyEditingCell()) return;
+  try {
+    const { doc } = await PMPClient.getProject(currentProjectId);
+    if (!doc || (doc.project?.revision || 1) <= currentRevision) return;
+    if (cloudSaveInFlight || hasUnsavedChanges || isActivelyEditingCell()) return;
+    hideSyncBanner();
+    const who = doc.project?.updatedBy || "同事";
+    applyMergedDocPreservingView(doc, `☁ 已自动同步 ${who} 的更新 · Rev #${doc.project?.revision || 1}`);
+  } catch {
+    // Ignore transient network errors during background sync
+  }
+}
+
+async function flushCloudSave(force = false, retryCount = 0) {
   if (!currentDoc) return;
   if (cloudSaveInFlight) {
     cloudSaveQueued = true;
@@ -2506,34 +2720,86 @@ async function flushCloudSave(force = false) {
   updateSaveIndicator("正在保存至云端...", null, "saving");
   try {
     syncDocFromMenuStates();
-    const res = await PMPClient.saveProject(currentProjectId, currentDoc, currentRevision, force);
+    const sentDoc = deepClone(currentDoc);
+    const sentBaseDoc = deepClone(lastSyncedDoc);
+    const sentBaseRev = currentRevision;
+
+    const res = await PMPClient.saveProject(currentProjectId, sentDoc, sentBaseRev, force, sentBaseDoc);
     currentRevision = res.revision;
-    currentDoc.project.revision = res.revision;
-    currentDoc.project.updatedAt = res.updatedAt;
-    currentDoc.project.updatedBy = res.updatedBy;
-    hideSyncBanner();
-    const modeLabel = res.mode === "cloud"
-      ? `☁ 云端已同步 · Rev #${currentRevision}`
-      : `💾 本地预览已保存 · Rev #${currentRevision}`;
-    updateSaveIndicator(modeLabel, PMPSchema.formatTimeDisplay(res.updatedAt), "ok");
+
+    if (res.merged && res.doc) {
+      let nextLocalDoc = res.doc;
+      const typedDuringFlight = !!cloudSaveQueued;
+      if (typedDuringFlight && globalThis.PMPSchema?.mergeProjectV2) {
+        syncDocFromMenuStates();
+        nextLocalDoc = PMPSchema.mergeProjectV2(sentDoc, res.doc, currentDoc).doc;
+        nextLocalDoc.project = { ...res.doc.project };
+      }
+
+      if (!isActivelyEditingCell() && !typedDuringFlight) {
+        const who = res.mergedWithBy || "同事";
+        applyMergedDocPreservingView(nextLocalDoc, `☁ 已自动合并 ${who} 的改动 · Rev #${currentRevision}`);
+      } else {
+        currentDoc = nextLocalDoc;
+        lastSyncedDoc = deepClone(res.doc);
+        hasUnsavedChanges = typedDuringFlight;
+        updateSaveIndicator(`☁ 已自动合并并保存 · Rev #${currentRevision}`, PMPSchema.formatTimeDisplay(res.updatedAt), "ok");
+      }
+      hideSyncBanner();
+    } else {
+      sentDoc.project.revision = res.revision;
+      sentDoc.project.updatedAt = res.updatedAt;
+      sentDoc.project.updatedBy = res.updatedBy;
+      currentDoc.project.revision = res.revision;
+      currentDoc.project.updatedAt = res.updatedAt;
+      currentDoc.project.updatedBy = res.updatedBy;
+      lastSyncedDoc = deepClone(sentDoc);
+      if (!cloudSaveQueued) hasUnsavedChanges = false;
+      hideSyncBanner();
+      const modeLabel = res.mode === "cloud"
+        ? `☁ 云端已同步 · Rev #${currentRevision}`
+        : `💾 本地预览已保存 · Rev #${currentRevision}`;
+      updateSaveIndicator(modeLabel, PMPSchema.formatTimeDisplay(res.updatedAt), "ok");
+    }
+
+    broadcastSyncUpdate(res.revision, res.updatedBy, res.updatedAt);
   } catch (err) {
     if (err.status === 401) {
       PMPClient.clearSession();
       window.location.href = `index.html?redirect=${encodeURIComponent(window.location.pathname.split("/").pop() + window.location.search)}`;
       return;
     }
+    if (err.status === 503 && retryCount < 2) {
+      cloudSaveInFlight = false;
+      setTimeout(() => flushCloudSave(force, retryCount + 1), 350 * (retryCount + 1));
+      return;
+    }
     if (err.status === 409 && err.data?.conflict) {
+      if (retryCount === 0 && lastSyncedDoc && globalThis.PMPSchema?.mergeProjectV2) {
+        try {
+          const { doc: serverDoc } = await PMPClient.getProject(currentProjectId);
+          syncDocFromMenuStates();
+          const mergedRes = PMPSchema.mergeProjectV2(lastSyncedDoc, serverDoc, currentDoc);
+          currentDoc = mergedRes.doc;
+          currentDoc.project.revision = serverDoc.project?.revision || currentRevision;
+          currentRevision = serverDoc.project?.revision || currentRevision;
+          lastSyncedDoc = deepClone(serverDoc);
+          cloudSaveInFlight = false;
+          setTimeout(() => flushCloudSave(false, 1), 150);
+          return;
+        } catch {}
+      }
       updateSaveIndicator("存在版本冲突，请处理", null, "err");
       const who = escapeHtml(err.data.serverUpdatedBy || "同事");
       const rev = err.data.serverRevision;
       showSyncBanner(
-        `⚠️ <b>${who}</b> 刚刚保存了更新的版本（Rev #${rev}），为避免覆盖同事改动，本次保存已暂停。`,
-        `<button class="btn btn-sm" id="conflictPullBtn">拉取同事最新版本</button>
-         <button class="btn btn-sm btn-danger-ghost" id="conflictForceBtn">以我的版本覆盖保存</button>`,
+        `⚠️ <b>${who}</b> 刚刚保存了更新的版本（Rev #${rev}），自动合并未完成。`,
+        `<button class="btn btn-sm btn-primary" id="conflictMergeBtn">重新自动合并保存</button>
+         <button class="btn btn-sm" id="conflictPullBtn">拉取最新版本</button>`,
         true
       );
+      document.getElementById("conflictMergeBtn").addEventListener("click", () => flushCloudSave(false, 0));
       document.getElementById("conflictPullBtn").addEventListener("click", () => loadProjectFromCloud(true));
-      document.getElementById("conflictForceBtn").addEventListener("click", () => flushCloudSave(true));
     } else {
       updateSaveIndicator("云端同步失败（请重试）", null, "err");
       showSyncBanner(
@@ -2541,29 +2807,27 @@ async function flushCloudSave(force = false) {
         `<button class="btn btn-sm btn-primary" id="retrySaveBtn">立即重试保存</button>`,
         false
       );
-      document.getElementById("retrySaveBtn").addEventListener("click", () => flushCloudSave(false));
+      document.getElementById("retrySaveBtn").addEventListener("click", () => flushCloudSave(false, 0));
     }
   } finally {
     cloudSaveInFlight = false;
     if (cloudSaveQueued) {
       cloudSaveQueued = false;
-      setTimeout(() => flushCloudSave(false), 200);
+      setTimeout(() => flushCloudSave(false, 0), 220);
     }
   }
 }
 
 async function pollRemoteVersion() {
   if (document.visibilityState !== "visible" || cloudSaveInFlight || cloudSaveTimer) return;
+  if (PMPClient.getMode() !== "cloud") return;
   const meta = await PMPClient.getProjectMeta(currentProjectId);
   if (meta && meta.revision && meta.revision > currentRevision) {
-    const who = escapeHtml(meta.updatedBy || "同事");
-    showSyncBanner(
-      `🔔 <b>${who}</b> 已更新此项目至新版本（Rev #${meta.revision} · ${PMPSchema.formatTimeDisplay(meta.updatedAt)}）。`,
-      `<button class="btn btn-sm btn-primary" id="pullRemoteNowBtn">立即刷新同步</button>
-       <button class="btn btn-sm" onclick="hideSyncBanner()">稍后</button>`,
-      false
-    );
-    document.getElementById("pullRemoteNowBtn").addEventListener("click", () => loadProjectFromCloud(true));
+    if (!hasUnsavedChanges && !isActivelyEditingCell()) {
+      await silentPullLatestFromCloud();
+    } else if (hasUnsavedChanges && !cloudSaveInFlight) {
+      await flushCloudSave(false, 0);
+    }
   }
 }
 
@@ -4340,6 +4604,164 @@ function getStartDateFromRow(row) {
   return null;
 }
 
+function getGanttTaskStatusKey(t) {
+  if (t.isDone || t.progress === 100) return 'done';
+  if (t.progress !== null && t.progress !== undefined && t.progress > 0) return 'inprog';
+  return 'notstarted';
+}
+
+function getGanttFilterSets() {
+  if (!uiState.ganttFilterOwners) uiState.ganttFilterOwners = new Set();
+  if (!uiState.ganttFilterSystems) uiState.ganttFilterSystems = new Set();
+  if (!uiState.ganttFilterPris) uiState.ganttFilterPris = new Set();
+  if (!uiState.ganttFilterStatuses) uiState.ganttFilterStatuses = new Set();
+  return {
+    owners: uiState.ganttFilterOwners,
+    systems: uiState.ganttFilterSystems,
+    pris: uiState.ganttFilterPris,
+    statuses: uiState.ganttFilterStatuses
+  };
+}
+
+function hasActiveGanttFilters() {
+  const s = getGanttFilterSets();
+  return s.owners.size > 0 || s.systems.size > 0 || s.pris.size > 0 || s.statuses.size > 0;
+}
+
+function ganttTaskMatchesFilters(t) {
+  const s = getGanttFilterSets();
+  if (s.owners.size > 0) {
+    const toks = splitFieldTokens(t.owner);
+    const hit = toks.length ? toks.some(tok => s.owners.has(tok)) : s.owners.has('__EMPTY__');
+    if (!hit) return false;
+  }
+  if (s.systems.size > 0) {
+    if (!s.systems.has(t.l1 || '其他')) return false;
+  }
+  if (s.pris.size > 0) {
+    const pKey = t.pri || '__EMPTY__';
+    if (!s.pris.has(pKey)) return false;
+  }
+  if (s.statuses.size > 0) {
+    if (!s.statuses.has(getGanttTaskStatusKey(t))) return false;
+  }
+  return true;
+}
+
+function renderGanttFilterControls(concreteAll, matchedCount) {
+  const s = getGanttFilterSets();
+  const mode = uiState.ganttFilterMode || 'filter';
+
+  document.querySelectorAll('#ganttFilterModeSwitch .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.gfMode === mode);
+  });
+
+  // Collect dimension option counts from all concrete Gantt tasks
+  const ownerMap = new Map();
+  let ownerEmpty = 0;
+  const sysMap = new Map();
+  const priMap = new Map();
+  let priEmpty = 0;
+  const statusMap = new Map([['inprog', 0], ['done', 0], ['notstarted', 0]]);
+
+  concreteAll.forEach(t => {
+    const toks = splitFieldTokens(t.owner);
+    if (!toks.length) ownerEmpty++;
+    else toks.forEach(tok => ownerMap.set(tok, (ownerMap.get(tok) || 0) + 1));
+
+    const sysKey = t.l1 || '其他';
+    sysMap.set(sysKey, (sysMap.get(sysKey) || 0) + 1);
+
+    if (t.pri) priMap.set(t.pri, (priMap.get(t.pri) || 0) + 1);
+    else priEmpty++;
+
+    const stKey = getGanttTaskStatusKey(t);
+    statusMap.set(stKey, (statusMap.get(stKey) || 0) + 1);
+  });
+
+  const ownerOpts = [...ownerMap.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
+    .map(([v, cnt]) => ({ val: v, label: v, cnt }));
+  if (ownerEmpty > 0) ownerOpts.push({ val: '__EMPTY__', label: '（未分配）', cnt: ownerEmpty });
+
+  const sysOrder = { '报价通': 0, 'RPM': 1, 'PDMS': 2, '研发准备': 3 };
+  const sysOpts = [...sysMap.entries()]
+    .sort((a, b) => ((sysOrder[a[0]] ?? 9) - (sysOrder[b[0]] ?? 9)) || b[1] - a[1])
+    .map(([v, cnt]) => ({ val: v, label: v, cnt }));
+
+  const priOrder = ['高', '中', '低'];
+  const priOpts = [...priMap.entries()]
+    .sort((a, b) => ((priOrder.indexOf(a[0]) === -1 ? 9 : priOrder.indexOf(a[0])) - (priOrder.indexOf(b[0]) === -1 ? 9 : priOrder.indexOf(b[0]))))
+    .map(([v, cnt]) => ({ val: v, label: `${v}优先级`, cnt }));
+  if (priEmpty > 0 && priOpts.length > 0) priOpts.push({ val: '__EMPTY__', label: '（未设优先级）', cnt: priEmpty });
+
+  const statusLabels = { inprog: '进行中 (1~99%)', done: '已完成', notstarted: '未开始 (0%/未填)' };
+  const statusOpts = ['inprog', 'done', 'notstarted']
+    .map(k => ({ val: k, label: statusLabels[k], cnt: statusMap.get(k) || 0 }));
+
+  const renderDim = (dimKey, listId, btnId, labelId, baseLabel, opts, selectedSet) => {
+    const wrap = document.querySelector(`.gantt-ms-wrap[data-gf-dim="${dimKey}"]`);
+    const listEl = document.getElementById(listId);
+    const btnEl = document.getElementById(btnId);
+    const lblEl = document.getElementById(labelId);
+    if (!listEl || !btnEl || !lblEl) return;
+
+    // Clean stale selections
+    const validVals = new Set(opts.map(o => o.val));
+    [...selectedSet].forEach(v => { if (!validVals.has(v)) selectedSet.delete(v); });
+
+    if (wrap) wrap.classList.toggle('hidden', opts.length === 0);
+    btnEl._allVals = opts.map(o => o.val);
+
+    if (selectedSet.size === 0) {
+      lblEl.textContent = baseLabel;
+      btnEl.classList.remove('is-filtered');
+    } else if (selectedSet.size === 1) {
+      const onlyVal = [...selectedSet][0];
+      const hitOpt = opts.find(o => o.val === onlyVal);
+      lblEl.textContent = `${baseLabel}：${hitOpt ? hitOpt.label : onlyVal}`;
+      btnEl.classList.add('is-filtered');
+    } else {
+      lblEl.textContent = `${baseLabel} (${selectedSet.size})`;
+      btnEl.classList.add('is-filtered');
+    }
+
+    listEl.innerHTML = opts.map(o => `
+      <label class="ms-item">
+        <input type="checkbox" data-gf-dim="${dimKey}" value="${escapeAttr(o.val)}" ${selectedSet.has(o.val) ? 'checked' : ''}>
+        <span class="ms-item-label">${escapeHtml(o.label)}</span>
+        <span class="ms-item-cnt">${o.cnt}</span>
+      </label>
+    `).join('');
+
+    listEl.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        if (chk.checked) selectedSet.add(chk.value);
+        else selectedSet.delete(chk.value);
+        renderGanttChart();
+      });
+    });
+  };
+
+  renderDim('owners', 'gfOwnersList', 'gfOwnersBtn', 'gfOwnersLabel', '👤 负责人', ownerOpts, s.owners);
+  renderDim('systems', 'gfSystemsList', 'gfSystemsBtn', 'gfSystemsLabel', '🗂 系统', sysOpts, s.systems);
+  renderDim('pris', 'gfPrisList', 'gfPrisBtn', 'gfPrisLabel', '🏷 优先级', priOpts, s.pris);
+  renderDim('statuses', 'gfStatusesList', 'gfStatusesBtn', 'gfStatusesLabel', '📊 状态', statusOpts, s.statuses);
+
+  const isFiltered = hasActiveGanttFilters();
+  const clearBtn = document.getElementById('clearGanttFilterBtn');
+  const statsTag = document.getElementById('ganttFilterStatsTag');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !isFiltered);
+  if (statsTag) {
+    statsTag.classList.toggle('hidden', !isFiltered);
+    if (isFiltered) {
+      statsTag.textContent = mode === 'highlight'
+        ? `已高亮 ${matchedCount} / ${concreteAll.length} 项`
+        : `筛选命中 ${matchedCount} / ${concreteAll.length} 项`;
+    }
+  }
+}
+
 function renderGanttChart() {
   const sec = document.getElementById('secGantt');
   const bodyEl = document.getElementById('ganttPanelBody');
@@ -4538,15 +4960,57 @@ function renderGanttChart() {
   });
 
   const expandedGanttParents = uiState.expandedGanttParents || new Set();
+  const concreteAll = [...taskByRowId.values()].filter(t => !t.isSummaryOnly);
+  const ganttFilterActive = hasActiveGanttFilters();
+  const ganttFilterMode = uiState.ganttFilterMode || 'filter';
+
+  const matchedIds = new Set();
+  if (ganttFilterActive) {
+    concreteAll.forEach(t => {
+      if (ganttTaskMatchesFilters(t)) matchedIds.add(t.row.id);
+    });
+  }
+  renderGanttFilterControls(concreteAll, matchedIds.size);
+
   const parentsWithSubs = [];
   const tasks = [];
   topTasks.forEach(pt => {
-    const subs = (subtasksByParent.get(pt.row.id) || []).slice().sort((a, b) => a.end - b.end || a.idx - b.idx);
-    pt._subCount = subs.length;
-    if (subs.length) parentsWithSubs.push(pt.row.id);
-    tasks.push(pt);
-    if (subs.length && expandedGanttParents.has(pt.row.id)) {
-      subs.forEach(st => { st._subCount = 0; tasks.push(st); });
+    const allSubs = (subtasksByParent.get(pt.row.id) || []).slice().sort((a, b) => a.end - b.end || a.idx - b.idx);
+    const parentMatched = !ganttFilterActive || matchedIds.has(pt.row.id);
+    const matchingSubs = ganttFilterActive ? allSubs.filter(st => matchedIds.has(st.row.id)) : allSubs;
+
+    if (ganttFilterActive && ganttFilterMode === 'filter') {
+      if (!parentMatched && matchingSubs.length === 0) return;
+      const visibleSubs = parentMatched ? allSubs : matchingSubs;
+      pt._subCount = visibleSubs.length;
+      pt._isHit = parentMatched;
+      pt._isDim = false;
+      if (visibleSubs.length) parentsWithSubs.push(pt.row.id);
+      tasks.push(pt);
+      const shouldShowSubs = visibleSubs.length > 0 && (expandedGanttParents.has(pt.row.id) || (!parentMatched && matchingSubs.length > 0));
+      if (shouldShowSubs) {
+        visibleSubs.forEach(st => {
+          st._subCount = 0;
+          st._isHit = matchedIds.has(st.row.id);
+          st._isDim = false;
+          tasks.push(st);
+        });
+      }
+    } else {
+      pt._subCount = allSubs.length;
+      pt._isHit = ganttFilterActive && parentMatched;
+      pt._isDim = ganttFilterActive && !parentMatched && matchingSubs.length === 0;
+      if (allSubs.length) parentsWithSubs.push(pt.row.id);
+      tasks.push(pt);
+      const autoExpandForHighlight = ganttFilterActive && ganttFilterMode === 'highlight' && matchingSubs.length > 0;
+      if (allSubs.length && (expandedGanttParents.has(pt.row.id) || autoExpandForHighlight)) {
+        allSubs.forEach(st => {
+          st._subCount = 0;
+          st._isHit = ganttFilterActive && matchedIds.has(st.row.id);
+          st._isDim = ganttFilterActive && !matchedIds.has(st.row.id);
+          tasks.push(st);
+        });
+      }
     }
   });
 
@@ -4563,11 +5027,24 @@ function renderGanttChart() {
     }
   }
 
-  const concreteAll = [...taskByRowId.values()].filter(t => !t.isSummaryOnly);
   const doneCnt = concreteAll.filter(t => t.isDone).length;
   const subTotalCnt = concreteAll.filter(t => t.isSubtask).length;
   if (badgeEl) {
     badgeEl.textContent = `共 ${concreteAll.length} 项${subTotalCnt ? `（含 ${subTotalCnt} 子任务）` : ''}${doneCnt ? ` · 已完成 ${doneCnt}` : ''}`;
+  }
+
+  if (!tasks.length) {
+    gridEl.style.gridTemplateColumns = '1fr';
+    gridEl.innerHTML = `
+      <div class="gantt-empty-state">
+        <div>当前甘特图筛选条件下暂无匹配任务</div>
+        <button type="button" class="btn btn-sm btn-primary" id="ganttEmptyClearBtn">清空甘特筛选</button>
+      </div>
+    `;
+    const btn = document.getElementById('ganttEmptyClearBtn');
+    if (btn) btn.addEventListener('click', clearAllGanttFilters);
+    if (rangeEl) rangeEl.textContent = '无匹配排期';
+    return;
   }
 
   // 5. Compute timeline range [minDate .. maxDate]
@@ -4693,10 +5170,18 @@ function renderGanttChart() {
       ? `<button type="button" class="gantt-sub-toggle" data-gantt-sub-toggle="${escapeAttr(t.row.id)}" title="${isSubExpanded ? '收起' : '展开'} ${t._subCount} 个子任务">${isSubExpanded ? '▾' : '▸'} ${t._subCount}</button>`
       : '';
     const parentFlowId = t.isSubtask && rowById.get(t.parentId) ? getFlowNodeDomId(rowById.get(t.parentId).row) : t.domId;
+    const isGanttSel = (uiState.ganttSelectedRowId === t.row.id);
+    const stateCls = [
+      t.isSubtask ? 'is-subtask' : '',
+      t._isHit ? 'is-gantt-hit' : '',
+      t._isDim ? 'is-gantt-dimmed' : '',
+      isGanttSel ? 'is-gantt-selected' : ''
+    ].filter(Boolean).join(' ');
+    const barFocusCls = `${t._isHit ? ' is-gantt-hit' : ''}${isGanttSel ? ' is-gantt-selected' : ''}`;
 
     // Left sticky info cell
     html += `
-      <div class="gantt-row-label ${t.isSubtask ? 'is-subtask' : ''}" data-row-id="${escapeAttr(t.row.id)}" data-flow-id="${escapeAttr(parentFlowId || '')}">
+      <div class="gantt-row-label ${stateCls}" data-row-id="${escapeAttr(t.row.id)}" data-flow-id="${escapeAttr(parentFlowId || '')}">
         <div class="gantt-row-top">
           ${subToggleBtn}
           ${t.isSubtask
@@ -4745,7 +5230,7 @@ function renderGanttChart() {
 
     const barHtml = isMilestone && !t.isSummaryOnly
       ? `
-        <div class="gantt-bar ${barCls}${subBarCls}${progCls} is-milestone" data-row-id="${escapeAttr(t.row.id)}" data-gantt-row="${escapeAttr(t.row.id)}" style="left:${leftPct}%; width:${widthPct}%;">
+        <div class="gantt-bar ${barCls}${subBarCls}${progCls}${barFocusCls} is-milestone" data-row-id="${escapeAttr(t.row.id)}" data-gantt-row="${escapeAttr(t.row.id)}" style="left:${leftPct}%; width:${widthPct}%;">
           ${progFillHtml}
           <span style="position:relative; z-index:2;">${t.isDone ? '✓' : '◆'}</span>
         </div>
@@ -4753,13 +5238,13 @@ function renderGanttChart() {
       `
       : t.isSummaryOnly
       ? `
-        <div class="gantt-bar ${barCls}" data-row-id="${escapeAttr(t.row.id)}" data-gantt-row="${escapeAttr(t.row.id)}" style="left:${leftPct}%; width:${widthPct}%;">
+        <div class="gantt-bar ${barCls}${barFocusCls}" data-row-id="${escapeAttr(t.row.id)}" data-gantt-row="${escapeAttr(t.row.id)}" style="left:${leftPct}%; width:${widthPct}%;">
           ${hasProg ? `<div class="gantt-bar-progress" style="width:${t.progress}%; background:#475569;"></div>` : ''}
         </div>
         ${outsideLabel ? `<span class="gantt-bar-outside" style="left:calc(${leftPct + widthPct}% + 5px); color:#475569;">${escapeHtml(outsideLabel)}</span>` : ''}
       `
       : `
-        <div class="gantt-bar ${barCls}${subBarCls}${progCls}" data-row-id="${escapeAttr(t.row.id)}" data-gantt-row="${escapeAttr(t.row.id)}" style="left:${leftPct}%; width:${widthPct}%;">
+        <div class="gantt-bar ${barCls}${subBarCls}${progCls}${barFocusCls}" data-row-id="${escapeAttr(t.row.id)}" data-gantt-row="${escapeAttr(t.row.id)}" style="left:${leftPct}%; width:${widthPct}%;">
           ${progFillHtml}
           <div class="gantt-bar-content">
             <span class="gantt-bar-owner" title="${escapeAttr(ownerBarTxt)}">${escapeHtml(ownerBarTxt)}</span>
@@ -4772,7 +5257,7 @@ function renderGanttChart() {
       `;
 
     html += `
-      <div class="gantt-track-wrap ${t.isSubtask ? 'is-subtask' : ''}" style="grid-column: span ${totalDays}; grid-template-columns: repeat(${totalDays}, 1fr);" data-row-id="${escapeAttr(t.row.id)}" data-flow-id="${escapeAttr(parentFlowId || '')}">
+      <div class="gantt-track-wrap ${stateCls}" style="grid-column: span ${totalDays}; grid-template-columns: repeat(${totalDays}, 1fr);" data-row-id="${escapeAttr(t.row.id)}" data-flow-id="${escapeAttr(parentFlowId || '')}">
         ${bgCells}
         ${todayLineHtml}
         ${barHtml}
@@ -4795,30 +5280,61 @@ function renderGanttChart() {
     });
   });
 
-  // Bind hover popover (on label & bar) + click-to-highlight flowchart node
+  // Bind hover popover (on label & bar) + click-to-filter table row for fast editing (+ highlight flowchart node)
   gridEl.querySelectorAll('.gantt-row-label, .gantt-bar').forEach(el => {
     el.addEventListener('mouseenter', () => showNodePopover(el));
     el.addEventListener('mouseleave', hideNodePopover);
   });
   gridEl.querySelectorAll('.gantt-row-label, .gantt-track-wrap').forEach(el => {
     el.addEventListener('click', () => {
+      const rowId = el.dataset.rowId;
       const fid = el.dataset.flowId;
-      if (!fid) return;
-      const targetNode = document.getElementById(fid);
-      if (targetNode) {
-        const modCard = targetNode.closest('.mod-card.is-collapsed');
-        if (modCard) {
-          const mk = modCard.dataset.modKey || modCard.id;
-          if (uiState.collapsedMods) uiState.collapsedMods.delete(mk);
-          applyCollapseState();
+      if (!rowId) return;
+
+      // Toggle off if clicking the same already-selected Gantt row
+      if (uiState.ganttSelectedRowId === rowId) {
+        uiState.ganttSelectedRowId = null;
+        renderTable();
+        return;
+      }
+
+      uiState.ganttSelectedRowId = rowId;
+
+      // Ensure table section is visible when user clicks Gantt item to edit
+      if (uiState.layout === 'flow') {
+        uiState.layout = 'all';
+        document.querySelectorAll('#layoutSwitch .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === 'all'));
+        document.getElementById('secTable')?.classList.remove('hidden');
+      }
+
+      // Highlight flowchart node silently (without stealing scroll away from table)
+      if (fid && isPdmsFlowTemplate) {
+        const targetNode = document.getElementById(fid);
+        if (targetNode) {
+          const modCard = targetNode.closest('.mod-card.is-collapsed');
+          if (modCard) {
+            const mk = modCard.dataset.modKey || modCard.id;
+            if (uiState.collapsedMods) uiState.collapsedMods.delete(mk);
+            applyCollapseState();
+          }
+          const devLane = targetNode.closest('.dev-lane.is-collapsed');
+          if (devLane) {
+            uiState.devLaneCollapsed = false;
+            applyCollapseState();
+          }
+          selectNode(fid);
         }
-        const devLane = targetNode.closest('.dev-lane.is-collapsed');
-        if (devLane) {
-          uiState.devLaneCollapsed = false;
-          applyCollapseState();
-        }
-        selectNode(fid);
-        targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // Filter table to clicked row (+ its subtasks or parent) and scroll to table for immediate editing
+      renderTable();
+      const targetTr = document.querySelector(`#sheetTbody tr[data-row-id="${CSS.escape(rowId)}"]`);
+      const secTable = document.getElementById('secTable');
+      if (targetTr) {
+        secTable?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => targetTr.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 180);
+      } else if (secTable) {
+        secTable.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   });
@@ -5053,7 +5569,38 @@ function renderTable() {
 
   const q = uiState.search.trim().toLowerCase();
   const activeColFilterEntries = Object.entries(uiState.tableColFilters || {}).filter(([, v]) => v && v !== 'ALL');
-  const hasFilter = !!(q || uiState.sysFilter !== 'ALL' || activeColFilterEntries.length > 0);
+
+  // Gantt click-to-filter table focus (shows clicked task + its parent/subtasks for quick editing)
+  let ganttFocusRow = uiState.ganttSelectedRowId
+    ? (tableState.rows || []).find(r => r.id === uiState.ganttSelectedRowId)
+    : null;
+  if (uiState.ganttSelectedRowId && !ganttFocusRow) {
+    uiState.ganttSelectedRowId = null;
+  }
+  let ganttFocusIdSet = null;
+  if (ganttFocusRow) {
+    ganttFocusIdSet = new Set([ganttFocusRow.id]);
+    if (ganttFocusRow.parentId) {
+      ganttFocusIdSet.add(ganttFocusRow.parentId);
+    } else {
+      (tableState.rows || []).forEach(r => {
+        if (r.parentId === ganttFocusRow.id) ganttFocusIdSet.add(r.id);
+      });
+    }
+  }
+  const ganttChip = document.getElementById('tableGanttFocusChip');
+  const ganttChipLbl = document.getElementById('tableGanttFocusLabel');
+  if (ganttChip && ganttChipLbl) {
+    if (ganttFocusRow) {
+      const nm = (ganttFocusRow.l3 && ganttFocusRow.l3 !== '—') ? ganttFocusRow.l3 : (ganttFocusRow.l2 || ganttFocusRow.l1 || '已选任务');
+      ganttChipLbl.textContent = `🎯 甘特图定位：「${nm.slice(0, 18)}${nm.length > 18 ? '…' : ''}」`;
+      ganttChip.classList.remove('hidden');
+    } else {
+      ganttChip.classList.add('hidden');
+    }
+  }
+
+  const hasFilter = !!(q || uiState.sysFilter !== 'ALL' || activeColFilterEntries.length > 0 || ganttFocusIdSet);
   const collapsedParents = uiState.collapsedTableParents || new Set();
 
   // Compute hierarchical row numbers & subtask counts per parent
@@ -5075,6 +5622,14 @@ function renderTable() {
   });
 
   const visibleRows = tableState.rows.map((r, realIdx) => ({ r, realIdx })).filter(({ r }) => {
+    if (ganttFocusIdSet) {
+      if (!ganttFocusIdSet.has(r.id)) return false;
+      if (q) {
+        const hay = `${r.l1} ${r.l2} ${r.l3} ${r.note || ''} ${(r.custom || []).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
     if (!hasFilter && r.parentId && collapsedParents.has(r.parentId)) return false;
     if (uiState.sysFilter !== 'ALL' && (r.l1 || '').trim() !== uiState.sysFilter) return false;
     for (const [fk, fv] of activeColFilterEntries) {
@@ -5141,7 +5696,8 @@ function renderTable() {
     const rowClasses = [
       isNewSys ? 'sys-sep' : '',
       isSub ? 'is-subtask' : '',
-      rowHasCollectYes(r) ? 'row-collect-yes' : ''
+      rowHasCollectYes(r) ? 'row-collect-yes' : '',
+      uiState.ganttSelectedRowId === r.id ? 'is-gantt-focused' : ''
     ].filter(Boolean).join(' ');
 
     return `
@@ -5552,25 +6108,83 @@ document.getElementById('clearFlowHighlightBtn').addEventListener('click', () =>
 
 const msPanelEl = document.getElementById('flowFieldMsPanel');
 const tfCfgPanelEl = document.getElementById('tableFilterCfgPanel');
+const ganttMsPanels = [...document.querySelectorAll('.gantt-ms-panel')];
+
+function closeAllDropdownPanels(exceptPanel = null) {
+  if (msPanelEl && msPanelEl !== exceptPanel) msPanelEl.classList.remove('open');
+  if (tfCfgPanelEl && tfCfgPanelEl !== exceptPanel) tfCfgPanelEl.classList.remove('open');
+  ganttMsPanels.forEach(p => { if (p !== exceptPanel) p.classList.remove('open'); });
+}
+
 document.getElementById('flowFieldMsBtn').addEventListener('click', (e) => {
   e.stopPropagation();
-  if (tfCfgPanelEl) tfCfgPanelEl.classList.remove('open');
+  closeAllDropdownPanels(msPanelEl);
   msPanelEl.classList.toggle('open');
 });
 msPanelEl.addEventListener('click', (e) => e.stopPropagation());
 if (document.getElementById('tableFilterCfgBtn') && tfCfgPanelEl) {
   document.getElementById('tableFilterCfgBtn').addEventListener('click', (e) => {
     e.stopPropagation();
-    msPanelEl.classList.remove('open');
+    closeAllDropdownPanels(tfCfgPanelEl);
     tfCfgPanelEl.classList.toggle('open');
   });
   tfCfgPanelEl.addEventListener('click', (e) => e.stopPropagation());
 }
+document.querySelectorAll('.gantt-ms-wrap').forEach(wrap => {
+  const trigger = wrap.querySelector('.gantt-ms-trigger');
+  const panel = wrap.querySelector('.gantt-ms-panel');
+  if (!trigger || !panel) return;
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAllDropdownPanels(panel);
+    panel.classList.toggle('open');
+  });
+  panel.addEventListener('click', (e) => e.stopPropagation());
+});
+
 if (relPickerPopEl) relPickerPopEl.addEventListener('click', (e) => e.stopPropagation());
 document.addEventListener('click', () => {
-  msPanelEl.classList.remove('open');
-  if (tfCfgPanelEl) tfCfgPanelEl.classList.remove('open');
+  closeAllDropdownPanels();
   closeRelPicker();
+});
+
+function clearAllGanttFilters() {
+  const s = getGanttFilterSets();
+  s.owners.clear();
+  s.systems.clear();
+  s.pris.clear();
+  s.statuses.clear();
+  renderGanttChart();
+}
+
+document.querySelectorAll('#ganttFilterModeSwitch .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    uiState.ganttFilterMode = btn.dataset.gfMode || 'filter';
+    renderGanttChart();
+  });
+});
+document.querySelectorAll('[data-gf-all]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const dim = btn.dataset.gfAll;
+    const s = getGanttFilterSets();
+    const trigger = document.querySelector(`.gantt-ms-wrap[data-gf-dim="${dim}"] .gantt-ms-trigger`);
+    const vals = trigger?._allVals || [];
+    vals.forEach(v => s[dim].add(v));
+    renderGanttChart();
+  });
+});
+document.querySelectorAll('[data-gf-clear]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const dim = btn.dataset.gfClear;
+    const s = getGanttFilterSets();
+    s[dim].clear();
+    renderGanttChart();
+  });
+});
+document.getElementById('clearGanttFilterBtn')?.addEventListener('click', clearAllGanttFilters);
+document.getElementById('clearTableGanttFocusBtn')?.addEventListener('click', () => {
+  uiState.ganttSelectedRowId = null;
+  renderTable();
 });
 
 document.getElementById('tfAutoBtn').addEventListener('click', () => {
@@ -5656,6 +6270,7 @@ document.getElementById("clearTableFiltersBtn").addEventListener("click", () => 
   uiState.search = "";
   uiState.sysFilter = "ALL";
   uiState.tableColFilters = {};
+  uiState.ganttSelectedRowId = null;
   const searchEl = document.getElementById("tableSearch");
   if (searchEl) {
     searchEl.value = "";
@@ -5773,7 +6388,28 @@ window.addEventListener("resize", () => {
   }
   try {
     await loadProjectFromCloud(false);
-    remotePollTimer = setInterval(pollRemoteVersion, 45000);
+    // Fast 10s background sync + immediate sync on tab focus / visibility / same-browser BroadcastChannel
+    remotePollTimer = setInterval(pollRemoteVersion, 10000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pollRemoteVersion();
+    });
+    window.addEventListener("focus", () => pollRemoteVersion());
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        syncChannel = new BroadcastChannel(`pmp_sync_${currentProjectId}`);
+        syncChannel.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.from === tabClientId || msg.type !== "saved") return;
+          if (msg.revision && msg.revision > currentRevision) {
+            if (!hasUnsavedChanges && !cloudSaveInFlight && !isActivelyEditingCell()) {
+              silentPullLatestFromCloud();
+            } else if (hasUnsavedChanges && !cloudSaveInFlight) {
+              flushCloudSave(false, 0);
+            }
+          }
+        };
+      } catch {}
+    }
   } catch (err) {
     if (err.status === 401) {
       PMPClient.clearSession();

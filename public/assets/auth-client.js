@@ -725,11 +725,11 @@
     }
   }
 
-  async function saveProject(projectId, doc, baseRevision = null, force = false) {
+  async function saveProject(projectId, doc, baseRevision = null, force = false, baseDoc = null) {
     try {
       const res = await apiFetch(`/api/projects?id=${encodeURIComponent(projectId)}`, {
         method: 'PUT',
-        body: JSON.stringify({ doc, baseRevision, force })
+        body: JSON.stringify({ doc, baseDoc, baseRevision, force })
       });
       return { ...res, mode: 'cloud' };
     } catch (err) {
@@ -740,12 +740,23 @@
       const who = sess?.user?.displayName || sess?.user?.username || 'admin';
       const nowIso = new Date().toISOString();
       const prevRaw = localStorage.getItem(LOCAL_DOC_PREFIX + projectId);
-      const prevRev = prevRaw ? (JSON.parse(prevRaw)?.project?.revision || 1) : 1;
+      const prevDoc = prevRaw ? JSON.parse(prevRaw) : null;
+      const prevRev = prevDoc?.project?.revision || 1;
+      let payloadDoc = doc;
+      let wasMerged = false;
+      let mergeStats = null;
+      const mergedWithBy = prevDoc?.project?.updatedBy || '';
+      if (!force && prevDoc && typeof baseRevision === 'number' && baseRevision < prevRev && baseDoc && global.PMPSchema?.mergeProjectV2) {
+        const mergedRes = global.PMPSchema.mergeProjectV2(baseDoc, prevDoc, doc);
+        payloadDoc = mergedRes.doc;
+        mergeStats = mergedRes.stats;
+        wasMerged = true;
+      }
       const nextDoc = {
-        ...doc,
+        ...payloadDoc,
         schemaVersion: 2,
         project: {
-          ...(doc.project || {}),
+          ...(payloadDoc.project || {}),
           id: projectId,
           updatedAt: nowIso,
           updatedBy: who,
@@ -759,7 +770,19 @@
       else catalog.projects.push(entry);
       catalog.updatedAt = nowIso;
       localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(catalog));
-      return { ok: true, revision: nextDoc.project.revision, updatedAt: nowIso, updatedBy: who, project: entry, mode: 'local' };
+      return {
+        ok: true,
+        merged: wasMerged,
+        mergedFromRevision: wasMerged ? prevRev : null,
+        mergedWithBy: wasMerged ? mergedWithBy : null,
+        mergeStats,
+        revision: nextDoc.project.revision,
+        updatedAt: nowIso,
+        updatedBy: who,
+        project: entry,
+        doc: wasMerged ? nextDoc : undefined,
+        mode: 'local'
+      };
     }
   }
 

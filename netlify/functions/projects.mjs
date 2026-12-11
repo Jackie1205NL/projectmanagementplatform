@@ -6,6 +6,7 @@ import {
   verifyTokenFromRequest
 } from './_auth.mjs';
 import { getWorkspaceStore } from './_users.mjs';
+import { mergeProjectV2 } from './_merge.mjs';
 
 const INDEX_KEY = 'catalog/index.json';
 const DEFAULT_PROJECT_ID = 'pdms-trial-migration';
@@ -288,76 +289,113 @@ export default async (req) => {
       return jsonResponse({ ok: true, project: entry, doc }, 201);
     }
 
-    // 3. PUT: update project document (with optimistic revision check)
+    // 3. PUT: update project document (with automatic 3-way field-level merge + ETag atomic retry)
     if (req.method === 'PUT') {
       if (!projectId) return jsonResponse({ ok: false, error: '缺少项目 ID' }, 400);
       const body = await req.json();
-      const catalog = await ensureSeeded(store);
-      const existing = await store.get(`project/${projectId}.json`, { type: 'json' });
-      if (!existing) {
-        return jsonResponse({ ok: false, error: `项目不存在：${projectId}` }, 404);
-      }
-
-      const currentRev = existing.project?.revision || 1;
+      const docKey = `project/${projectId}.json`;
       const baseRevision = body?.baseRevision;
+      const baseDoc = (body?.baseDoc && body.baseDoc.schemaVersion === 2) ? body.baseDoc : null;
       const force = !!body?.force;
-      if (!force && typeof baseRevision === 'number' && baseRevision < currentRev) {
+
+      const MAX_RETRIES = 4;
+      for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+        const entryWithMeta = await store.getWithMetadata(docKey, { type: 'json' });
+        if (!entryWithMeta || !entryWithMeta.data) {
+          return jsonResponse({ ok: false, error: `项目不存在：${projectId}` }, 404);
+        }
+        const existing = entryWithMeta.data;
+        const etag = entryWithMeta.etag;
+        const currentRev = existing.project?.revision || 1;
+        const nowIso = new Date().toISOString();
+
+        let nextDoc;
+        let wasMerged = false;
+        let mergeStats = null;
+        const mergedWithBy = existing.project?.updatedBy || '';
+
+        if (body?.metaPatch) {
+          nextDoc = {
+            ...existing,
+            project: {
+              ...existing.project,
+              ...body.metaPatch,
+              id: projectId,
+              updatedAt: nowIso,
+              updatedBy: user.displayName,
+              revision: currentRev + 1
+            }
+          };
+        } else if (body?.doc && body.doc.schemaVersion === 2) {
+          const isStale = (!force && typeof baseRevision === 'number' && baseRevision < currentRev);
+          if (isStale && !baseDoc) {
+            return jsonResponse({
+              ok: false,
+              conflict: true,
+              error: `远端已有更新版本 (Rev #${currentRev})`,
+              serverRevision: currentRev,
+              serverUpdatedAt: existing.project?.updatedAt,
+              serverUpdatedBy: existing.project?.updatedBy
+            }, 409);
+          }
+
+          let payloadDoc = body.doc;
+          if (isStale && baseDoc) {
+            const mergedRes = mergeProjectV2(baseDoc, existing, body.doc);
+            payloadDoc = mergedRes.doc;
+            mergeStats = mergedRes.stats;
+            wasMerged = true;
+          }
+
+          nextDoc = {
+            ...payloadDoc,
+            schemaVersion: 2,
+            project: {
+              ...existing.project,
+              ...(payloadDoc.project || {}),
+              id: projectId,
+              updatedAt: nowIso,
+              updatedBy: user.displayName,
+              revision: currentRev + 1
+            }
+          };
+        } else {
+          return jsonResponse({ ok: false, error: '无效的项目数据格式（需要 Schema v2）' }, 400);
+        }
+
+        const writeOpts = etag ? { onlyIfMatch: etag } : undefined;
+        const writeRes = await store.setJSON(docKey, nextDoc, writeOpts);
+        if (writeOpts && writeRes && writeRes.modified === false) {
+          // Another user wrote in the exact same instant; retry loop to merge cleanly against latest
+          continue;
+        }
+
+        const catalog = await ensureSeeded(store);
+        const entry = toCatalogEntry(nextDoc);
+        const idx = catalog.projects.findIndex((p) => p.id === projectId);
+        if (idx >= 0) catalog.projects[idx] = entry;
+        else catalog.projects.push(entry);
+        catalog.updatedAt = nowIso;
+        await store.setJSON(INDEX_KEY, catalog);
+
         return jsonResponse({
-          ok: false,
-          conflict: true,
-          error: `远端已有更新版本 (Rev #${currentRev})`,
-          serverRevision: currentRev,
-          serverUpdatedAt: existing.project?.updatedAt,
-          serverUpdatedBy: existing.project?.updatedBy
-        }, 409);
+          ok: true,
+          merged: wasMerged,
+          mergedFromRevision: wasMerged ? currentRev : null,
+          mergedWithBy: wasMerged ? mergedWithBy : null,
+          mergeStats,
+          revision: nextDoc.project.revision,
+          updatedAt: nowIso,
+          updatedBy: user.displayName,
+          project: entry,
+          doc: wasMerged ? nextDoc : undefined
+        });
       }
-
-      const nowIso = new Date().toISOString();
-      let nextDoc;
-      if (body?.metaPatch) {
-        nextDoc = {
-          ...existing,
-          project: {
-            ...existing.project,
-            ...body.metaPatch,
-            id: projectId,
-            updatedAt: nowIso,
-            updatedBy: user.displayName,
-            revision: currentRev + 1
-          }
-        };
-      } else if (body?.doc && body.doc.schemaVersion === 2) {
-        nextDoc = {
-          ...body.doc,
-          schemaVersion: 2,
-          project: {
-            ...existing.project,
-            ...(body.doc.project || {}),
-            id: projectId,
-            updatedAt: nowIso,
-            updatedBy: user.displayName,
-            revision: currentRev + 1
-          }
-        };
-      } else {
-        return jsonResponse({ ok: false, error: '无效的项目数据格式（需要 Schema v2）' }, 400);
-      }
-
-      await store.setJSON(`project/${projectId}.json`, nextDoc);
-      const entry = toCatalogEntry(nextDoc);
-      const idx = catalog.projects.findIndex((p) => p.id === projectId);
-      if (idx >= 0) catalog.projects[idx] = entry;
-      else catalog.projects.push(entry);
-      catalog.updatedAt = nowIso;
-      await store.setJSON(INDEX_KEY, catalog);
 
       return jsonResponse({
-        ok: true,
-        revision: nextDoc.project.revision,
-        updatedAt: nowIso,
-        updatedBy: user.displayName,
-        project: entry
-      });
+        ok: false,
+        error: '当前多人同时保存较频繁，请稍后自动重试'
+      }, 503);
     }
 
     // 4. DELETE: delete a project
