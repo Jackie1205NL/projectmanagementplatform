@@ -24,7 +24,7 @@ export default async (req) => {
   }
 
   try {
-    const currentUser = await getUserByUsername(tokenUser.username);
+    const currentUser = await getUserByUsername(tokenUser.username, req);
     if (!currentUser) {
       return jsonResponse({ ok: false, error: '当前账号已失效，请重新登录' }, 401);
     }
@@ -33,7 +33,7 @@ export default async (req) => {
 
     // GET /api/users -> list users (admin sees all; member sees own profile)
     if (req.method === 'GET') {
-      const users = isAdmin ? await listUsers() : [currentUser];
+      const users = isAdmin ? await listUsers(req) : [currentUser];
       return jsonResponse({ ok: true, isAdmin, currentUser, users });
     }
 
@@ -53,7 +53,7 @@ export default async (req) => {
         password: body?.password,
         displayName: body?.displayName,
         role: body?.role
-      });
+      }, req);
       if (!res.ok) {
         return jsonResponse({ ok: false, error: res.error }, res.status || 400);
       }
@@ -77,14 +77,14 @@ export default async (req) => {
       }
 
       if (!isAdmin) {
-        const verified = await authenticateUser(currentUser.username, body?.currentPassword);
+        const verified = await authenticateUser(currentUser.username, body?.currentPassword, req);
         if (!verified) {
           return jsonResponse({ ok: false, error: '当前密码不正确' }, 400);
         }
         if (!body?.newPassword) {
           return jsonResponse({ ok: false, error: '请输入新密码' }, 400);
         }
-        const res = await updateUserPassword(currentUser.username, body.newPassword);
+        const res = await updateUserPassword(currentUser.username, body.newPassword, {}, req);
         if (!res.ok) {
           return jsonResponse({ ok: false, error: res.error }, res.status || 400);
         }
@@ -94,7 +94,7 @@ export default async (req) => {
       const res = await updateUserPassword(targetUsername, body?.newPassword, {
         displayName: body?.displayName,
         role: body?.role
-      });
+      }, req);
       if (!res.ok) {
         return jsonResponse({ ok: false, error: res.error }, res.status || 400);
       }
@@ -107,7 +107,7 @@ export default async (req) => {
         return jsonResponse({ ok: false, error: '仅管理员可执行删除用户操作' }, 403);
       }
       const targetUsername = normalizeUsername(url.searchParams.get('username'));
-      const res = await deleteUser(targetUsername, currentUser.username);
+      const res = await deleteUser(targetUsername, currentUser.username, req);
       if (!res.ok) {
         return jsonResponse({ ok: false, error: res.error }, res.status || 400);
       }
