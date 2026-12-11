@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目管理工作台 · Pharmaron</title>
+<style>
+  :root {
+    --bg: #F4F7FB;
+    --surface: #FFFFFF;
+    --subtle: #F1F5F9;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --ink-3: #64748B;
+    --primary: #1D4ED8;
+    --primary-hover: #1E40AF;
+    --primary-bg: #EFF6FF;
+    --primary-bd: #BFDBFE;
+    --teal: #0F766E;
+    --teal-bg: #F0FDFA;
+    --teal-bd: #99F6E4;
+    --purple: #6D28D9;
+    --purple-bg: #F5F3FF;
+    --purple-bd: #DDD6FE;
+    --ok: #15803D;
+    --ok-bg: #F0FDF4;
+    --ok-bd: #BBF7D0;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --warn-bd: #FDE68A;
+    --danger: #BE123C;
+    --danger-bg: #FFF1F2;
+    --radius: 12px;
+    --font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hidden { display: none !important; }
+
+  /* ==================== LOGIN GATE ==================== */
+  .login-screen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(29, 78, 216, 0.08), transparent 40%),
+      radial-gradient(circle at 82% 78%, rgba(109, 40, 217, 0.08), transparent 42%),
+      radial-gradient(#CBD5E1 0.8px, transparent 0.8px) #F8FAFC;
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+  }
+  .login-card {
+    width: 100%; max-width: 420px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
+    padding: 32px 30px 28px;
+  }
+  .login-brand {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
+  }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #0F766E 0%, #1D4ED8 55%, #6D28D9 100%);
+    color: #FFFFFF; font-weight: 850; font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    flex-shrink: 0;
+  }
+  .login-title { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+  .login-sub { font-size: 12.2px; color: var(--ink-3); margin-top: 2px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 5px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: #FFFFFF; color: var(--ink);
+    font-size: 13px; font-family: inherit;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+  .form-textarea { resize: vertical; min-height: 70px; }
+  .form-check {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.2px; color: var(--ink-2); cursor: pointer; user-select: none;
+  }
+  .form-check input { accent-color: var(--primary); width: 14px; height: 14px; cursor: pointer; }
+
+  .login-err {
+    padding: 9px 12px; border-radius: 8px; margin-bottom: 14px;
+    background: var(--danger-bg); border: 1px solid #FECDD3; color: var(--danger);
+    font-size: 12.2px; font-weight: 600;
+  }
+  .login-submit {
+    width: 100%; height: 40px; border: none; border-radius: 9px;
+    background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%);
+    color: #FFFFFF; font-size: 14px; font-weight: 750;
+    cursor: pointer; font-family: inherit;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    transition: transform 0.12s, filter 0.12s;
+  }
+  .login-submit:hover { filter: brightness(1.06); }
+  .login-submit:active { transform: translateY(1px); }
+  .login-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+  .login-foot {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    font-size: 11.4px; color: var(--ink-3); text-align: center;
+  }
+
+  /* ==================== APP TOPBAR ==================== */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { width: 34px; height: 34px; font-size: 15px; border-radius: 9px; }
+  .topbar-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .topbar-sub { font-size: 11.6px; color: var(--ink-3); }
+  .topbar-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11.6px; font-weight: 650; border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill-cloud { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-bd); }
+  .pill-local { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
+  .pill-user  { background: var(--subtle); color: var(--ink-2); border-color: var(--border); }
+  .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  .btn {
+    height: 32px; padding: 0 12px;
+    border: 1px solid var(--border-strong); border-radius: 7px;
+    background: var(--surface); color: var(--ink-2);
+    font-size: 12.3px; font-weight: 600; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.12s; white-space: nowrap; text-decoration: none;
+  }
+  .btn:hover { background: var(--subtle); color: var(--ink); }
+  .btn-primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); color: #FFFFFF; }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 11.8px; }
+  .btn-danger-ghost { color: var(--danger); border-color: #FECDD3; background: #FFF5F7; }
+  .btn-danger-ghost:hover { background: #FFE4E6; color: #9F1239; }
+
+  /* ==================== MAIN CONTENT ==================== */
+  .container { max-width: 1360px; margin: 0 auto; padding: 24px 28px 64px; }
+
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 62%, #312E81 100%);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  }
+  .hero h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+  .hero p { font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-top: 5px; max-width: 680px; }
+  .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hero-btn {
+    height: 36px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #FFFFFF;
+    transition: all 0.14s;
+  }
+  .hero-btn:hover { background: rgba(255,255,255,0.22); }
+  .hero-btn.solid { background: #FFFFFF; color: #1E3A8A; border-color: #FFFFFF; }
+  .hero-btn.solid:hover { background: #EFF6FF; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  .kpi-label { font-size: 11.8px; font-weight: 650; color: var(--ink-3); }
+  .kpi-val { font-size: 24px; font-weight: 850; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.4px; color: var(--ink-3); margin-top: 2px; }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .search-box {
+    height: 34px; width: 260px; padding: 0 12px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--surface); font-size: 12.6px; font-family: inherit;
+  }
+  .search-box:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+  .seg-group {
+    display: inline-flex; background: var(--subtle); padding: 3px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    padding: 5px 12px; border: none; background: transparent; border-radius: 6px;
+    font-size: 12px; font-weight: 650; color: var(--ink-3); cursor: pointer; font-family: inherit;
+  }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+
+  /* ==================== PROJECT CARDS ==================== */
+  .proj-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 18px;
+  }
+  .proj-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .proj-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    border-color: #93C5FD;
+  }
+  .proj-accent {
+    height: 5px;
+    background: linear-gradient(90deg, #0F766E 0%, #1D4ED8 55%, #6D28D9 100%);
+  }
+  .proj-accent.generic {
+    background: linear-gradient(90deg, #2563EB 0%, #0EA5E9 100%);
+  }
+  .proj-body { padding: 18px 20px 16px; flex: 1; display: flex; flex-direction: column; }
+  .proj-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .proj-code {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink-3);
+    background: var(--subtle); padding: 1px 7px; border-radius: 4px;
+    display: inline-block; margin-bottom: 5px;
+  }
+  .proj-name { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .status-tag {
+    font-size: 11px; font-weight: 750; padding: 2px 9px; border-radius: 14px;
+    border: 1px solid transparent; white-space: nowrap; flex-shrink: 0;
+  }
+  .st-active { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+  .st-plan   { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+  .st-done   { background: #F0FDF4; color: #15803D; border-color: #BBF7D0; }
+
+  .proj-desc {
+    font-size: 12.6px; color: var(--ink-2); margin-top: 8px; line-height: 1.55;
+  }
+  .proj-tags {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px;
+  }
+  .mini-tag {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 5px;
+    background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border);
+  }
+  .mini-tag.ws { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bd); }
+  .mini-tag.ms { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-bd); }
+
+  .proj-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 14px; padding: 10px 12px; border-radius: 9px;
+    background: #F8FAFC; border: 1px solid var(--border);
+  }
+  .pm-item-label { font-size: 10.6px; color: var(--ink-3); font-weight: 600; }
+  .pm-item-val { font-size: 14.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .proj-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border); background: #FCFDFE;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .proj-meta-time { font-size: 11.2px; color: var(--ink-3); }
+  .proj-actions { display: flex; align-items: center; gap: 6px; }
+
+  /* ==================== MODAL ==================== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    width: 100%; max-width: 520px;
+    background: #FFFFFF; border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 15.5px; font-weight: 800; }
+  .modal-body { padding: 18px 20px; max-height: 74vh; overflow-y: auto; }
+  .modal-foot {
+    padding: 13px 20px; border-top: 1px solid var(--border); background: #F8FAFC;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .proj-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN VIEW ==================== -->
+<section class="login-screen hidden" id="loginView">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-logo">P</div>
+      <div>
+        <div class="login-title">项目管理工作台</div>
+        <div class="login-sub">Pharmaron 临床数字化项目协同与排期平台</div>
+      </div>
+    </div>
+
+    <div class="login-err hidden" id="loginErrBox"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="loginUser">通用账号</label>
+        <input type="text" class="form-input" id="loginUser" value="pharmaron" autocomplete="username" required placeholder="请输入账号">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPass">密码</label>
+        <input type="password" class="form-input" id="loginPass" autocomplete="current-password" required placeholder="请输入密码">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginNick">协作昵称（可选，用于记录编辑人）</label>
+        <input type="text" class="form-input" id="loginNick" placeholder="例如：架构 / BDS / 徐钰（留空默认 pharmaron）">
+      </div>
+      <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
+        <label class="form-check">
+          <input type="checkbox" id="loginRemember" checked>
+          <span>记住登录状态（7 天）</span>
+        </label>
+      </div>
+      <button type="submit" class="login-submit" id="loginSubmitBtn">进入项目管理工作台</button>
+    </form>
+
+    <div class="login-foot">
+      已启用云端协同存储（Schema v2）· 支持多人在线查看与编辑，随时导出 JSON / CSV
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DASHBOARD VIEW ==================== -->
+<div class="hidden" id="dashboardView">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-logo topbar-logo">P</div>
+      <div>
+        <div class="topbar-title">项目管理工作台</div>
+        <div class="topbar-sub">Pharmaron · 多项目协同管理 · 流程图 / 甘特图 / 工作表一体化</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill pill-cloud" id="cloudModePill">
+        <span class="pill-dot"></span>
+        <span id="cloudModeText">云端协同已连接</span>
+      </span>
+      <span class="pill pill-user" id="userNamePill">👤 pharmaron</span>
+      <button class="btn btn-sm" id="refreshProjectsBtn">↻ 刷新数据</button>
+      <button class="btn btn-sm" id="logoutBtn">退出登录</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>欢迎来到项目管理工作台</h1>
+        <p>统一管理各业务系统试运行、数据迁移、里程碑排期与跨系统依赖。团队成员登录后即可实时协同编辑，所有数据采用 Schema v2 结构化云端存储，并支持一键导出 JSON / CSV 用于分析。</p>
+      </div>
+      <div class="hero-actions">
+        <button class="hero-btn solid" id="openNewProjBtn">+ 新建项目</button>
+        <button class="hero-btn" id="importProjBtn">导入 JSON 创建项目</button>
+        <input type="file" id="importProjInput" accept=".json" style="display:none;">
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">工作台项目总数</div>
+        <div class="kpi-val" id="kpiProjCount">0</div>
+        <div class="kpi-sub" id="kpiProjActiveSub">进行中 0 个</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">纳管任务 / 子任务</div>
+        <div class="kpi-val" id="kpiTaskCount">0</div>
+        <div class="kpi-sub" id="kpiSubtaskSub">含子任务 0 项</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">已排期 DDL 里程碑</div>
+        <div class="kpi-val" id="kpiDdlCount">0</div>
+        <div class="kpi-sub" id="kpiDoneSub">已完成 0 项</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">跨系统 / 前置依赖关系</div>
+        <div class="kpi-val" id="kpiRelCount">0</div>
+        <div class="kpi-sub">流程图 & 甘特图双向联动</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" class="search-box" id="projSearchInput" placeholder="搜索项目名称、编号、负责人...">
+        <div class="seg-group" id="projStatusFilter">
+          <button class="seg-btn active" data-status="ALL">全部项目</button>
+          <button class="seg-btn" data-status="进行中">进行中</button>
+          <button class="seg-btn" data-status="规划中">规划中</button>
+          <button class="seg-btn" data-status="已完成">已完成</button>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--ink-3);" id="catalogSyncHint">点击任意项目卡片进入对应工作台</div>
+    </div>
+
+    <section class="proj-grid" id="projectGrid"></section>
+  </main>
+</div>
+
+<!-- ==================== NEW / EDIT PROJECT MODAL ==================== -->
+<div class="modal-backdrop hidden" id="projModalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="projModalTitle">新建项目</div>
+      <button class="btn btn-sm" id="closeProjModalBtn">✕</button>
+    </div>
+    <form id="projModalForm">
+      <div class="modal-body">
+        <input type="hidden" id="pmEditId">
+        <div class="form-group">
+          <label class="form-label" for="pmName">项目名称 *</label>
+          <input type="text" class="form-input" id="pmName" required placeholder="例如：PDMS 试运行二期上线项目">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="pmCode">项目编号</label>
+            <input type="text" class="form-input" id="pmCode" placeholder="例如：PMP-002">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pmStatus">项目状态</label>
+            <select class="form-select" id="pmStatus">
+              <option value="进行中">进行中</option>
+              <option value="规划中">规划中</option>
+              <option value="已完成">已完成</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="pmOwner">负责人 / 团队</label>
+            <input type="text" class="form-input" id="pmOwner" placeholder="例如：PMO / 架构组">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pmMilestone">目标里程碑</label>
+            <input type="text" class="form-input" id="pmMilestone" placeholder="例如：2027-02 正式上线">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pmCategory">项目分类</label>
+          <input type="text" class="form-input" id="pmCategory" placeholder="例如：临床数字化 · 灰度与试运行">
+        </div>
+        <div class="form-group" id="pmTemplateGroup">
+          <label class="form-label" for="pmTemplate">初始模板</label>
+          <select class="form-select" id="pmTemplate">
+            <option value="blank">通用项目工作表（甘特图 + 可编辑任务与子任务 + 依赖配置）</option>
+            <option value="pdms-clone">复制「PDMS试运行数据迁移项目」全套模板（含三系统泳道流程图）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pmDesc">项目简介</label>
+          <textarea class="form-textarea" id="pmDesc" placeholder="简要描述项目目标、范围与核心交付物..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancelProjModalBtn">取消</button>
+        <button type="submit" class="btn btn-primary" id="saveProjModalBtn">确认保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="./data/seed-fallback.js"></script>
+<script src="./assets/schema-v2.js"></script>
+<script src="./assets/auth-client.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const loginView = document.getElementById('loginView');
+  const dashboardView = document.getElementById('dashboardView');
+  const loginForm = document.getElementById('loginForm');
+  const loginErrBox = document.getElementById('loginErrBox');
+
+  let allProjects = [];
+  let statusFilter = 'ALL';
+  let searchQuery = '';
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/"/g, '&quot;');
+  }
+
+  function getRedirectTarget() {
+    const u = new URLSearchParams(window.location.search);
+    const r = u.get('redirect');
+    if (r && /^[a-zA-Z0-9_.\-/?=&%]+$/.test(r) && !r.startsWith('//')) return r;
+    return null;
+  }
+
+  function showLogin(errMsg = '') {
+    dashboardView.classList.add('hidden');
+    loginView.classList.remove('hidden');
+    if (errMsg) {
+      loginErrBox.textContent = errMsg;
+      loginErrBox.classList.remove('hidden');
+    } else {
+      loginErrBox.classList.add('hidden');
+    }
+    document.getElementById('loginPass').focus();
+  }
+
+  async function showDashboard(session) {
+    loginView.classList.add('hidden');
+    dashboardView.classList.remove('hidden');
+    document.getElementById('userNamePill').textContent = `👤 ${session.user.displayName || session.user.username}`;
+    await refreshProjects();
+  }
+
+  function updateModePill(mode) {
+    const pill = document.getElementById('cloudModePill');
+    const txt = document.getElementById('cloudModeText');
+    if (mode === 'cloud') {
+      pill.className = 'pill pill-cloud';
+      txt.textContent = 'Netlify 云端实时协同';
+    } else {
+      pill.className = 'pill pill-local';
+      txt.textContent = '本地离线预览模式（部署至 Netlify 自动切换云端）';
+    }
+  }
+
+  async function refreshProjects() {
+    const btn = document.getElementById('refreshProjectsBtn');
+    btn.disabled = true;
+    btn.textContent = '刷新中...';
+    try {
+      const { projects, mode } = await PMPClient.listProjects();
+      allProjects = projects || [];
+      updateModePill(mode);
+      renderDashboard();
+    } catch (err) {
+      if (err.status === 401) {
+        PMPClient.clearSession();
+        showLogin('登录已过期，请重新登录');
+        return;
+      }
+      alert('加载项目列表失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '↻ 刷新数据';
+    }
+  }
+
+  function renderDashboard() {
+    let activeCnt = 0, totalTasks = 0, totalSub = 0, totalDdl = 0, totalDone = 0, totalRel = 0;
+    allProjects.forEach((p) => {
+      if (p.status === '进行中') activeCnt++;
+      const st = p.stats || {};
+      totalTasks += st.taskCount || 0;
+      totalSub += st.subtaskCount || 0;
+      totalDdl += st.ddlCount || 0;
+      totalDone += st.doneCount || 0;
+      totalRel += st.relationCount || 0;
+    });
+
+    document.getElementById('kpiProjCount').textContent = allProjects.length;
+    document.getElementById('kpiProjActiveSub').textContent = `进行中 ${activeCnt} 个`;
+    document.getElementById('kpiTaskCount').textContent = totalTasks;
+    document.getElementById('kpiSubtaskSub').textContent = `含子任务 ${totalSub} 项`;
+    document.getElementById('kpiDdlCount').textContent = totalDdl;
+    document.getElementById('kpiDoneSub').textContent = `已完成 ${totalDone} 项`;
+    document.getElementById('kpiRelCount').textContent = totalRel;
+
+    const kw = searchQuery.trim().toLowerCase();
+    const filtered = allProjects.filter((p) => {
+      if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+      if (kw) {
+        const hay = `${p.name} ${p.code} ${p.owner} ${p.category} ${p.description}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('projectGrid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border:1px dashed var(--border-strong); border-radius:12px; color:var(--ink-3);">暂无匹配的项目，点击右上角「+ 新建项目」创建</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((p) => {
+      const st = p.stats || {};
+      const stCls = p.status === '已完成' ? 'st-done' : p.status === '规划中' ? 'st-plan' : 'st-active';
+      const isDefault = p.id === PMPClient.DEFAULT_PROJECT_ID;
+      const wsTags = (st.workspaceLabels || []).map((w) => `<span class="mini-tag ws">视图：${escapeHtml(w)}</span>`).join('');
+      const msTag = p.targetMilestone ? `<span class="mini-tag ms">🎯 ${escapeHtml(p.targetMilestone)}</span>` : '';
+      const updatedStr = PMPSchema.formatTimeDisplay(p.updatedAt);
+
+      return `
+        <article class="proj-card" data-proj-id="${escapeAttr(p.id)}">
+          <div class="proj-accent ${p.templateType === 'pdms-flow' ? '' : 'generic'}"></div>
+          <div class="proj-body">
+            <div class="proj-top">
+              <div style="min-width:0;">
+                <span class="proj-code">${escapeHtml(p.code || p.id)}</span>
+                <div class="proj-name">${escapeHtml(p.name)}</div>
+              </div>
+              <span class="status-tag ${stCls}">${escapeHtml(p.status || '进行中')}</span>
+            </div>
+            <div class="proj-desc">${escapeHtml(p.description || '暂无简介')}</div>
+            <div class="proj-tags">
+              ${p.category ? `<span class="mini-tag">${escapeHtml(p.category)}</span>` : ''}
+              ${p.owner ? `<span class="mini-tag">👤 ${escapeHtml(p.owner)}</span>` : ''}
+              ${msTag}
+              ${wsTags}
+            </div>
+            <div class="proj-metrics">
+              <div>
+                <div class="pm-item-label">任务条目</div>
+                <div class="pm-item-val">${st.taskCount || 0}</div>
+              </div>
+              <div>
+                <div class="pm-item-label">DDL 排期 / 完成</div>
+                <div class="pm-item-val">${st.ddlCount || 0} <span style="font-size:11.5px; color:var(--ok); font-weight:700;">/ ✓${st.doneCount || 0}</span></div>
+              </div>
+              <div>
+                <div class="pm-item-label">流转与依赖</div>
+                <div class="pm-item-val">${st.relationCount || 0}</div>
+              </div>
+            </div>
+          </div>
+          <div class="proj-foot">
+            <div class="proj-meta-time">
+              Rev #${p.revision || 1} · ${escapeHtml(updatedStr)} · ${escapeHtml(p.updatedBy || 'pharmaron')}
+            </div>
+            <div class="proj-actions">
+              <button class="btn btn-sm" data-export-proj="${escapeAttr(p.id)}" title="导出 Schema v2 JSON">导出 JSON</button>
+              <button class="btn btn-sm" data-edit-proj="${escapeAttr(p.id)}">编辑信息</button>
+              ${!isDefault ? `<button class="btn btn-sm btn-danger-ghost" data-del-proj="${escapeAttr(p.id)}">删除</button>` : ''}
+              <a class="btn btn-sm btn-primary" href="project.html?id=${encodeURIComponent(p.id)}">进入工作台 →</a>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-export-proj]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const { doc } = await PMPClient.getProject(btn.dataset.exportProj);
+          PMPSchema.exportProjectV2JSON(doc);
+        } catch (err) {
+          alert('导出失败：' + err.message);
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-edit-proj]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = allProjects.find((x) => x.id === btn.dataset.editProj);
+        if (p) openProjModal(p);
+      });
+    });
+
+    grid.querySelectorAll('[data-del-proj]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const pid = btn.dataset.delProj;
+        const p = allProjects.find((x) => x.id === pid);
+        if (!confirm(`确定删除项目「${p?.name || pid}」吗？删除后无法恢复。`)) return;
+        try {
+          await PMPClient.deleteProject(pid);
+          await refreshProjects();
+        } catch (err) {
+          alert('删除失败：' + err.message);
+        }
+      });
+    });
+  }
+
+  // ==================== MODAL LOGIC ====================
+  const modalBackdrop = document.getElementById('projModalBackdrop');
+  function openProjModal(editProj = null) {
+    document.getElementById('projModalTitle').textContent = editProj ? '编辑项目信息' : '新建项目';
+    document.getElementById('pmEditId').value = editProj ? editProj.id : '';
+    document.getElementById('pmName').value = editProj ? editProj.name : '';
+    document.getElementById('pmCode').value = editProj ? (editProj.code || '') : `PMP-${String(allProjects.length + 1).padStart(3, '0')}`;
+    document.getElementById('pmStatus').value = editProj ? (editProj.status || '进行中') : '进行中';
+    document.getElementById('pmOwner').value = editProj ? (editProj.owner || '') : '';
+    document.getElementById('pmMilestone').value = editProj ? (editProj.targetMilestone || '') : '';
+    document.getElementById('pmCategory').value = editProj ? (editProj.category || '') : '临床数字化';
+    document.getElementById('pmDesc').value = editProj ? (editProj.description || '') : '';
+    document.getElementById('pmTemplateGroup').classList.toggle('hidden', !!editProj);
+    modalBackdrop.classList.remove('hidden');
+    document.getElementById('pmName').focus();
+  }
+  function closeProjModal() {
+    modalBackdrop.classList.add('hidden');
+  }
+
+  document.getElementById('openNewProjBtn').addEventListener('click', () => openProjModal(null));
+  document.getElementById('closeProjModalBtn').addEventListener('click', closeProjModal);
+  document.getElementById('cancelProjModalBtn').addEventListener('click', closeProjModal);
+  modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeProjModal(); });
+
+  document.getElementById('projModalForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('pmEditId').value.trim();
+    const payload = {
+      name: document.getElementById('pmName').value.trim(),
+      code: document.getElementById('pmCode').value.trim(),
+      status: document.getElementById('pmStatus').value,
+      owner: document.getElementById('pmOwner').value.trim(),
+      targetMilestone: document.getElementById('pmMilestone').value.trim(),
+      category: document.getElementById('pmCategory').value.trim(),
+      description: document.getElementById('pmDesc').value.trim(),
+      template: document.getElementById('pmTemplate').value
+    };
+    const saveBtn = document.getElementById('saveProjModalBtn');
+    saveBtn.disabled = true;
+    try {
+      if (editId) {
+        await PMPClient.updateProjectMeta(editId, {
+          name: payload.name,
+          code: payload.code,
+          status: payload.status,
+          owner: payload.owner,
+          targetMilestone: payload.targetMilestone,
+          category: payload.category,
+          description: payload.description
+        });
+      } else {
+        await PMPClient.createProject(payload);
+      }
+      closeProjModal();
+      await refreshProjects();
+    } catch (err) {
+      alert('保存失败：' + err.message);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  // Import JSON as new project (supports both v2 project JSON and legacy v1 table JSON)
+  document.getElementById('importProjBtn').addEventListener('click', () => {
+    document.getElementById('importProjInput').click();
+  });
+  document.getElementById('importProjInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        let docToCreate = null;
+        if (parsed && parsed.schemaVersion === 2 && parsed.project && parsed.workspaces) {
+          docToCreate = parsed;
+        } else if (parsed && Array.isArray(parsed.customHeaders) && Array.isArray(parsed.rows)) {
+          const baseName = file.name.replace(/\.json$/i, '');
+          const ws = PMPSchema.upgradeLegacyV1ToV2Workspace(parsed, 'main', '主工作表');
+          docToCreate = {
+            schemaVersion: 2,
+            project: {
+              id: '',
+              name: baseName,
+              code: `PMP-${String(allProjects.length + 1).padStart(3, '0')}`,
+              category: 'JSON 导入项目',
+              status: '进行中',
+              owner: PMPClient.getSession()?.user?.displayName || 'pharmaron',
+              targetMilestone: '',
+              description: `由旧版工作表 JSON（${file.name}）自动升级为 Schema v2 导入。`,
+              templateType: 'generic'
+            },
+            workspaces: { main: ws }
+          };
+        } else {
+          alert('JSON 格式无法识别，请选择本平台导出的 Schema v2 JSON 或旧版工作表 JSON。');
+          return;
+        }
+        await PMPClient.createProject({ doc: docToCreate });
+        await refreshProjects();
+        alert(`项目「${docToCreate.project.name}」已成功导入并保存！`);
+      } catch (err) {
+        alert('导入失败：' + err.message);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  // Search & Status Filter
+  document.getElementById('projSearchInput').addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderDashboard();
+  });
+  document.querySelectorAll('#projStatusFilter .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      statusFilter = btn.dataset.status;
+      document.querySelectorAll('#projStatusFilter .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderDashboard();
+    });
+  });
+
+  document.getElementById('refreshProjectsBtn').addEventListener('click', refreshProjects);
+  document.getElementById('logoutBtn').addEventListener('click', () => PMPClient.logout());
+
+  // Login submission
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    const nick = document.getElementById('loginNick').value.trim();
+    const remember = document.getElementById('loginRemember').checked;
+    const btn = document.getElementById('loginSubmitBtn');
+
+    loginErrBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '登录验证中...';
+    try {
+      const res = await PMPClient.login(u, p, nick, remember);
+      if (!res.ok) {
+        showLogin(res.error || '账号或密码不正确');
+        return;
+      }
+      const redir = getRedirectTarget();
+      if (redir) {
+        window.location.href = redir;
+        return;
+      }
+      await showDashboard(res.session);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '进入项目管理工作台';
+    }
+  });
+
+  // Boot
+  (async function init() {
+    const sess = await PMPClient.verifySession();
+    if (!sess) {
+      showLogin();
+      return;
+    }
+    const redir = getRedirectTarget();
+    if (redir) {
+      window.location.href = redir;
+      return;
+    }
+    await showDashboard(sess);
+  })();
+})();
+</script>
+</body>
+</html>

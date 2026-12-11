@@ -1,0 +1,14 @@
+{
+  "name": "projectmanagementplatform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "项目管理工作台（含 PDMS试运行数据迁移项目），基于 Netlify Blobs 与 Functions 实现多人协作与云端持久化",
+  "type": "module",
+  "scripts": {
+    "dev": "npx netlify-cli dev",
+    "preview": "npx serve public -l 8888"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

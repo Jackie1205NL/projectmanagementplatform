@@ -1,0 +1,1358 @@
+{
+  "schemaVersion": 2,
+  "project": {
+    "id": "pdms-trial-migration",
+    "name": "PDMS试运行数据迁移项目",
+    "code": "PMP-PDMS-001",
+    "category": "临床数字化 · 灰度与试运行",
+    "status": "进行中",
+    "owner": "PMO / 产品架构组",
+    "targetMilestone": "2027-01 UAT & 试运行",
+    "description": "覆盖报价通 → RPM → PDMS 全链路业务数据准备、老项目 1 月 UAT 迁移、研发前置模板交付、排期甘特图与子任务跟踪。",
+    "templateType": "pdms-flow",
+    "createdAt": "2026-12-08T09:00:00+08:00",
+    "updatedAt": "2026-12-11T13:44:00+08:00",
+    "updatedBy": "pharmaron",
+    "revision": 1
+  },
+  "workspaces": {
+    "new": {
+      "key": "new",
+      "label": "新项目创建",
+      "description": "新项目从报价通双签建项、RPM 配置执行到 PDMS 自动核算的端到端业务数据准备",
+      "columns": [
+        {
+          "id": "c1",
+          "name": "填写的用户",
+          "type": "person"
+        },
+        {
+          "id": "c2",
+          "name": "是否需要收集",
+          "type": "boolean_cn"
+        },
+        {
+          "id": "c3",
+          "name": "优先级",
+          "type": "priority"
+        },
+        {
+          "id": "c4",
+          "name": "需要线下样例数据",
+          "type": "boolean_cn"
+        },
+        {
+          "id": "c5",
+          "name": "数据提供负责人",
+          "type": "person"
+        },
+        {
+          "id": "c6",
+          "name": "DDL",
+          "type": "date"
+        },
+        {
+          "id": "c7",
+          "name": "备注",
+          "type": "text"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "r1",
+          "parentId": null,
+          "flowNodeId": "n-qt-base",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "报价、合同基础信息",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "是",
+            "c3": "中",
+            "c4": "是",
+            "c5": "AIIC",
+            "c7": "如果需要可以考虑从 16 个老项目中拿 3 个。需要确定具体哪几个项目"
+          }
+        },
+        {
+          "id": "r2",
+          "parentId": null,
+          "flowNodeId": "n-qt-quote",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "报价",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "是",
+            "c3": "中",
+            "c4": "是",
+            "c5": "AIIC"
+          }
+        },
+        {
+          "id": "r3",
+          "parentId": null,
+          "flowNodeId": "n-qt-h0",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "H0 拆分内容",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "是",
+            "c3": "高",
+            "c4": "是",
+            "c5": "BDS",
+            "c7": "需要兰兰和浩漫敲定"
+          }
+        },
+        {
+          "id": "r4",
+          "parentId": null,
+          "flowNodeId": "n-qt-ms",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "合同里程碑",
+          "note": "",
+          "fields": {
+            "c1": "BDS"
+          }
+        },
+        {
+          "id": "r5",
+          "parentId": null,
+          "flowNodeId": "n-qt-sign",
+          "system": "报价通",
+          "module": "报价阶段",
+          "title": "需要走完双签流程",
+          "note": "",
+          "fields": {
+            "c1": "BDS、PM等",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r6",
+          "parentId": null,
+          "flowNodeId": "n-rpm-create",
+          "system": "RPM",
+          "module": "报价通同步后新建项目",
+          "title": "—",
+          "note": "位于第二层（双签后触发同步建项）",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r7",
+          "parentId": null,
+          "flowNodeId": "n-rpm-base",
+          "system": "RPM",
+          "module": "准备数据（自动同步）",
+          "title": "项目基础信息",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r8",
+          "parentId": null,
+          "flowNodeId": "n-rpm-h0",
+          "system": "RPM",
+          "module": "准备数据（自动同步）",
+          "title": "拉通后的H0数据",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r9",
+          "parentId": null,
+          "flowNodeId": "n-rpm-pay",
+          "system": "RPM",
+          "module": "准备数据（自动同步）",
+          "title": "支付节点设置",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r10",
+          "parentId": null,
+          "flowNodeId": "n-rpm-visit",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "访视方案配置",
+          "note": "",
+          "fields": {
+            "c1": "PM"
+          }
+        },
+        {
+          "id": "r11",
+          "parentId": null,
+          "flowNodeId": "n-rpm-pms",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "项目里程碑",
+          "note": "",
+          "fields": {
+            "c1": "PM"
+          }
+        },
+        {
+          "id": "r12",
+          "parentId": null,
+          "flowNodeId": "n-rpm-cms",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "中心里程碑",
+          "note": "",
+          "fields": {
+            "c1": "PM"
+          }
+        },
+        {
+          "id": "r13",
+          "parentId": null,
+          "flowNodeId": "n-rpm-ai",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "AI 映射",
+          "note": "第四层：访视任务、项目里程碑、中心里程碑",
+          "fields": {
+            "c1": "PM"
+          }
+        },
+        {
+          "id": "r13b",
+          "parentId": null,
+          "flowNodeId": "n-rpm-wbs",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "WBS拆分调整",
+          "note": "",
+          "fields": {
+            "c7": "简单拆分即可"
+          }
+        },
+        {
+          "id": "r14",
+          "parentId": null,
+          "flowNodeId": "n-rpm-center",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "添加中心",
+          "note": "",
+          "fields": {
+            "c1": "PM"
+          }
+        },
+        {
+          "id": "r15",
+          "parentId": null,
+          "flowNodeId": "n-rpm-staff",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "项目人员配置（TL+CRC）",
+          "note": "第四层：TL 和 CRC 都可以为 AIIC 人员，主要是为了快速添加受试者、填写工时",
+          "fields": {
+            "c1": "TL+CRC，可以让 AIIC 来做",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r16",
+          "parentId": null,
+          "flowNodeId": "n-rpm-hours",
+          "system": "RPM",
+          "module": "项目执行",
+          "title": "访视任务工时",
+          "note": "",
+          "fields": {
+            "c1": "CRC",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r17",
+          "parentId": null,
+          "flowNodeId": "n-rpm-dates",
+          "system": "RPM",
+          "module": "项目执行",
+          "title": "中心、项目里程碑日期更新",
+          "note": "",
+          "fields": {
+            "c1": "CRC、PM",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r18",
+          "parentId": null,
+          "flowNodeId": "n-pdms-base",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "项目基础信息",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r19",
+          "parentId": null,
+          "flowNodeId": "n-pdms-h0",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "H0 同步",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r20",
+          "parentId": null,
+          "flowNodeId": "n-pdms-map",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "H0 映射方案同步",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r21",
+          "parentId": null,
+          "flowNodeId": "n-pdms-pc",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "项目+中心",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r22",
+          "parentId": null,
+          "flowNodeId": "n-pdms-stat",
+          "system": "PDMS",
+          "module": "收入统计",
+          "title": "H0 任务自动统计",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r23",
+          "parentId": null,
+          "flowNodeId": "n-pdms-mstat",
+          "system": "PDMS",
+          "module": "收入统计",
+          "title": "里程碑自动统计",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r23b",
+          "parentId": null,
+          "flowNodeId": "n-pdms-manual",
+          "system": "PDMS",
+          "module": "收入统计",
+          "title": "手动填报",
+          "note": "",
+          "fields": {
+            "c1": "PM"
+          }
+        },
+        {
+          "id": "r24",
+          "parentId": null,
+          "flowNodeId": "n-pdms-grid",
+          "system": "PDMS",
+          "module": "数据统计并生成邮件",
+          "title": "提交财务",
+          "note": "第四层：项目 x 中心 x H0任务粒度的统计数字",
+          "fields": {
+            "c1": "PM对接人",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r25",
+          "parentId": null,
+          "flowNodeId": "n-pdms-track",
+          "system": "PDMS",
+          "module": "数据统计并生成邮件",
+          "title": "跟踪填报情况",
+          "note": "第四层：PMD/PMDD/FA",
+          "fields": {
+            "c1": "PMD/PMDD/FA",
+            "c2": "否"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "id": "A1",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r1",
+          "toTaskId": "r7",
+          "pill": "",
+          "gutterOffset": -14,
+          "desc": "报价单与合同基础信息自动同步为 RPM 项目基础信息"
+        },
+        {
+          "id": "A2",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r3",
+          "toTaskId": "r8",
+          "pill": "",
+          "gutterOffset": -4,
+          "desc": "报价通 H0 拆分内容同步至 RPM 形成拉通后的 H0 数据"
+        },
+        {
+          "id": "A3",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r4",
+          "toTaskId": "r9",
+          "pill": "",
+          "gutterOffset": 6,
+          "desc": "报价通合同里程碑同步并落地为 RPM 支付节点设置"
+        },
+        {
+          "id": "A4",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r5",
+          "toTaskId": "r6",
+          "pill": "双签建项",
+          "gutterOffset": 22,
+          "desc": "报价阶段走完双签流程后，触发报价通同步并在 RPM 新建项目"
+        },
+        {
+          "id": "A12",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r7",
+          "toTaskId": "r18",
+          "pill": "",
+          "gutterOffset": -24,
+          "desc": "RPM 项目基础信息自动同步至 PDMS 作为项目主档基线"
+        },
+        {
+          "id": "A5",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r8",
+          "toTaskId": "r19",
+          "pill": "",
+          "gutterOffset": -12,
+          "desc": "RPM 拉通后的 H0 数据自动同步进入 PDMS 作为核算基线"
+        },
+        {
+          "id": "A6",
+          "type": "sync",
+          "kind": "module",
+          "group": "rpm-pdms-prep",
+          "fromNodeId": "n-rpm-cfg",
+          "toNodeId": "n-pdms-prep",
+          "fromLabel": "RPM · 项目配置（模块）",
+          "toLabel": "PDMS · 准备数据（自动同步）",
+          "pill": "配置同步",
+          "gutterOffset": 16,
+          "desc": "模块级流转：RPM 项目配置整体输出并自动同步至 PDMS 准备数据"
+        },
+        {
+          "id": "A7",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r13",
+          "toTaskId": "r20",
+          "pill": "",
+          "gutterOffset": 0,
+          "desc": "RPM 完成访视任务、项目里程碑、中心里程碑的 AI 映射后同步至 PDMS"
+        },
+        {
+          "id": "A8",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r14",
+          "toTaskId": "r21",
+          "pill": "",
+          "gutterOffset": 12,
+          "desc": "RPM 添加的研究中心同步至 PDMS，展开为「项目+中心」维度"
+        },
+        {
+          "id": "A9",
+          "type": "sync",
+          "kind": "module",
+          "group": "rpm-pdms-exec",
+          "fromNodeId": "n-rpm-exec",
+          "toNodeId": "n-pdms-exec",
+          "fromLabel": "RPM · 项目执行（模块）",
+          "toLabel": "PDMS · 收入统计（模块）",
+          "pill": "执行驱动",
+          "gutterOffset": 0,
+          "desc": "模块级流转：RPM 项目执行阶段产出的业务事实整体驱动 PDMS 月度收入统计"
+        },
+        {
+          "id": "A10",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-exec",
+          "fromTaskId": "r16",
+          "toTaskId": "r22",
+          "pill": "",
+          "gutterOffset": 0,
+          "desc": "RPM 填报审批的访视任务工时同步进入 PDMS 做 H0 任务自动统计"
+        },
+        {
+          "id": "A11",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-exec",
+          "fromTaskId": "r17",
+          "toTaskId": "r23",
+          "pill": "",
+          "gutterOffset": 0,
+          "desc": "中心与项目里程碑实际日期更新后，同步进入 PDMS 做里程碑自动统计"
+        }
+      ]
+    },
+    "old": {
+      "key": "old",
+      "label": "老项目迁移 1月UAT",
+      "description": "16 个存量老项目迁移至 UAT 与试运行阶段的数据补齐、运维脚本、研发前置模板及排期追踪",
+      "columns": [
+        {
+          "id": "c1",
+          "name": "操作的用户",
+          "type": "person"
+        },
+        {
+          "id": "c2",
+          "name": "是否需要迁移",
+          "type": "boolean_cn"
+        },
+        {
+          "id": "c3",
+          "name": "是否需要补数据",
+          "type": "boolean_cn"
+        },
+        {
+          "id": "c4",
+          "name": "优先级",
+          "type": "priority"
+        },
+        {
+          "id": "c5",
+          "name": "数据提供负责人",
+          "type": "person"
+        },
+        {
+          "id": "c6",
+          "name": "备注",
+          "type": "text"
+        },
+        {
+          "id": "c7",
+          "name": "运维脚本",
+          "type": "boolean_cn"
+        },
+        {
+          "id": "c8",
+          "name": "数据需要Ready时间",
+          "type": "stage"
+        },
+        {
+          "id": "c9",
+          "name": "负责人",
+          "type": "person"
+        },
+        {
+          "id": "c10",
+          "name": "UAT准备DDL",
+          "type": "date"
+        },
+        {
+          "id": "c11",
+          "name": "UAT准备开始日期",
+          "type": "date"
+        },
+        {
+          "id": "c12",
+          "name": "Deliverable",
+          "type": "text"
+        },
+        {
+          "id": "c13",
+          "name": "自定义列 13",
+          "type": "text"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "r1",
+          "parentId": null,
+          "flowNodeId": "n-qt-base",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "报价、合同基础信息",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "是",
+            "c3": "是",
+            "c4": "高",
+            "c5": "BDS",
+            "c6": "架构提供模版，BDS 补齐数据",
+            "c8": "UAT 前+试运行前",
+            "c9": "BDS、架构",
+            "c10": "12-25",
+            "c11": "12-21"
+          }
+        },
+        {
+          "id": "r2",
+          "parentId": null,
+          "flowNodeId": "n-qt-quote",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "报价",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "否",
+            "c3": "是",
+            "c4": "中",
+            "c5": "新生",
+            "c6": "可以从 SSO 上导出，可暂时忽略。但试运营前，需要做好和 H0 的拉齐",
+            "c8": "试运行前",
+            "c9": "架构、开发"
+          }
+        },
+        {
+          "id": "r3",
+          "parentId": null,
+          "flowNodeId": "n-qt-h0",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "H0 拆分内容",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "是",
+            "c3": "是",
+            "c4": "高",
+            "c5": "兰兰、浩漫、Jackie",
+            "c6": "需要排查敲定",
+            "c8": "UAT 前+试运行前",
+            "c9": "财务、BDS",
+            "c10": "12-25",
+            "c11": "12-09"
+          }
+        },
+        {
+          "id": "r4",
+          "parentId": null,
+          "flowNodeId": "n-qt-ms",
+          "system": "报价通",
+          "module": "所需材料",
+          "title": "合同里程碑",
+          "note": "",
+          "fields": {
+            "c1": "BDS",
+            "c2": "否",
+            "c3": "是",
+            "c4": "低",
+            "c5": "BDS，徐钰",
+            "c6": "架构提供支付节点模版，等【徐钰？】返回后，导入系统。之后需要【徐钰？】提供回款情况",
+            "c8": "UAT 前+试运行前",
+            "c9": "BDS、架构",
+            "c10": "12-25",
+            "c11": "12-21"
+          }
+        },
+        {
+          "id": "r5",
+          "parentId": null,
+          "flowNodeId": "n-qt-sign",
+          "system": "报价通",
+          "module": "报价阶段",
+          "title": "需要走完双签流程",
+          "note": "",
+          "fields": {
+            "c2": "否",
+            "c6": "通过运维脚本",
+            "c7": "是",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r6",
+          "parentId": null,
+          "flowNodeId": "n-rpm-create",
+          "system": "RPM",
+          "module": "报价通同步后新建项目",
+          "title": "—",
+          "note": "位于第二层（双签后触发同步建项）",
+          "fields": {
+            "c2": "否",
+            "c6": "通过运维脚本",
+            "c7": "是",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r7",
+          "parentId": null,
+          "flowNodeId": "n-rpm-base",
+          "system": "RPM",
+          "module": "准备数据（自动同步）",
+          "title": "项目基础信息",
+          "note": "",
+          "fields": {
+            "c2": "否",
+            "c3": "否",
+            "c6": "通过运维脚本",
+            "c7": "是",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r8",
+          "parentId": null,
+          "flowNodeId": "n-rpm-h0",
+          "system": "RPM",
+          "module": "准备数据（自动同步）",
+          "title": "拉通后的H0数据",
+          "note": "",
+          "fields": {
+            "c2": "否",
+            "c3": "否",
+            "c6": "先从报价通写入 RPM，但同步至报价项需要通过运维脚本",
+            "c7": "是",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r9",
+          "parentId": null,
+          "flowNodeId": "n-rpm-pay",
+          "system": "RPM",
+          "module": "准备数据（自动同步）",
+          "title": "支付节点设置",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "否",
+            "c3": "是",
+            "c6": "需要已请款回款的部分",
+            "c8": "UAT 前+试运行前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r10",
+          "parentId": null,
+          "flowNodeId": "n-rpm-visit",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "访视方案配置",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "是",
+            "c3": "否",
+            "c4": "中",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r11",
+          "parentId": null,
+          "flowNodeId": "n-rpm-pms",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "项目里程碑",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "是",
+            "c3": "否",
+            "c4": "中",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r12",
+          "parentId": null,
+          "flowNodeId": "n-rpm-cms",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "中心里程碑",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "是",
+            "c3": "否",
+            "c4": "中",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r13",
+          "parentId": null,
+          "flowNodeId": "n-rpm-ai",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "AI 映射",
+          "note": "第四层：访视任务、项目里程碑、中心里程碑",
+          "fields": {
+            "c1": "PM",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r13b",
+          "parentId": null,
+          "flowNodeId": "n-rpm-wbs",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "WBS拆分调整",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "是",
+            "c4": "中",
+            "c6": "H0 同步到报价项后，会作废部分 WBS。但已有运维脚本继承已拆分的内容",
+            "c7": "是",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r14",
+          "parentId": null,
+          "flowNodeId": "n-rpm-center",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "添加中心",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "是",
+            "c3": "否",
+            "c4": "中",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r15",
+          "parentId": null,
+          "flowNodeId": "n-rpm-staff",
+          "system": "RPM",
+          "module": "项目配置",
+          "title": "项目人员配置（TL+CRC）",
+          "note": "第四层：TL 和 CRC 都可以为 AIIC 人员，主要是为了快速添加受试者、填写工时",
+          "fields": {
+            "c1": "TL+CRC，可以让 AIIC 来做",
+            "c2": "是",
+            "c3": "否",
+            "c4": "中",
+            "c6": "如需，可以添加 AIIC 人员作为 TL 和 CRC",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r16",
+          "parentId": null,
+          "flowNodeId": "n-rpm-hours",
+          "system": "RPM",
+          "module": "项目执行",
+          "title": "访视任务工时",
+          "note": "",
+          "fields": {
+            "c1": "CRC",
+            "c2": "是",
+            "c3": "否",
+            "c4": "中",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r17",
+          "parentId": null,
+          "flowNodeId": "n-rpm-dates",
+          "system": "RPM",
+          "module": "项目执行",
+          "title": "中心、项目里程碑日期更新",
+          "note": "",
+          "fields": {
+            "c1": "CRC、PM",
+            "c2": "是",
+            "c4": "中",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r18",
+          "parentId": null,
+          "flowNodeId": "n-pdms-base",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "项目基础信息",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r19",
+          "parentId": null,
+          "flowNodeId": "n-pdms-h0",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "H0 同步",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r20",
+          "parentId": null,
+          "flowNodeId": "n-pdms-map",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "H0 映射方案同步",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r21",
+          "parentId": null,
+          "flowNodeId": "n-pdms-pc",
+          "system": "PDMS",
+          "module": "准备数据（自动同步）",
+          "title": "项目+中心",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否",
+            "c8": "UAT 前",
+            "c9": "架构"
+          }
+        },
+        {
+          "id": "r22",
+          "parentId": null,
+          "flowNodeId": "n-pdms-stat",
+          "system": "PDMS",
+          "module": "收入统计",
+          "title": "H0 任务自动统计",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r23",
+          "parentId": null,
+          "flowNodeId": "n-pdms-mstat",
+          "system": "PDMS",
+          "module": "收入统计",
+          "title": "里程碑自动统计",
+          "note": "",
+          "fields": {
+            "c1": "自动同步",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r23b",
+          "parentId": null,
+          "flowNodeId": "n-pdms-manual",
+          "system": "PDMS",
+          "module": "收入统计",
+          "title": "手动填报",
+          "note": "",
+          "fields": {
+            "c1": "PM",
+            "c2": "否",
+            "c3": "是",
+            "c4": "高",
+            "c6": "导入部分以往的累计完成数",
+            "c8": "UAT 前",
+            "c9": "财务",
+            "c10": "12-25",
+            "c11": "12-21"
+          }
+        },
+        {
+          "id": "r24",
+          "parentId": null,
+          "flowNodeId": "n-pdms-grid",
+          "system": "PDMS",
+          "module": "数据统计并生成邮件",
+          "title": "提交财务",
+          "note": "第四层：项目 x 中心 x H0任务粒度的统计数字",
+          "fields": {
+            "c1": "PM 对接人",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r25",
+          "parentId": null,
+          "flowNodeId": "n-pdms-track",
+          "system": "PDMS",
+          "module": "数据统计并生成邮件",
+          "title": "跟踪填报情况",
+          "note": "第四层：PMD/PMDD/FA",
+          "fields": {
+            "c1": "PMD/PMDD/FA",
+            "c2": "否"
+          }
+        },
+        {
+          "id": "r_1796898504198",
+          "parentId": null,
+          "flowNodeId": null,
+          "system": "研发准备",
+          "module": "数据准备",
+          "title": "同步生产环境数据至 UAT（报价通、RPM）",
+          "note": "",
+          "fields": {
+            "c4": "高",
+            "c5": "架构",
+            "c8": "UAT 前",
+            "c9": "架构",
+            "c10": "12-19",
+            "c11": "12-10"
+          }
+        },
+        {
+          "id": "r_1796898609438",
+          "parentId": null,
+          "flowNodeId": null,
+          "system": "研发准备",
+          "module": "模版准备",
+          "title": "合同里程碑 相关模版",
+          "note": "",
+          "fields": {
+            "c4": "中",
+            "c5": "BDS、徐钰",
+            "c8": "UAT 前",
+            "c9": "架构",
+            "c10": "12-18",
+            "c11": "12-14"
+          }
+        },
+        {
+          "id": "r_1796898653431",
+          "parentId": null,
+          "flowNodeId": null,
+          "system": "研发准备",
+          "module": "模板准备",
+          "title": "H0 拆分内容 模版",
+          "note": "",
+          "fields": {
+            "c4": "高",
+            "c5": "BDS",
+            "c8": "UAT 前",
+            "c9": "Jackie",
+            "c10": "12-08（已完成）",
+            "c11": "12-04"
+          }
+        },
+        {
+          "id": "r_1796898786313",
+          "parentId": null,
+          "flowNodeId": null,
+          "system": "研发准备",
+          "module": "模板准备",
+          "title": "H0 进度表（财务）模版",
+          "note": "",
+          "fields": {
+            "c4": "中",
+            "c5": "财务",
+            "c8": "UAT 前",
+            "c9": "架构",
+            "c10": "12-18",
+            "c11": "12-14"
+          }
+        },
+        {
+          "id": "r_1796898996095",
+          "parentId": null,
+          "flowNodeId": null,
+          "system": "研发准备",
+          "module": "脚本调试",
+          "title": "调试测试",
+          "note": "",
+          "fields": {
+            "c4": "高",
+            "c5": "架构、开发",
+            "c8": "UAT 前",
+            "c9": "架构",
+            "c10": "12-31",
+            "c11": "12-21"
+          }
+        },
+        {
+          "id": "r_1796957634967",
+          "parentId": null,
+          "flowNodeId": null,
+          "system": "研发准备",
+          "module": "数据准备",
+          "title": "报价、合同模板",
+          "note": "",
+          "fields": {
+            "c4": "中",
+            "c5": "架构",
+            "c8": "UAT 前",
+            "c9": "架构",
+            "c10": "12-18",
+            "c11": "12-14",
+            "c12": "BDS 可以填写的，关于新增报价合同字段的模版 Excel 文件"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "id": "A1",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r1",
+          "toTaskId": "r7",
+          "pill": "",
+          "gutterOffset": -14,
+          "desc": "报价单与合同基础信息自动同步为 RPM 项目基础信息"
+        },
+        {
+          "id": "A2",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r3",
+          "toTaskId": "r8",
+          "pill": "",
+          "gutterOffset": -4,
+          "desc": "报价通 H0 拆分内容同步至 RPM 形成拉通后的 H0 数据"
+        },
+        {
+          "id": "A3",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r4",
+          "toTaskId": "r9",
+          "pill": "",
+          "gutterOffset": 6,
+          "desc": "报价通合同里程碑同步并落地为 RPM 支付节点设置"
+        },
+        {
+          "id": "A4",
+          "type": "sync",
+          "kind": "item",
+          "group": "qt-rpm",
+          "fromTaskId": "r5",
+          "toTaskId": "r6",
+          "pill": "双签建项",
+          "gutterOffset": 22,
+          "desc": "报价阶段走完双签流程后，触发报价通同步并在 RPM 新建项目"
+        },
+        {
+          "id": "A12",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r7",
+          "toTaskId": "r18",
+          "pill": "",
+          "gutterOffset": -24,
+          "desc": "RPM 项目基础信息自动同步至 PDMS 作为项目主档基线"
+        },
+        {
+          "id": "A5",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r8",
+          "toTaskId": "r19",
+          "pill": "",
+          "gutterOffset": -12,
+          "desc": "RPM 拉通后的 H0 数据自动同步进入 PDMS 作为核算基线"
+        },
+        {
+          "id": "A6",
+          "type": "sync",
+          "kind": "module",
+          "group": "rpm-pdms-prep",
+          "fromNodeId": "n-rpm-cfg",
+          "toNodeId": "n-pdms-prep",
+          "fromLabel": "RPM · 项目配置（模块）",
+          "toLabel": "PDMS · 准备数据（自动同步）",
+          "pill": "配置同步",
+          "gutterOffset": 16,
+          "desc": "模块级流转：RPM 项目配置整体输出并自动同步至 PDMS 准备数据"
+        },
+        {
+          "id": "A7",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r13",
+          "toTaskId": "r20",
+          "pill": "",
+          "gutterOffset": 0,
+          "desc": "RPM 完成访视任务、项目里程碑、中心里程碑的 AI 映射后同步至 PDMS"
+        },
+        {
+          "id": "A8",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-prep",
+          "fromTaskId": "r14",
+          "toTaskId": "r21",
+          "pill": "",
+          "gutterOffset": 12,
+          "desc": "RPM 添加的研究中心同步至 PDMS，展开为「项目+中心」维度"
+        },
+        {
+          "id": "A9",
+          "type": "sync",
+          "kind": "module",
+          "group": "rpm-pdms-exec",
+          "fromNodeId": "n-rpm-exec",
+          "toNodeId": "n-pdms-exec",
+          "fromLabel": "RPM · 项目执行（模块）",
+          "toLabel": "PDMS · 收入统计（模块）",
+          "pill": "执行驱动",
+          "gutterOffset": 0,
+          "desc": "模块级流转：RPM 项目执行阶段产出的业务事实整体驱动 PDMS 月度收入统计"
+        },
+        {
+          "id": "A10",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-exec",
+          "fromTaskId": "r16",
+          "toTaskId": "r22",
+          "pill": "",
+          "gutterOffset": 0,
+          "desc": "RPM 填报审批的访视任务工时同步进入 PDMS 做 H0 任务自动统计"
+        },
+        {
+          "id": "A11",
+          "type": "sync",
+          "kind": "item",
+          "group": "rpm-pdms-exec",
+          "fromTaskId": "r17",
+          "toTaskId": "r23",
+          "pill": "",
+          "gutterOffset": 0,
+          "desc": "中心与项目里程碑实际日期更新后，同步进入 PDMS 做里程碑自动统计"
+        },
+        {
+          "id": "D1",
+          "type": "prereq",
+          "kind": "item",
+          "group": "dev-dep",
+          "route": "left-inner",
+          "fromTaskId": "r_1796898609438",
+          "toTaskId": "r4",
+          "desc": "前置依赖：研发提供合同里程碑相关模板，供给报价通合同里程碑"
+        },
+        {
+          "id": "D2",
+          "type": "prereq",
+          "kind": "item",
+          "group": "dev-dep",
+          "route": "left-outer",
+          "fromTaskId": "r_1796898653431",
+          "toTaskId": "r3",
+          "desc": "前置依赖：研发提供 H0 拆分内容模板，供给报价通 H0 拆分内容"
+        },
+        {
+          "id": "D3",
+          "type": "prereq",
+          "kind": "item",
+          "group": "dev-dep",
+          "route": "gutter-right",
+          "fromTaskId": "r_1796898786313",
+          "toTaskId": "r23b",
+          "desc": "前置依赖：研发提供财务 H0 进度表模板，供给 PDMS 收入统计手动填报"
+        },
+        {
+          "id": "D4",
+          "type": "prereq",
+          "kind": "item",
+          "group": "dev-dep",
+          "route": "left-inner",
+          "fromTaskId": "r_1796957634967",
+          "toTaskId": "r1",
+          "desc": "前置依赖：研发提供报价/合同模板，供给报价通报价与合同基础信息"
+        }
+      ]
+    }
+  }
+}
