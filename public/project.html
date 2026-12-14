@@ -830,11 +830,15 @@
   .gantt-today-swatch { width: 2px; height: 12px; background: #2563EB; display: inline-block; }
   .gantt-scroll {
     overflow: auto;
-    max-height: min(64vh, 560px);
+    max-height: max(680px, calc(100vh - 150px));
     border: 1px solid var(--border-strong);
     border-radius: 8px;
     background: #FFFFFF;
     position: relative;
+  }
+  .gantt-scroll.is-full-height {
+    max-height: none;
+    overflow-y: visible;
   }
   .gantt-grid {
     display: grid;
@@ -1997,9 +2001,10 @@
               <button type="button" id="clearGanttLinkedBtn" title="取消三端联动定位">取消 ✕</button>
             </span>
             <div style="color:var(--ink-3); font-size:11.2px;" id="ganttRangeInfo"></div>
+            <button type="button" class="btn btn-sm" id="toggleGanttHeightBtn" style="height:24px; padding:0 8px; font-size:11px;" title="切换甘特图限高滚动（冻结表头）或完全展开高度">↕ 全展开高度</button>
           </div>
         </div>
-        <div class="gantt-scroll">
+        <div class="gantt-scroll" id="ganttScrollBox">
           <div class="gantt-grid" id="ganttGrid"></div>
         </div>
       </div>
@@ -2487,6 +2492,7 @@ function createDefaultUiState(menuKey) {
     ganttSort: "ddl",
     ganttColor: "sys",
     ganttCollapsed: false,
+    ganttFullHeight: false,
     ganttFilterMode: "filter",
     ganttFilterOwners: new Set(),
     ganttFilterSystems: new Set(),
@@ -5055,6 +5061,10 @@ function renderGanttChart() {
   const headFiltersEl = document.getElementById('ganttHeadFilters');
   if (headFiltersEl) headFiltersEl.classList.toggle('hidden', !!uiState.ganttCollapsed);
   if (colBtn) colBtn.textContent = uiState.ganttCollapsed ? '展开甘特图' : '收起甘特图';
+  const scrollBoxEl = document.getElementById('ganttScrollBox');
+  const hBtnEl = document.getElementById('toggleGanttHeightBtn');
+  if (scrollBoxEl) scrollBoxEl.classList.toggle('is-full-height', !!uiState.ganttFullHeight);
+  if (hBtnEl) hBtnEl.textContent = uiState.ganttFullHeight ? '↕ 恢复冻结表头滚动' : '↕ 全展开高度';
 
   // 2. Link dynamic relations from tableState.relations (prereq + sync) across main tasks & subtasks
   const allRels = Array.isArray(tableState.relations) ? tableState.relations : [];
@@ -6740,6 +6750,10 @@ document.getElementById('toggleGanttAllSubsBtn').addEventListener('click', (e) =
 });
 document.getElementById('toggleGanttCollapseBtn').addEventListener('click', () => {
   uiState.ganttCollapsed = !uiState.ganttCollapsed;
+  renderGanttChart();
+});
+document.getElementById('toggleGanttHeightBtn')?.addEventListener('click', () => {
+  uiState.ganttFullHeight = !uiState.ganttFullHeight;
   renderGanttChart();
 });
 
