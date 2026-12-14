@@ -187,21 +187,46 @@
       if (!ws) return;
       const ddlColIds = new Set(
         (ws.columns || [])
-          .filter((c) => String(c.name || '').toUpperCase().includes('DDL'))
+          .filter((c) => {
+            const n = String(c.name || '');
+            return n.toUpperCase().includes('DDL') || n.includes('截止');
+          })
+          .map((c) => c.id)
+      );
+      const progColIds = new Set(
+        (ws.columns || [])
+          .filter((c) => {
+            const n = String(c.name || '');
+            return n.includes('进度') || n.toLowerCase().includes('progress');
+          })
           .map((c) => c.id)
       );
       (ws.tasks || []).forEach((t) => {
         taskCount++;
         if (t.parentId) subtaskCount++;
         const fields = t.fields || {};
+        let hasDdl = false;
+        let isDone = false;
         for (const cid of ddlColIds) {
           const val = String(fields[cid] || '').trim();
           if (val) {
-            ddlCount++;
-            if (/已完成|完成|done/i.test(val)) doneCount++;
+            hasDdl = true;
+            if (/已完成|完成|done/i.test(val)) isDone = true;
             break;
           }
         }
+        if (!isDone) {
+          for (const cid of progColIds) {
+            const raw = String(fields[cid] || '').trim();
+            const m = raw.match(/(-?\d+(?:\.\d+)?)\s*%?/);
+            if (m && Number(m[1]) >= 100) {
+              isDone = true;
+              break;
+            }
+          }
+        }
+        if (hasDdl) ddlCount++;
+        if (isDone) doneCount++;
       });
       relationCount += (ws.relations || []).length;
     });

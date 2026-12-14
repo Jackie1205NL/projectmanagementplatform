@@ -829,10 +829,12 @@
   .gantt-swatch { width: 12px; height: 8px; border-radius: 3px; display: inline-block; }
   .gantt-today-swatch { width: 2px; height: 12px; background: #2563EB; display: inline-block; }
   .gantt-scroll {
-    overflow-x: auto;
+    overflow: auto;
+    max-height: min(64vh, 560px);
     border: 1px solid var(--border-strong);
     border-radius: 8px;
     background: #FFFFFF;
+    position: relative;
   }
   .gantt-grid {
     display: grid;
@@ -846,15 +848,25 @@
     font-size: 10.8px; font-weight: 700; color: var(--ink-2);
     text-align: center; padding: 4px 2px;
     user-select: none;
+    box-sizing: border-box;
   }
   .gantt-head-cell.month-cell {
+    position: sticky; top: 0; z-index: 20;
+    height: 28px; line-height: 18px;
     background: #F1F5F9; border-bottom-color: var(--border-strong);
-    font-size: 11.4px; color: var(--ink); padding: 5px 6px;
+    font-size: 11.4px; color: var(--ink); padding: 4px 6px;
+  }
+  .gantt-head-cell.day-cell {
+    position: sticky; top: 28px; z-index: 19;
+    height: 34px;
+    box-shadow: 0 1px 0 var(--border-strong);
   }
   .gantt-head-cell.sticky-col {
-    position: sticky; left: 0; z-index: 15;
+    position: sticky; left: 0; top: 0; z-index: 26;
+    height: 62px;
     text-align: left; padding: 6px 12px;
     border-right: 2px solid #CBD5E1;
+    box-shadow: 0 1px 0 var(--border-strong);
     background: #F1F5F9;
   }
   .gantt-head-cell.is-wknd { background: #F1F5F9; color: #94A3B8; }
@@ -1310,6 +1322,15 @@
     cursor: pointer; font-family: inherit;
   }
   .sub-toggle-btn:hover { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+  .row-locate-btn {
+    border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8;
+    border-radius: 4px; padding: 1px 6px; font-size: 10.2px; font-weight: 650;
+    cursor: pointer; font-family: inherit; transition: all 0.12s;
+  }
+  .row-locate-btn:hover { background: #DBEAFE; border-color: #93C5FD; }
+  .row-locate-btn.is-active {
+    background: #1D4ED8; color: #FFFFFF; border-color: #1D4ED8;
+  }
   .sub-badge {
     display: inline-block; font-size: 9.5px; font-weight: 750;
     padding: 0 4.5px; border-radius: 3.5px;
@@ -1880,7 +1901,7 @@
             <span id="ganttSecTitle">UAT 准备排期甘特图（实时联动 UAT准备DDL）</span>
             <span class="tag tag-blue" id="ganttCountBadge">0 项</span>
           </div>
-          <div class="panel-sub">自动汇总表格中已填写 <b>DDL</b> 的任务及其子任务（子任务默认收起，可点击父任务前的 <code>▸</code> 展开）。支持按负责人、系统、优先级、状态多选筛选或高亮；<b>点击任意任务行/条可同步在下方表格定位该任务快速编辑</b>。</div>
+          <div class="panel-sub">自动汇总表格中已填写 <b>DDL</b> 的任务及其子任务（父任务未填日期/进度时自动按子任务汇总，进度 <b>100%</b> 自动标识已完成；子任务默认收起）。支持多选筛选或高亮；<b>点击甘特图 / 流程图 / 表格「定位」可三端联动展示（不跳转滚动）</b>。</div>
         </div>
         <div class="gantt-head-controls">
           <select class="filter-select" id="ganttSortSelect" title="甘特图排序方式" style="height:28px; font-size:11.8px;">
@@ -1970,7 +1991,13 @@
       <div class="panel-body" id="ganttPanelBody">
         <div class="gantt-toolbar">
           <div class="gantt-legend" id="ganttLegend"></div>
-          <div style="color:var(--ink-3); font-size:11.2px;" id="ganttRangeInfo"></div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="gantt-link-chip hidden" id="ganttLinkedChip" style="height:24px; font-size:11.2px; padding:0 8px;">
+              <span id="ganttLinkedLabel">🎯 联动定位</span>
+              <button type="button" id="clearGanttLinkedBtn" title="取消三端联动定位">取消 ✕</button>
+            </span>
+            <div style="color:var(--ink-3); font-size:11.2px;" id="ganttRangeInfo"></div>
+          </div>
         </div>
         <div class="gantt-scroll">
           <div class="gantt-grid" id="ganttGrid"></div>
@@ -2079,7 +2106,7 @@
               <ul class="special-cols-list">
                 <li>含 <code>DDL</code> 或 <code>截止</code>（如 <code>UAT准备DDL</code>）：控制任务进入甘特图并作为截止日期；填写 <code>已完成</code> / <code>完成</code> / <code>done</code> 将显示绿色斜纹完成态；支持 <code>MM-DD ~ MM-DD</code> 区间。</li>
                 <li>含 <code>开始</code> / <code>起始</code> / <code>start</code>（如 <code>UAT准备开始日期</code>）：作为甘特图颜色条的精确开始日期（留空时自动按前置依赖或今日推算）。</li>
-                <li>含 <code>进度</code> 或 <code>progress</code>（如 <code>进度%</code>）：填入 <code>0~100</code> 数字（可带 <code>%</code>），会在甘特图颜色条中展示进度填充与百分比标签。</li>
+                <li>含 <code>进度</code> 或 <code>progress</code>（如 <code>进度%</code>）：填入 <code>0~100</code> 数字（可带 <code>%</code>），会在甘特图颜色条中展示进度填充与百分比标签；填 <code>100</code> 自动标识为已完成（无需在 DDL 标已完成）。父任务留空时自动按子任务汇总。</li>
                 <li>含 <code>负责人</code>（如 <code>负责人</code>、<code>数据提供负责人</code>）：直接显示在甘特图颜色条与左侧任务标签中，并同步显示在流程图卡片 <code>👤</code> 徽标里。</li>
               </ul>
             </div>
@@ -3403,9 +3430,77 @@ function clearSelection() {
   uiState.selectedNodeId = null;
   uiState.selectedArrowId = null;
   uiState.flowFlagFilter = null;
+  const hadLinked = !!uiState.ganttSelectedRowId;
+  uiState.ganttSelectedRowId = null;
   applyFlowFlagFilterHighlight();
   updateHighlights();
-  syncFlowNodePriorities();
+  if (hadLinked) renderTable();
+  else syncFlowNodePriorities();
+}
+
+// Unified 3-way linked focus across Flowchart, Gantt, and Table WITHOUT scroll jumping
+function focusLinkedTask(rowId, toggleIfSame = true) {
+  if (!rowId || (toggleIfSame && uiState.ganttSelectedRowId === rowId)) {
+    uiState.ganttSelectedRowId = null;
+    uiState.selectedNodeId = null;
+    uiState.selectedArrowId = null;
+    renderTable();
+    updateHighlights();
+    return;
+  }
+
+  const row = (tableState.rows || []).find(r => r.id === rowId);
+  if (!row) return;
+
+  uiState.ganttSelectedRowId = rowId;
+
+  // Auto-expand parent in Gantt & Table if focusing a subtask so it is visible without jumping
+  if (row.parentId) {
+    if (!uiState.expandedGanttParents) uiState.expandedGanttParents = new Set();
+    uiState.expandedGanttParents.add(row.parentId);
+    if (uiState.collapsedTableParents) uiState.collapsedTableParents.delete(row.parentId);
+  }
+
+  // Resolve matching Flowchart node (subtask maps to its parent node)
+  const flowRow = row.parentId ? ((tableState.rows || []).find(r => r.id === row.parentId) || row) : row;
+  const fid = getFlowNodeDomId(flowRow);
+  uiState.selectedArrowId = null;
+  if (fid && isPdmsFlowTemplate) {
+    const targetNode = document.getElementById(fid);
+    if (targetNode) {
+      const modCard = targetNode.closest('.mod-card.is-collapsed');
+      if (modCard) {
+        const mk = modCard.dataset.modKey || modCard.id;
+        if (uiState.collapsedMods) uiState.collapsedMods.delete(mk);
+        applyCollapseState();
+      }
+      const devLane = targetNode.closest('.dev-lane.is-collapsed');
+      if (devLane) {
+        uiState.devLaneCollapsed = false;
+        applyCollapseState();
+      }
+    }
+    uiState.selectedNodeId = fid;
+  } else {
+    uiState.selectedNodeId = null;
+  }
+
+  // Re-render table (which refreshes Gantt + Flowchart decorations) and Flowchart highlights — NO scrollIntoView!
+  renderTable();
+  updateHighlights();
+}
+
+function handleFlowchartNodeClick(nid, explicitRowId = null) {
+  if (explicitRowId) {
+    focusLinkedTask(explicitRowId, true);
+    return;
+  }
+  const matchedRow = (tableState.rows || []).find(r => !r.parentId && getFlowNodeDomId(r) === nid);
+  if (matchedRow) {
+    focusLinkedTask(matchedRow.id, true);
+  } else {
+    selectNode(nid);
+  }
 }
 
 function renderRelationCards() {
@@ -3893,7 +3988,7 @@ function renderDevPrepLane() {
     el.addEventListener('mouseleave', hideNodePopover);
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      selectNode(el.dataset.id);
+      handleFlowchartNodeClick(el.dataset.id, el.dataset.rowId);
     });
   });
   updateDevDepsToggleBtn();
@@ -4530,15 +4625,26 @@ function syncFlowNodePriorities() {
     }
 
     const titleEl = nodeEl.querySelector('.f-node-title');
-    if (titleEl && (flags.length > 0 || showPri)) {
-      const tagWrap = document.createElement('span');
-      tagWrap.className = 'f-node-title-tags';
-      let tagHtml = flags.map(f => `<span class="f-flag ${f.cls}" title="${f.tip}">${f.txt}</span>`).join('');
-      if (showPri) {
-        tagHtml += `<span class="flow-pri-badge ${badgeMap[sig.pri]}" title="优先级：${sig.pri}">${sig.pri}</span>`;
+    if (titleEl) {
+      // Sync flowchart node display title live from the table's specific content (L3 / fallback L2)
+      const liveTitle = (row.l3 && row.l3.trim() !== '—') ? row.l3.trim() : ((row.l2 || '').trim() || '');
+      if (liveTitle) {
+        const firstChild = titleEl.firstElementChild;
+        const innerSpan = (firstChild && firstChild.querySelector('span:not(.mod-badge):not(.f-flag):not(.flow-pri-badge)')) || firstChild;
+        if (innerSpan && !innerSpan.classList.contains('f-node-title-tags')) {
+          innerSpan.textContent = liveTitle;
+        }
       }
-      tagWrap.innerHTML = tagHtml;
-      titleEl.appendChild(tagWrap);
+      if (flags.length > 0 || showPri) {
+        const tagWrap = document.createElement('span');
+        tagWrap.className = 'f-node-title-tags';
+        let tagHtml = flags.map(f => `<span class="f-flag ${f.cls}" title="${f.tip}">${f.txt}</span>`).join('');
+        if (showPri) {
+          tagHtml += `<span class="flow-pri-badge ${badgeMap[sig.pri]}" title="优先级：${sig.pri}">${sig.pri}</span>`;
+        }
+        tagWrap.innerHTML = tagHtml;
+        titleEl.appendChild(tagWrap);
+      }
     }
 
     // 2. Row 2: Compact single-line metadata strip (数据需要Ready时间 / 负责人 / DDL)
@@ -4552,8 +4658,10 @@ function syncFlowNodePriorities() {
       metas.push(`<span class="f-meta-pill m-owner" title="负责人：${escapeAttr(sig.owner)}">👤${escapeHtml(sig.owner)}</span>`);
     }
     if (sig.ddl && vis.has('ddl')) {
-      const isDone = /已完成|完成|done/i.test(sig.ddl);
-      metas.push(`<span class="f-meta-pill m-ddl ${isDone ? 'm-ddl-done' : ''}" title="${escapeAttr(ddlLbl)}：${escapeAttr(sig.ddl)}">${isDone ? '✓' : 'DDL '}${escapeHtml(sig.ddl)}</span>`);
+      const isDone = /已完成|完成|done/i.test(sig.ddl) || sig.progress === 100;
+      metas.push(`<span class="f-meta-pill m-ddl ${isDone ? 'm-ddl-done' : ''}" title="${escapeAttr(ddlLbl)}：${escapeAttr(sig.ddl)}${sig.progress === 100 ? '（进度 100% 已完成）' : ''}">${isDone ? '✓' : 'DDL '}${escapeHtml(sig.ddl)}</span>`);
+    } else if (sig.progress === 100 && vis.has('ddl')) {
+      metas.push(`<span class="f-meta-pill m-ddl m-ddl-done" title="进度 100% 已完成">✓ 100%</span>`);
     }
     if (metas.length > 0) {
       const metaStrip = document.createElement('div');
@@ -4803,6 +4911,76 @@ function renderGanttFilterControls(concreteAll, matchedCount) {
   }
 }
 
+function computeSubtasksRollupProgress(subTasks) {
+  if (!Array.isArray(subTasks) || !subTasks.length) return null;
+  const hasAny = subTasks.some(st => (st.progress !== null && st.progress !== undefined) || st.isDone);
+  if (!hasAny) return null;
+  const sum = subTasks.reduce((acc, st) => {
+    const p = (st.progress !== null && st.progress !== undefined) ? st.progress : (st.isDone ? 100 : 0);
+    return acc + p;
+  }, 0);
+  return Math.max(0, Math.min(100, Math.round(sum / subTasks.length)));
+}
+
+function carrySubtaskMetricsToParentBeforeDelete(parentRowId, deletingIdsSet) {
+  if (!parentRowId) return;
+  const rows = tableState.rows || [];
+  const parentRow = rows.find(r => r.id === parentRowId && !r.parentId);
+  if (!parentRow) return;
+  const remainingSubs = rows.filter(r => r.parentId === parentRowId && !deletingIdsSet.has(r.id));
+  if (remainingSubs.length > 0) return;
+
+  const deletingSubs = rows.filter(r => r.parentId === parentRowId && deletingIdsSet.has(r.id));
+  if (!deletingSubs.length) return;
+
+  const headers = tableState.customHeaders || [];
+  if (!Array.isArray(parentRow.custom)) parentRow.custom = new Array(headers.length).fill('');
+  while (parentRow.custom.length < headers.length) parentRow.custom.push('');
+
+  const ddlColIdx = headers.findIndex(h => {
+    const s = String(h || '').trim();
+    return s.toUpperCase().includes('DDL') || s.includes('截止');
+  });
+  const startColIdx = headers.findIndex(h => {
+    const s = String(h || '').trim().toLowerCase();
+    return s.includes('开始') || s.includes('起始') || s.includes('start');
+  });
+  const progColIdx = headers.findIndex(h => {
+    const s = String(h || '').trim().toLowerCase();
+    return s.includes('进度') || s.includes('progress');
+  });
+
+  let minStart = null;
+  let maxEnd = null;
+  let singleRawDdl = '';
+  const subInfos = [];
+
+  deletingSubs.forEach(sr => {
+    const sig = getRowSignals(sr, activeMenu);
+    const rng = parseDateRangeFromText(sig.ddl);
+    const endD = rng ? rng.end : parseSingleDate(sig.ddl);
+    const startD = getStartDateFromRow(sr) || (rng ? rng.start : null);
+    if (startD && (!minStart || startD < minStart)) minStart = startD;
+    if (endD && (!maxEnd || endD > maxEnd)) maxEnd = endD;
+    if (deletingSubs.length === 1 && sig.ddl) singleRawDdl = sig.ddl;
+    const isDone = /已完成|完成|done/i.test(sig.ddl || '') || sig.progress === 100;
+    subInfos.push({ progress: sig.progress, isDone });
+  });
+
+  const rolledProg = computeSubtasksRollupProgress(subInfos);
+
+  if (ddlColIdx >= 0 && !String(parentRow.custom[ddlColIdx] || '').trim()) {
+    if (singleRawDdl) parentRow.custom[ddlColIdx] = singleRawDdl;
+    else if (maxEnd) parentRow.custom[ddlColIdx] = fmtShortDate(maxEnd);
+  }
+  if (startColIdx >= 0 && !String(parentRow.custom[startColIdx] || '').trim() && minStart) {
+    parentRow.custom[startColIdx] = fmtShortDate(minStart);
+  }
+  if (progColIdx >= 0 && !String(parentRow.custom[progColIdx] || '').trim() && rolledProg !== null) {
+    parentRow.custom[progColIdx] = String(rolledProg);
+  }
+}
+
 function renderGanttChart() {
   const sec = document.getElementById('secGantt');
   const bodyEl = document.getElementById('ganttPanelBody');
@@ -4833,7 +5011,7 @@ function renderGanttChart() {
     if (!endDate) return;
 
     const domId = getFlowNodeDomId(row);
-    const isDone = /已完成|完成|done/i.test(sig.ddl);
+    const isDone = /已完成|完成|done/i.test(sig.ddl) || sig.progress === 100;
     const explicitStart = getStartDateFromRow(row)
       || (rangeInDdl ? rangeInDdl.start : null)
       || (parseDateRangeFromText(row.l3 || '') ? parseDateRangeFromText(row.l3 || '').start : null);
@@ -4844,6 +5022,7 @@ function renderGanttChart() {
       parentId: row.parentId || null,
       isSubtask: !!row.parentId,
       isSummaryOnly: false,
+      isAutoRolledUp: false,
       domId,
       l1: (row.l1 || '').trim() || '其他',
       l2: (row.l2 || '').trim(),
@@ -4950,7 +5129,7 @@ function renderGanttChart() {
     subtasksByParent.get(row.parentId).push(subTask);
   });
 
-  // 3b. Synthesize summary parent tasks for parents that have subtasks with DDL even if parent itself has no DDL
+  // 3b. Synthesize parent tasks (using normal colored parent bar) for parents without explicit DDL whose subtasks have dates
   subtasksByParent.forEach((subs, pId) => {
     if (taskByRowId.has(pId)) return;
     const pEntry = rowById.get(pId);
@@ -4958,36 +5137,102 @@ function renderGanttChart() {
     const pRow = pEntry.row;
     const pSig = getRowSignals(pRow, activeMenu);
     let sMin = subs[0].start, eMax = subs[0].end;
-    const subProgs = [];
     subs.forEach(st => {
       if (st.start < sMin) sMin = st.start;
       if (st.end > eMax) eMax = st.end;
-      if (st.progress !== null && st.progress !== undefined) subProgs.push(st.progress);
     });
-    const avgProg = pSig.progress !== null
-      ? pSig.progress
-      : (subProgs.length ? Math.round(subProgs.reduce((a, b) => a + b, 0) / subProgs.length) : null);
+
+    // Also include undated sibling subtasks under this parent (inheriting rolled-up [sMin, eMax])
+    (tableState.rows || []).forEach((sr, sIdx) => {
+      if (sr.parentId !== pId || taskByRowId.has(sr.id)) return;
+      const sSig = getRowSignals(sr, activeMenu);
+      const exStart = getStartDateFromRow(sr);
+      const stStart = (exStart && exStart <= eMax) ? exStart : sMin;
+      const subObj = {
+        row: sr,
+        idx: sIdx,
+        parentId: pId,
+        isSubtask: true,
+        isSummaryOnly: false,
+        isAutoRolledUp: false,
+        domId: null,
+        l1: (sr.l1 || '').trim() || (pRow.l1 || '').trim() || '其他',
+        l2: (sr.l2 || '').trim() || (pRow.l2 || '').trim(),
+        l3: (sr.l3 && sr.l3 !== '—') ? sr.l3.trim() : ((sr.l2 || '').trim() || '未命名子任务'),
+        pri: sSig.pri || pSig.pri,
+        owner: sSig.owner,
+        progress: sSig.progress,
+        ddlRaw: sSig.ddl || '沿用父任务排期',
+        inheritedSchedule: true,
+        isDone: /已完成|完成|done/i.test(sSig.ddl || '') || sSig.progress === 100,
+        end: eMax,
+        start: stStart,
+        depSourceDate: null,
+        depSourceLabel: ''
+      };
+      taskByRowId.set(sr.id, subObj);
+      subs.push(subObj);
+    });
+
+    const autoProg = pSig.progress !== null ? pSig.progress : computeSubtasksRollupProgress(subs);
+    const parentDone = /已完成|完成|done/i.test(pSig.ddl || '') || autoProg === 100 || (subs.length > 0 && subs.every(st => st.isDone));
     taskByRowId.set(pId, {
       row: pRow,
       idx: pEntry.idx,
       parentId: null,
       isSubtask: false,
-      isSummaryOnly: true,
+      isSummaryOnly: false,
+      isAutoRolledUp: true,
       domId: getFlowNodeDomId(pRow),
       l1: (pRow.l1 || '').trim() || '其他',
       l2: (pRow.l2 || '').trim(),
       l3: (pRow.l3 && pRow.l3 !== '—') ? pRow.l3.trim() : ((pRow.l2 || '').trim() || '未命名任务'),
       pri: pSig.pri,
       owner: pSig.owner,
-      progress: avgProg,
-      ddlRaw: `子任务汇总 (${fmtShortDate(eMax)})`,
+      progress: autoProg,
+      ddlRaw: `${fmtShortDate(eMax)}（子任务自动汇总）`,
       inheritedSchedule: false,
-      isDone: subs.every(st => st.isDone),
+      isDone: parentDone,
       end: eMax,
       start: sMin,
       depSourceDate: null,
       depSourceLabel: ''
     });
+
+    // Attach any relations pointing to/from this newly rolled-up parent task
+    allRels.forEach(rel => {
+      if (rel.kind === 'module' || !rel.fromRowId || !rel.toRowId) return;
+      if (rel.fromRowId !== pId && rel.toRowId !== pId) return;
+      if (activeGanttDeps.some(d => d.id === rel.id)) return;
+      const srcTask = taskByRowId.get(rel.fromRowId);
+      const tgtTask = taskByRowId.get(rel.toRowId);
+      if (!srcTask || !tgtTask) return;
+      activeGanttDeps.push({
+        id: rel.id,
+        type: rel.type === 'prereq' ? 'prereq' : 'sync',
+        fromRowId: rel.fromRowId,
+        toRowId: rel.toRowId,
+        fromLabel: getRowDisplayName(srcTask.row),
+        toLabel: getRowDisplayName(tgtTask.row),
+        desc: rel.desc || ''
+      });
+    });
+  });
+
+  // 3c. For scheduled parents that have subtasks and left their own progress blank, auto-calculate progress from subtasks
+  subtasksByParent.forEach((subs, pId) => {
+    const pTask = taskByRowId.get(pId);
+    if (!pTask || pTask.isAutoRolledUp || !subs.length) return;
+    if (pTask.progress === null || pTask.progress === undefined) {
+      const autoProg = computeSubtasksRollupProgress(subs);
+      if (autoProg !== null) {
+        pTask.progress = autoProg;
+        if (autoProg === 100) pTask.isDone = true;
+      }
+    }
+    if (!pTask.isDone && subs.every(st => st.isDone)) {
+      pTask.isDone = true;
+    }
   });
 
   // 4. Sort top-level tasks and nest subtasks directly underneath their parent (collapsed by default)
@@ -5163,12 +5408,33 @@ function renderGanttChart() {
     html += `<div class="gantt-head-cell month-cell" style="grid-column: span ${ms.span};">${ms.label}</div>`;
   });
 
+  const ganttLinkedChip = document.getElementById('ganttLinkedChip');
+  const ganttLinkedLabel = document.getElementById('ganttLinkedLabel');
+  let linkedGanttFocusIds = null;
+  if (uiState.ganttSelectedRowId) {
+    const fRow = (tableState.rows || []).find(r => r.id === uiState.ganttSelectedRowId);
+    if (fRow) {
+      linkedGanttFocusIds = new Set([fRow.id]);
+      if (fRow.parentId) linkedGanttFocusIds.add(fRow.parentId);
+      else (tableState.rows || []).forEach(r => { if (r.parentId === fRow.id) linkedGanttFocusIds.add(r.id); });
+      if (ganttLinkedChip && ganttLinkedLabel) {
+        const nm = (fRow.l3 && fRow.l3 !== '—') ? fRow.l3 : (fRow.l2 || fRow.l1 || '已选任务');
+        ganttLinkedLabel.textContent = `🎯 联动定位：「${nm.slice(0, 14)}${nm.length > 14 ? '…' : ''}」`;
+        ganttLinkedChip.classList.remove('hidden');
+      }
+    } else if (ganttLinkedChip) {
+      ganttLinkedChip.classList.add('hidden');
+    }
+  } else if (ganttLinkedChip) {
+    ganttLinkedChip.classList.add('hidden');
+  }
+
   // Row 2: Day headers
   days.forEach((d, idx) => {
     const dow = d.getUTCDay();
     const isWknd = (dow === 0 || dow === 6);
     const isToday = (idx === todayIdx);
-    const cls = `gantt-head-cell${isToday ? ' is-today' : isWknd ? ' is-wknd' : ''}`;
+    const cls = `gantt-head-cell day-cell${isToday ? ' is-today' : isWknd ? ' is-wknd' : ''}`;
     html += `
       <div class="${cls}" title="${d.getUTCFullYear()}-${fmtShortDate(d)} 周${GANTT_WEEKDAYS[dow]}${isToday ? '（今日）' : ''}">
         <span class="gantt-day-num">${String(d.getUTCDate()).padStart(2, '0')}</span>
@@ -5201,10 +5467,10 @@ function renderGanttChart() {
       ? `<span class="flow-pri-badge ${t.pri === '高' ? 'b-high' : t.pri === '中' ? 'b-mid' : 'b-low'}">${t.pri}</span>`
       : '';
     const ownerTxt = t.owner ? `👤 ${escapeHtml(t.owner)}` : '';
-    const ddlPillTxt = t.isSummaryOnly
-      ? `子任务汇总 · 截止 ${fmtShortDate(t.end)}`
+    const ddlPillTxt = t.isAutoRolledUp
+      ? (t.isDone ? `✓ 子任务汇总 (${fmtShortDate(t.end)})` : `DDL ${fmtShortDate(t.end)} · 子任务汇总`)
       : t.inheritedSchedule
-      ? `沿用父任务排期 (${fmtShortDate(t.end)})`
+      ? (t.isDone ? `✓ 沿用父任务 (${fmtShortDate(t.end)})` : `沿用父任务排期 (${fmtShortDate(t.end)})`)
       : t.isDone
       ? `✓ ${escapeHtml(t.ddlRaw)}`
       : `DDL ${fmtShortDate(t.end)}`;
@@ -5214,13 +5480,15 @@ function renderGanttChart() {
       : '';
     const parentFlowId = t.isSubtask && rowById.get(t.parentId) ? getFlowNodeDomId(rowById.get(t.parentId).row) : t.domId;
     const isGanttSel = (uiState.ganttSelectedRowId === t.row.id);
+    const isLinkedRelated = !!(linkedGanttFocusIds && linkedGanttFocusIds.has(t.row.id));
+    const isLinkedDim = !!(linkedGanttFocusIds && !isLinkedRelated && !ganttFilterActive);
     const stateCls = [
       t.isSubtask ? 'is-subtask' : '',
-      t._isHit ? 'is-gantt-hit' : '',
-      t._isDim ? 'is-gantt-dimmed' : '',
+      (t._isHit || (isLinkedRelated && !isGanttSel)) ? 'is-gantt-hit' : '',
+      (t._isDim || isLinkedDim) ? 'is-gantt-dimmed' : '',
       isGanttSel ? 'is-gantt-selected' : ''
     ].filter(Boolean).join(' ');
-    const barFocusCls = `${t._isHit ? ' is-gantt-hit' : ''}${isGanttSel ? ' is-gantt-selected' : ''}`;
+    const barFocusCls = `${(t._isHit || (isLinkedRelated && !isGanttSel)) ? ' is-gantt-hit' : ''}${isGanttSel ? ' is-gantt-selected' : ''}`;
 
     // Left sticky info cell
     html += `
@@ -5236,7 +5504,7 @@ function renderGanttChart() {
         </div>
         <div class="gantt-row-sub">
           ${ownerTxt ? `<span>${ownerTxt}</span>` : ''}
-          <span style="color:${t.isSummaryOnly ? '#64748B' : t.isDone ? '#15803D' : '#BE123C'}; font-weight:700;">${ddlPillTxt}</span>
+          <span style="color:${t.isDone ? '#15803D' : t.isAutoRolledUp ? '#475569' : '#BE123C'}; font-weight:700;">${ddlPillTxt}</span>
           ${t.depSourceLabel ? `<span style="color:#C2410C;">· ${escapeHtml(t.depSourceLabel)}</span>` : ''}
         </div>
       </div>
@@ -5257,8 +5525,8 @@ function renderGanttChart() {
     const hasProg = (t.progress !== null && t.progress !== undefined);
     const ownerBarTxt = t.owner || '';
     const progBadgeHtml = hasProg
-      ? `<span class="gantt-prog-badge">${t.progress}%</span>`
-      : (t.isDone ? `<span class="gantt-prog-badge">✓</span>` : '');
+      ? `<span class="gantt-prog-badge">${t.isDone ? '✓ ' : ''}${t.progress}%</span>`
+      : (t.isDone ? `<span class="gantt-prog-badge">✓ 已完成</span>` : '');
     const outsideParts = [];
     if (ownerBarTxt) outsideParts.push(ownerBarTxt);
     if (hasProg) outsideParts.push(`${t.progress}%`);
@@ -5331,54 +5599,8 @@ function renderGanttChart() {
   gridEl.querySelectorAll('.gantt-row-label, .gantt-track-wrap').forEach(el => {
     el.addEventListener('click', () => {
       const rowId = el.dataset.rowId;
-      const fid = el.dataset.flowId;
       if (!rowId) return;
-
-      // Toggle off if clicking the same already-selected Gantt row
-      if (uiState.ganttSelectedRowId === rowId) {
-        uiState.ganttSelectedRowId = null;
-        renderTable();
-        return;
-      }
-
-      uiState.ganttSelectedRowId = rowId;
-
-      // Ensure table section is visible when user clicks Gantt item to edit
-      if (uiState.layout === 'flow') {
-        uiState.layout = 'all';
-        document.querySelectorAll('#layoutSwitch .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === 'all'));
-        document.getElementById('secTable')?.classList.remove('hidden');
-      }
-
-      // Highlight flowchart node silently (without stealing scroll away from table)
-      if (fid && isPdmsFlowTemplate) {
-        const targetNode = document.getElementById(fid);
-        if (targetNode) {
-          const modCard = targetNode.closest('.mod-card.is-collapsed');
-          if (modCard) {
-            const mk = modCard.dataset.modKey || modCard.id;
-            if (uiState.collapsedMods) uiState.collapsedMods.delete(mk);
-            applyCollapseState();
-          }
-          const devLane = targetNode.closest('.dev-lane.is-collapsed');
-          if (devLane) {
-            uiState.devLaneCollapsed = false;
-            applyCollapseState();
-          }
-          selectNode(fid);
-        }
-      }
-
-      // Filter table to clicked row (+ its subtasks or parent) and scroll to table for immediate editing
-      renderTable();
-      const targetTr = document.querySelector(`#sheetTbody tr[data-row-id="${CSS.escape(rowId)}"]`);
-      const secTable = document.getElementById('secTable');
-      if (targetTr) {
-        secTable?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => targetTr.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 180);
-      } else if (secTable) {
-        secTable.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      focusLinkedTask(rowId, true);
     });
   });
 
@@ -5752,7 +5974,7 @@ function renderTable() {
   if (ganttChip && ganttChipLbl) {
     if (ganttFocusRow) {
       const nm = (ganttFocusRow.l3 && ganttFocusRow.l3 !== '—') ? ganttFocusRow.l3 : (ganttFocusRow.l2 || ganttFocusRow.l1 || '已选任务');
-      ganttChipLbl.textContent = `🎯 甘特图定位：「${nm.slice(0, 18)}${nm.length > 18 ? '…' : ''}」`;
+      ganttChipLbl.textContent = `🎯 联动定位：「${nm.slice(0, 18)}${nm.length > 18 ? '…' : ''}」`;
       ganttChip.classList.remove('hidden');
     } else {
       ganttChip.classList.add('hidden');
@@ -5895,12 +6117,11 @@ function renderTable() {
             <div class="cell-edit" contenteditable="true" data-field="l3" data-row-idx="${realIdx}" data-placeholder="${isSub ? '输入子任务名称...' : '输入第三层...'}" style="font-weight:${isSub ? 550 : 600};">${escapeHtml(r.l3)}</div>
           </div>
           ${r.note ? `<div class="cell-l3-note">${escapeHtml(r.note)}</div>` : ''}
-          ${!isSub ? `
-            <div class="l3-actions">
-              <button type="button" class="sub-add-btn" data-add-sub="${escapeAttr(r.id)}" title="在此主任务下创建子任务（体现在表格与甘特图，不显示在流程图）">+ 子任务</button>
-              ${subCnt > 0 ? `<button type="button" class="sub-toggle-btn" data-toggle-sub="${escapeAttr(r.id)}" title="展开或收起子任务">${isSubCollapsed ? '▸' : '▾'} ${subCnt} 子任务</button>` : ''}
-            </div>
-          ` : ''}
+          <div class="l3-actions">
+            <button type="button" class="row-locate-btn${uiState.ganttSelectedRowId === r.id ? ' is-active' : ''}" data-locate-row="${escapeAttr(r.id)}" title="三端联动定位此任务（流程图 / 甘特图 / 表格同步高亮，不跳转）">🎯 ${uiState.ganttSelectedRowId === r.id ? '已定位' : '定位'}</button>
+            ${!isSub ? `<button type="button" class="sub-add-btn" data-add-sub="${escapeAttr(r.id)}" title="在此主任务下创建子任务（体现在表格与甘特图，不显示在流程图）">+ 子任务</button>` : ''}
+            ${(!isSub && subCnt > 0) ? `<button type="button" class="sub-toggle-btn" data-toggle-sub="${escapeAttr(r.id)}" title="展开或收起子任务">${isSubCollapsed ? '▸' : '▾'} ${subCnt} 子任务</button>` : ''}
+          </div>
         </td>
         ${showRelColNow ? `<td><div class="cell-rel-box">${getRelationsHtmlForRow(r)}</div></td>` : ''}
         ${visibleCustomCols.map(({ idx: cIdx }) => {
@@ -5969,7 +6190,13 @@ function renderTable() {
     });
   });
 
-  // Bind subtask create & collapse buttons
+  // Bind table「定位」buttons (3-way no-scroll focus) & subtask create/collapse buttons
+  tbody.querySelectorAll('.row-locate-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusLinkedTask(btn.dataset.locateRow, true);
+    });
+  });
   tbody.querySelectorAll('.sub-add-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -6052,9 +6279,17 @@ function renderTable() {
         : `确定删除「${row.l1} / ${row.l2} / ${row.l3 || '未命名'}」吗？`;
       if (confirm(msg)) {
         const delIds = new Set([row.id, ...childIds]);
+        // If deleting the last remaining subtask under a parent, carry its dates & progress onto the parent automatically
+        if (row.parentId) {
+          carrySubtaskMetricsToParentBeforeDelete(row.parentId, delIds);
+        }
         tableState.rows = tableState.rows.filter(r => !delIds.has(r.id));
         if (Array.isArray(tableState.relations)) {
           tableState.relations = tableState.relations.filter(rel => !delIds.has(rel.fromRowId) && !delIds.has(rel.toRowId));
+        }
+        if (uiState.ganttSelectedRowId && delIds.has(uiState.ganttSelectedRowId)) {
+          uiState.ganttSelectedRowId = null;
+          uiState.selectedNodeId = null;
         }
         persistNow();
         renderTable();
@@ -6264,7 +6499,7 @@ function hideNodePopover() {
 document.querySelectorAll('[data-id]').forEach(el => {
   el.addEventListener('click', (e) => {
     e.stopPropagation();
-    selectNode(el.dataset.id);
+    handleFlowchartNodeClick(el.dataset.id);
   });
   if (el.classList.contains('f-node') || el.classList.contains('standalone')) {
     el.addEventListener('mouseenter', () => showNodePopover(el));
@@ -6445,10 +6680,8 @@ document.querySelectorAll('[data-gf-clear]').forEach(btn => {
   });
 });
 document.getElementById('clearGanttFilterBtn')?.addEventListener('click', clearAllGanttFilters);
-document.getElementById('clearTableGanttFocusBtn')?.addEventListener('click', () => {
-  uiState.ganttSelectedRowId = null;
-  renderTable();
-});
+document.getElementById('clearTableGanttFocusBtn')?.addEventListener('click', () => focusLinkedTask(null));
+document.getElementById('clearGanttLinkedBtn')?.addEventListener('click', () => focusLinkedTask(null));
 
 document.getElementById('tfAutoBtn').addEventListener('click', () => {
   uiState.enabledTableFilterKeys = null;
@@ -6534,12 +6767,15 @@ document.getElementById("clearTableFiltersBtn").addEventListener("click", () => 
   uiState.sysFilter = "ALL";
   uiState.tableColFilters = {};
   uiState.ganttSelectedRowId = null;
+  uiState.selectedNodeId = null;
+  uiState.selectedArrowId = null;
   const searchEl = document.getElementById("tableSearch");
   if (searchEl) {
     searchEl.value = "";
     searchEl.classList.remove("is-filtered");
   }
   renderTable();
+  updateHighlights();
 });
 
 document.getElementById("addRowBtn").addEventListener("click", () => {
