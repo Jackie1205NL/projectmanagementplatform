@@ -309,6 +309,49 @@
     }
   }
 
+  async function verifyCurrentPassword(password) {
+    const sess = getSession();
+    const username = String(sess?.user?.username || '').trim();
+    const pwd = String(password || '');
+    if (!username) {
+      return { ok: false, error: '当前登录状态无效，请重新登录' };
+    }
+    if (!pwd) {
+      return { ok: false, error: '请输入管理员密码' };
+    }
+
+    if (sess.mode === 'local' || isLocalFileProtocol()) {
+      const catalog = await ensureLocalUsersSeeded();
+      const found = catalog.users.find((x) => String(x.username || '').toLowerCase() === username.toLowerCase());
+      if (found && await verifyLocalPassword(pwd, found.passwordHash)) {
+        return { ok: true, mode: 'local' };
+      }
+      return { ok: false, error: '管理员密码不正确，请重新输入' };
+    }
+
+    try {
+      await apiFetch('/api/auth', {
+        method: 'POST',
+        body: JSON.stringify({
+          username,
+          password: pwd,
+          displayName: sess.user?.displayName || username
+        })
+      });
+      return { ok: true, mode: 'cloud' };
+    } catch (err) {
+      if (!err.isNetworkFallback) {
+        return { ok: false, error: err.status === 401 ? '管理员密码不正确，请重新输入' : (err.message || '密码验证失败') };
+      }
+      const catalog = await ensureLocalUsersSeeded();
+      const found = catalog.users.find((x) => String(x.username || '').toLowerCase() === username.toLowerCase());
+      if (found && await verifyLocalPassword(pwd, found.passwordHash)) {
+        return { ok: true, mode: 'local' };
+      }
+      return { ok: false, error: '管理员密码不正确，请重新输入' };
+    }
+  }
+
   function logout() {
     clearSession();
     window.location.href = 'index.html';
@@ -834,6 +877,7 @@
     getMode,
     login,
     verifySession,
+    verifyCurrentPassword,
     logout,
     listUsers,
     createUser,

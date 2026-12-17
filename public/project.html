@@ -94,22 +94,25 @@
 
   /* Primary Top-Level Menu Bar */
   .primary-menu {
-    display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 3px; flex-shrink: 1;
     background: #F1F5F9; padding: 2px; border-radius: 8px;
     border: 1px solid var(--border);
+    max-width: 540px; overflow-x: auto; scrollbar-width: none;
   }
+  .primary-menu::-webkit-scrollbar { display: none; }
   .menu-tab {
     height: 27px; padding: 0 10px; border: none; border-radius: 6px;
     background: transparent; color: var(--ink-2);
     font-size: 12.2px; font-weight: 700; cursor: pointer; font-family: inherit;
     display: inline-flex; align-items: center; gap: 5px;
-    transition: all 0.15s ease; white-space: nowrap;
+    transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
   }
   .menu-tab:hover { color: var(--ink); background: rgba(255,255,255,0.65); }
   .menu-tab.active {
     background: #FFFFFF; color: #1D4ED8;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08), 0 0 0 1px #BFDBFE;
   }
+  .menu-tab[data-profile="old"].active,
   .menu-tab[data-menu="old"].active {
     color: #6D28D9;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08), 0 0 0 1px #DDD6FE;
@@ -117,6 +120,14 @@
   .menu-tab-dot {
     width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.75;
   }
+  .menu-tab-manage-btn {
+    height: 25px; padding: 0 7px; border: 1px dashed #CBD5E1; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.75); color: #475569;
+    font-size: 11.4px; font-weight: 700; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; flex-shrink: 0;
+    margin-left: 2px; transition: all 0.14s;
+  }
+  .menu-tab-manage-btn:hover { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; border-style: solid; }
   .menu-context-badge {
     font-size: 11.2px; font-weight: 700; padding: 2px 8px; border-radius: 5px;
     border: 1px solid transparent;
@@ -1836,6 +1847,101 @@
     cursor: pointer; margin-top: 3px; font-family: inherit;
   }
   .th-sys-cfg-btn:hover { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
+
+  /* ==================== ADMIN TAB MANAGER & 3-STEP DELETE MODALS ==================== */
+  .pmp-tab-mgr-card {
+    width: 660px; max-width: 95vw; max-height: 90vh;
+    background: #FFFFFF; border: 1px solid var(--border-strong);
+    border-radius: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: modalPop 0.14s ease-out;
+  }
+  .pmp-del-tab-card {
+    width: 520px; max-width: 95vw; max-height: 90vh;
+    background: #FFFFFF; border: 1.5px solid #FECDD3;
+    border-radius: 14px; box-shadow: 0 24px 60px rgba(159, 18, 57, 0.22);
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: modalPop 0.14s ease-out;
+  }
+  .tm-section-hd {
+    font-size: 12px; font-weight: 800; color: var(--ink);
+    margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .tm-tab-list {
+    display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;
+    max-height: 210px; overflow-y: auto;
+  }
+  .tm-tab-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 11px; border-radius: 9px;
+    border: 1px solid var(--border); background: #FAFBFC;
+  }
+  .tm-tab-row.is-active { background: #EFF6FF; border-color: #BFDBFE; }
+  .tm-tab-info { min-width: 0; flex: 1; }
+  .tm-tab-name {
+    font-size: 13px; font-weight: 750; color: var(--ink);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .tm-tab-meta { font-size: 11.2px; color: var(--ink-3); margin-top: 2px; }
+  .tm-tab-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .tm-copy-box {
+    border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .tm-form-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+  @media (max-width: 600px) { .tm-form-row { grid-template-columns: 1fr; } }
+  .tm-mode-grid { display: flex; flex-direction: column; gap: 7px; }
+  .tm-mode-card {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 9px 11px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: #FFFFFF;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .tm-mode-card:hover { border-color: #93C5FD; background: #F8FAFC; }
+  .tm-mode-card.is-picked { border-color: #2563EB; background: #EFF6FF; box-shadow: 0 0 0 1px #2563EB; }
+  .tm-mode-card input { margin-top: 3px; accent-color: #2563EB; flex-shrink: 0; }
+  .tm-mode-title { font-size: 12.6px; font-weight: 750; color: var(--ink); }
+  .tm-mode-desc { font-size: 11.2px; color: var(--ink-3); margin-top: 2px; line-height: 1.45; }
+  .del-steps-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 10px 18px; background: #FFF5F7; border-bottom: 1px solid #FECDD3;
+  }
+  .del-step-pill {
+    font-size: 11.2px; font-weight: 700; text-align: center;
+    padding: 5px 6px; border-radius: 7px;
+    background: #FFFFFF; color: #94A3B8; border: 1px solid #E2E8F0;
+  }
+  .del-step-pill.is-done { background: #FEF2F2; color: #B91C1C; border-color: #FCA5A5; }
+  .del-step-pill.is-cur {
+    background: #BE123C; color: #FFFFFF; border-color: #BE123C;
+    box-shadow: 0 2px 6px rgba(190, 18, 60, 0.25);
+  }
+  .del-alert-box {
+    padding: 11px 13px; border-radius: 9px; font-size: 12.4px; line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .del-alert-box.lv1 { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
+  .del-alert-box.lv2 { background: #FFF7ED; border: 1px solid #FDBA74; color: #9A3412; }
+  .del-alert-box.lv3 { background: #FFF1F2; border: 1.5px solid #FDA4AF; color: #9F1239; }
+  .del-impact-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 6px;
+  }
+  .del-impact-cell {
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 7px;
+    padding: 7px 6px; text-align: center;
+  }
+  .del-impact-num { font-size: 15px; font-weight: 800; color: var(--ink); font-family: var(--mono); }
+  .del-impact-lbl { font-size: 10.4px; color: var(--ink-3); margin-top: 1px; }
+  .del-err-msg {
+    margin-top: 7px; padding: 6px 10px; border-radius: 6px;
+    background: #FFF1F2; border: 1px solid #FDA4AF; color: #BE123C;
+    font-size: 11.8px; font-weight: 650;
+  }
+  .btn-danger-solid {
+    background: #BE123C; color: #FFFFFF; border-color: #BE123C;
+  }
+  .btn-danger-solid:hover:not(:disabled) { background: #9F1239; border-color: #9F1239; color: #FFFFFF; }
+  .btn-danger-solid:disabled { opacity: 0.45; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -2601,6 +2707,102 @@
   </div>
 </div>
 
+<!-- Admin Tab Manager Modal (Copy existing Tab in 3 modes / Launch 3-step Protected Delete) -->
+<div class="pmp-modal-backdrop hidden" id="tabManagerModal" role="dialog" aria-modal="true" aria-label="管理员 Tab 视图管理">
+  <div class="pmp-tab-mgr-card">
+    <div class="pmp-modal-head">
+      <div>
+        <div class="pmp-modal-title">📑 Tab 视图管理 <span class="tag tag-blue" style="font-size:10.5px;">管理员专属</span></div>
+        <div class="pmp-modal-sub">可将现有 Tab 复制为新视图（全量数据 / 仅保留任务结构 / 空白视图），或通过安全验证流程删除不再需要的 Tab。</div>
+      </div>
+      <button type="button" class="pmp-modal-close" id="tmCloseBtn" title="关闭">✕</button>
+    </div>
+    <div class="pmp-modal-body">
+      <div class="tm-section-hd">
+        <span>已有 Tab 视图</span>
+        <span class="tag tag-muted" id="tmTabCountTag">0 个视图</span>
+      </div>
+      <div class="tm-tab-list" id="tmTabList"></div>
+
+      <div class="tm-section-hd">
+        <span>复制 / 新建 Tab 视图</span>
+      </div>
+      <div class="tm-copy-box">
+        <div class="tm-form-row">
+          <div>
+            <div class="fl-field-lbl">源 Tab（复制来源）</div>
+            <select class="fl-input" id="tmCopySourceSelect" style="width:100%;"></select>
+          </div>
+          <div>
+            <div class="fl-field-lbl">新 Tab 名称</div>
+            <input type="text" class="fl-input" id="tmCopyNameInput" placeholder="输入新 Tab 名称（如：二月试运行演练）..." style="width:100%;">
+          </div>
+        </div>
+        <div>
+          <div class="fl-field-lbl" style="margin-bottom:5px;">选择复制内容方式</div>
+          <div class="tm-mode-grid" id="tmCopyModeGrid">
+            <label class="tm-mode-card is-picked" data-copy-mode="full">
+              <input type="radio" name="tmCopyMode" value="full" checked>
+              <div>
+                <div class="tm-mode-title">📦 带上所有数据</div>
+                <div class="tm-mode-desc">完整复制源 Tab 的全部父/子任务、自定义列填报内容、关联连线与流程图系统布局。</div>
+              </div>
+            </label>
+            <label class="tm-mode-card" data-copy-mode="structure">
+              <input type="radio" name="tmCopyMode" value="structure">
+              <div>
+                <div class="tm-mode-title">📋 只带上表格任务（不含填报数据）</div>
+                <div class="tm-mode-desc">保留源 Tab 的自定义列表头、一至三层任务及子任务条目、关联关系与流程图结构，清空所有自定义列填报数据。</div>
+              </div>
+            </label>
+            <label class="tm-mode-card" data-copy-mode="empty">
+              <input type="radio" name="tmCopyMode" value="empty">
+              <div>
+                <div class="tm-mode-title">📄 创建一个空 Tab</div>
+                <div class="tm-mode-desc">生成全新空白视图（0 条预设任务，自带通用基础列：优先级 / 负责人 / 开始日期 / DDL / 进度% / 备注，流程图为空画布）。</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="del-err-msg hidden" id="tmCopyErrMsg"></div>
+      </div>
+    </div>
+    <div class="pmp-modal-foot">
+      <span style="font-size:11.3px; color:var(--ink-3);">创建后将自动切换至新 Tab 并同步至云端</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-sm" id="tmCancelBtn">关闭</button>
+        <button type="button" class="btn btn-sm btn-primary" id="tmCopyConfirmBtn">✓ 确认复制 / 创建 Tab</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3-Step Password-Protected Tab Deletion Modal -->
+<div class="pmp-modal-backdrop hidden" id="deleteTabModal" role="dialog" aria-modal="true" aria-label="删除 Tab 安全确认" style="z-index:1260;">
+  <div class="pmp-del-tab-card">
+    <div class="pmp-modal-head" style="background:#FFF5F7; border-bottom-color:#FECDD3;">
+      <div>
+        <div class="pmp-modal-title" id="delTabModalTitle" style="color:#9F1239;">⚠️ 第 1 次提示：确认删除 Tab</div>
+        <div class="pmp-modal-sub" id="delTabModalSub" style="color:#BE123C;">删除 Tab 属于高危不可逆操作，需完成 3 次独立确认与管理员密码验证</div>
+      </div>
+      <button type="button" class="pmp-modal-close" id="delTabCloseBtn" title="取消删除">✕</button>
+    </div>
+    <div class="del-steps-bar" id="delTabStepsBar">
+      <div class="del-step-pill is-cur" data-del-step="1">1. 影响告知</div>
+      <div class="del-step-pill" data-del-step="2">2. 备份与核名</div>
+      <div class="del-step-pill" data-del-step="3">3. 终审与密码</div>
+    </div>
+    <div class="pmp-modal-body" id="delTabStepBody"></div>
+    <div class="pmp-modal-foot" style="background:#FFF5F7; border-top-color:#FECDD3;">
+      <button type="button" class="btn btn-sm" id="delTabCancelBtn">取消删除</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-sm hidden" id="delTabBackBtn">← 上一步</button>
+        <button type="button" class="btn btn-sm btn-danger-solid" id="delTabNextBtn">继续下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="./data/seed-fallback.js"></script>
 <script src="./assets/schema-v2.js"></script>
 <script src="./assets/auth-client.js"></script>
@@ -2927,12 +3129,30 @@ const FLOW_FIELD_DEFS = {
   ]
 };
 
+let currentUserSession = null;
+
+function isCurrentUserAdmin() {
+  return currentUserSession?.user?.role === "admin";
+}
+
+function getWorkspaceProfile(menuKey = activeMenu) {
+  if (menuKey === "old") return "old";
+  if (menuKey === "new") return "new";
+  const st = menuStates[menuKey];
+  const headers = (st && Array.isArray(st.customHeaders)) ? st.customHeaders : [];
+  const joined = headers.map(h => String(h || "")).join(" ");
+  if (/迁移|补数据|补数|运维脚本|Ready时间/i.test(joined)) return "old";
+  if (/是否需要收集|线下样例/.test(joined)) return "new";
+  return "generic";
+}
+
 function curMenuCfg() {
   return MENU_CONFIG[activeMenu] || { key: activeMenu, label: activeMenu, customColCount: 7 };
 }
 
 function createDefaultUiState(menuKey) {
-  const defs = FLOW_FIELD_DEFS[menuKey] || FLOW_FIELD_DEFS.generic;
+  const profile = getWorkspaceProfile(menuKey);
+  const defs = FLOW_FIELD_DEFS[profile] || FLOW_FIELD_DEFS.generic;
   const allKeys = defs.map(f => f.key);
   return {
     layout: "all",
@@ -3016,23 +3236,33 @@ function renderWorkspaceTabs() {
   const nav = document.getElementById("primaryMenuNav");
   if (!nav) return;
   const keys = Object.keys(MENU_CONFIG);
-  if (keys.length <= 1) {
+  const isAdmin = isCurrentUserAdmin();
+  if (keys.length <= 1 && !isAdmin) {
     nav.classList.add("hidden");
     return;
   }
   nav.classList.remove("hidden");
-  nav.innerHTML = keys.map(k => {
+  const tabsHtml = keys.map(k => {
     const cfg = MENU_CONFIG[k];
+    const prof = getWorkspaceProfile(k);
     const isAct = k === activeMenu ? " active" : "";
     return `
-      <button class="menu-tab${isAct}" data-menu="${escapeAttr(k)}">
+      <button class="menu-tab${isAct}" data-menu="${escapeAttr(k)}" data-profile="${escapeAttr(prof)}">
         <span class="menu-tab-dot"></span>
         <span>${escapeHtml(cfg.label)}</span>
       </button>
     `;
   }).join("");
+  const adminManageBtn = isAdmin
+    ? `<button type="button" class="menu-tab-manage-btn" id="manageTabsBtn" title="管理员：复制现有 Tab 或安全删除 Tab">＋<span class="topbar-compact-label"> 视图</span></button>`
+    : "";
+  nav.innerHTML = tabsHtml + adminManageBtn;
   nav.querySelectorAll(".menu-tab").forEach(btn => {
     btn.addEventListener("click", () => switchMenu(btn.dataset.menu));
+  });
+  document.getElementById("manageTabsBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openTabManagerModal();
   });
 }
 
@@ -3256,7 +3486,8 @@ function performRedo() {
 
 function updateMenuHeaderBadges() {
   const cfg = curMenuCfg();
-  const badgeCls = activeMenu === "old" ? "menu-context-badge m-old" : "menu-context-badge m-new";
+  const prof = getWorkspaceProfile(activeMenu);
+  const badgeCls = prof === "old" ? "menu-context-badge m-old" : "menu-context-badge m-new";
   const colCnt = (tableState.customHeaders || []).length;
   const flowSecTitle = document.getElementById("flowSecTitle");
   if (flowSecTitle) flowSecTitle.textContent = `一、${cfg.label} · 数据流转架构图（三系统左→右泳道视图）`;
@@ -3325,10 +3556,17 @@ function switchMenu(menuKey) {
 
 function syncDocFromMenuStates() {
   if (!currentDoc) return;
+  const nextWorkspaces = {};
   Object.keys(MENU_CONFIG).forEach(k => {
-    const wsMeta = currentDoc.workspaces[k] || { key: k, label: MENU_CONFIG[k].label, description: "" };
-    currentDoc.workspaces[k] = PMPSchema.workbenchToV2Workspace(wsMeta, menuStates[k]);
+    const prevMeta = currentDoc.workspaces?.[k] || {};
+    const wsMeta = {
+      key: k,
+      label: MENU_CONFIG[k].label || prevMeta.label || k,
+      description: MENU_CONFIG[k].description ?? prevMeta.description ?? ""
+    };
+    nextWorkspaces[k] = PMPSchema.workbenchToV2Workspace(wsMeta, menuStates[k]);
   });
+  currentDoc.workspaces = nextWorkspaces;
 }
 
 function scheduleSave() {
@@ -4672,6 +4910,7 @@ function parseProgressValue(raw) {
 function getRowSignals(row, menuKey = activeMenu) {
   const headers = tableState.customHeaders || [];
   const cols = row.custom || [];
+  const prof = getWorkspaceProfile(menuKey);
   const sig = { pri: '', mig: false, supp: false, script: false, coll: false, sample: false, ready: '', owner: '', ddl: '', progress: null };
   let providerFallback = '';
 
@@ -4689,7 +4928,7 @@ function getRowSignals(row, menuKey = activeMenu) {
       if (val === '高' || val === '高优先级') sig.pri = '高';
       else if (val === '中' || val === '中优先级') sig.pri = '中';
       else if (val === '低' || val === '低优先级') sig.pri = '低';
-    } else if (menuKey === 'old') {
+    } else if (prof === 'old') {
       if (hName.includes('迁移') && val === '是') sig.mig = true;
       else if ((hName.includes('补数据') || hName.includes('补数')) && val === '是') sig.supp = true;
       else if ((hName.includes('脚本') || hName.includes('运维')) && val === '是') sig.script = true;
@@ -4697,7 +4936,7 @@ function getRowSignals(row, menuKey = activeMenu) {
       else if (hName === '负责人' || (hName.includes('负责人') && !hName.includes('数据提供'))) sig.owner = val;
       else if (hName.includes('数据提供负责人')) providerFallback = val;
       else if (hName.toUpperCase().includes('DDL') || hName.includes('截止')) sig.ddl = val;
-    } else if (menuKey === 'new') {
+    } else if (prof === 'new') {
       if (hName.includes('收集') && val === '是') sig.coll = true;
       else if ((hName.includes('样例') || hName.includes('线下')) && val === '是') sig.sample = true;
       else if (hName.includes('负责人')) sig.owner = val;
@@ -4709,7 +4948,7 @@ function getRowSignals(row, menuKey = activeMenu) {
   });
 
   // For rows where 负责人 is blank (e.g. 研发准备 rows filled under 数据提供负责人), fall back gracefully
-  if (menuKey === 'old' && !sig.owner && providerFallback) {
+  if (prof === 'old' && !sig.owner && providerFallback) {
     sig.owner = providerFallback;
   }
 
@@ -4786,7 +5025,7 @@ function getDdlHeaderLabel() {
   const headers = tableState.customHeaders || [];
   const found = headers.find(h => String(h || '').toUpperCase().includes('DDL'));
   if (found && String(found).trim()) return String(found).trim();
-  return activeMenu === 'old' ? '实际DDL' : 'DDL';
+  return getWorkspaceProfile(activeMenu) === 'old' ? '实际DDL' : 'DDL';
 }
 
 // ==================== 4.2 DYNAMIC FLOWCHART SYSTEM LAYOUT ENGINE ====================
@@ -5596,18 +5835,19 @@ function renderFlowControls(stats) {
     if (stats.pri['低']) priOpts.push({ val: 'pri:低', label: '优先级：低', cnt: stats.pri['低'] });
     addGroup('优先级', priOpts);
 
+    const prof = getWorkspaceProfile(activeMenu);
     const flagOpts = [];
-    if (activeMenu === 'old') {
+    if (prof === 'old') {
       if (stats.mig)    flagOpts.push({ val: 'flag:mig',    label: '是否需要迁移 = 是',   cnt: stats.mig });
       if (stats.supp)   flagOpts.push({ val: 'flag:supp',   label: '是否需要补数据 = 是', cnt: stats.supp });
       if (stats.script) flagOpts.push({ val: 'flag:script', label: '运维脚本 = 是',       cnt: stats.script });
-    } else {
+    } else if (prof === 'new') {
       if (stats.coll)   flagOpts.push({ val: 'flag:coll',   label: '是否需要收集 = 是',     cnt: stats.coll });
       if (stats.sample) flagOpts.push({ val: 'flag:sample', label: '需要线下样例数据 = 是', cnt: stats.sample });
     }
     addGroup('核心标识', flagOpts);
 
-    if (activeMenu === 'old') {
+    if (prof === 'old') {
       const readyOpts = Object.entries(stats.ready)
         .sort((a, b) => b[1] - a[1])
         .map(([k, cnt]) => ({ val: `ready:${k}`, label: `包含：${k}`, cnt }));
@@ -5617,7 +5857,7 @@ function renderFlowControls(stats) {
     const ownerOpts = Object.entries(stats.owner)
       .sort((a, b) => b[1] - a[1])
       .map(([k, cnt]) => ({ val: `owner:${k}`, label: `包含：${k}`, cnt }));
-    addGroup(`${activeMenu === 'old' ? '负责人' : '数据提供负责人'}（包含匹配）`, ownerOpts);
+    addGroup(`${prof === 'new' ? '数据提供负责人' : '负责人'}（包含匹配）`, ownerOpts);
 
     const ddlEntries = Object.entries(stats.ddl);
     const ddlHeaderLabel = getDdlHeaderLabel();
@@ -5664,7 +5904,7 @@ function renderFlowControls(stats) {
   }
 
   // 2. Multi-select dropdown for choosing which fields to display on flowchart cards (default all selected)
-  const defs = FLOW_FIELD_DEFS[activeMenu] || [];
+  const defs = FLOW_FIELD_DEFS[getWorkspaceProfile(activeMenu)] || FLOW_FIELD_DEFS.generic;
   const vis = uiState.visibleFlowFields;
   const listEl = document.getElementById('flowFieldMsList');
   const labelEl = document.getElementById('flowFieldMsLabel');
@@ -5846,11 +6086,12 @@ function syncFlowNodePriorities() {
 
     // 1. Row 1: Priority theme + inline action-flag micro-chips + priority badge right next to title
     const flags = [];
-    if (activeMenu === 'old') {
+    const curProf = getWorkspaceProfile(activeMenu);
+    if (curProf === 'old') {
       if (sig.mig && vis.has('mig'))       flags.push({ cls: 'fl-mig',    txt: '⇄需迁移',   tip: '是否需要迁移：是' });
       if (sig.supp && vis.has('supp'))     flags.push({ cls: 'fl-supp',   txt: '＋需补数',   tip: '是否需要补数据：是' });
       if (sig.script && vis.has('script')) flags.push({ cls: 'fl-script', txt: '⚙运维脚本', tip: '通过运维脚本处理：是' });
-    } else {
+    } else if (curProf === 'new') {
       if (sig.coll && vis.has('coll'))     flags.push({ cls: 'fl-coll',   txt: '✦需收集',   tip: '是否需要收集：是' });
       if (sig.sample && vis.has('sample')) flags.push({ cls: 'fl-sample', txt: '📄线下样例', tip: '需要线下样例数据：是' });
     }
@@ -6318,25 +6559,14 @@ function renderGanttChart() {
   if (scrollBoxEl) scrollBoxEl.classList.toggle('is-full-height', !!uiState.ganttFullHeight);
   if (hBtnEl) hBtnEl.textContent = uiState.ganttFullHeight ? '↕ 恢复冻结表头滚动' : '↕ 全展开高度';
 
-  // 2. Link dynamic relations from tableState.relations (prereq + sync) across main tasks & subtasks
+  // 2. Apply Finish-to-Start start-date inference for prereq relations between dated tasks (parents & subtasks)
   const allRels = Array.isArray(tableState.relations) ? tableState.relations : [];
-  const activeGanttDeps = [];
   allRels.forEach(rel => {
-    if (rel.kind === 'module' || !rel.fromRowId || !rel.toRowId) return;
+    if (rel.kind === 'module' || !rel.fromRowId || !rel.toRowId || rel.type !== 'prereq') return;
     const srcTask = taskByRowId.get(rel.fromRowId);
     const tgtTask = taskByRowId.get(rel.toRowId);
     if (!srcTask || !tgtTask) return;
-    const isPre = (rel.type === 'prereq');
-    activeGanttDeps.push({
-      id: rel.id,
-      type: isPre ? 'prereq' : 'sync',
-      fromRowId: rel.fromRowId,
-      toRowId: rel.toRowId,
-      fromLabel: getRowDisplayName(srcTask.row),
-      toLabel: getRowDisplayName(tgtTask.row),
-      desc: rel.desc || ''
-    });
-    if (isPre && !tgtTask.start && srcTask.end < tgtTask.end) {
+    if (!tgtTask.start && srcTask.end < tgtTask.end) {
       if (!tgtTask.depSourceDate || srcTask.end > tgtTask.depSourceDate) {
         tgtTask.depSourceDate = srcTask.end;
         tgtTask.depSourceLabel = `前置 ${fmtShortDate(srcTask.end)}`;
@@ -6471,25 +6701,6 @@ function renderGanttChart() {
       depSourceDate: null,
       depSourceLabel: ''
     });
-
-    // Attach any relations pointing to/from this newly rolled-up parent task
-    allRels.forEach(rel => {
-      if (rel.kind === 'module' || !rel.fromRowId || !rel.toRowId) return;
-      if (rel.fromRowId !== pId && rel.toRowId !== pId) return;
-      if (activeGanttDeps.some(d => d.id === rel.id)) return;
-      const srcTask = taskByRowId.get(rel.fromRowId);
-      const tgtTask = taskByRowId.get(rel.toRowId);
-      if (!srcTask || !tgtTask) return;
-      activeGanttDeps.push({
-        id: rel.id,
-        type: rel.type === 'prereq' ? 'prereq' : 'sync',
-        fromRowId: rel.fromRowId,
-        toRowId: rel.toRowId,
-        fromLabel: getRowDisplayName(srcTask.row),
-        toLabel: getRowDisplayName(tgtTask.row),
-        desc: rel.desc || ''
-      });
-    });
   });
 
   // 3c. For scheduled parents that have subtasks and left their own name/owner/start/progress blank, auto-rollup from subtasks
@@ -6520,6 +6731,36 @@ function renderGanttChart() {
     }
   });
 
+  // 3d. Unified collection of ALL Gantt dependency arrows (main tasks, rolled-up parents, and ALL subtasks including inherited-schedule subtasks)
+  const activeGanttDeps = [];
+  const seenGanttDepIds = new Set();
+  const subDepCountByParent = new Map();
+  allRels.forEach(rel => {
+    if (rel.kind === 'module' || !rel.fromRowId || !rel.toRowId) return;
+    if (rel.fromRowId === rel.toRowId || seenGanttDepIds.has(rel.id)) return;
+    const srcTask = taskByRowId.get(rel.fromRowId);
+    const tgtTask = taskByRowId.get(rel.toRowId);
+    if (!srcTask || !tgtTask) return;
+    seenGanttDepIds.add(rel.id);
+    const isSubDep = !!(srcTask.isSubtask || tgtTask.isSubtask);
+    activeGanttDeps.push({
+      id: rel.id,
+      type: rel.type === 'prereq' ? 'prereq' : 'sync',
+      fromRowId: rel.fromRowId,
+      toRowId: rel.toRowId,
+      fromParentId: srcTask.parentId || null,
+      toParentId: tgtTask.parentId || null,
+      isSubDep,
+      fromLabel: getRowDisplayName(srcTask.row),
+      toLabel: getRowDisplayName(tgtTask.row),
+      desc: rel.desc || ''
+    });
+    if (srcTask.parentId) subDepCountByParent.set(srcTask.parentId, (subDepCountByParent.get(srcTask.parentId) || 0) + 1);
+    if (tgtTask.parentId && tgtTask.parentId !== srcTask.parentId) {
+      subDepCountByParent.set(tgtTask.parentId, (subDepCountByParent.get(tgtTask.parentId) || 0) + 1);
+    }
+  });
+
   // 4. Sort top-level tasks and nest subtasks directly underneath their parent (collapsed by default)
   const sysOrder = { '报价通': 0, 'RPM': 1, 'PDMS': 2, '研发准备': 3 };
   const topTasks = [...taskByRowId.values()].filter(t => !t.parentId || !taskByRowId.has(t.parentId));
@@ -6547,6 +6788,7 @@ function renderGanttChart() {
 
   const parentsWithSubs = [];
   const tasks = [];
+  const collapsedSubToParentMap = new Map();
   if (!uiState.ganttFilterCollapsedParents) uiState.ganttFilterCollapsedParents = new Set();
   if (!ganttFilterActive && uiState.ganttFilterCollapsedParents.size) uiState.ganttFilterCollapsedParents.clear();
 
@@ -6580,6 +6822,8 @@ function renderGanttChart() {
           st._isDim = false;
           tasks.push(st);
         });
+      } else {
+        visibleSubs.forEach(st => collapsedSubToParentMap.set(st.row.id, pt.row.id));
       }
     } else {
       pt._subCount = allSubs.length;
@@ -6603,6 +6847,8 @@ function renderGanttChart() {
           st._isDim = ganttFilterActive && !matchedIds.has(st.row.id);
           tasks.push(st);
         });
+      } else {
+        allSubs.forEach(st => collapsedSubToParentMap.set(st.row.id, pt.row.id));
       }
     }
   });
@@ -6817,8 +7063,10 @@ function renderGanttChart() {
       ? `✓ ${escapeHtml(t.ddlRaw)}`
       : `DDL ${fmtShortDate(t.end)}`;
     const isSubExpanded = !!t._subShown;
+    const subDepCnt = !t.isSubtask ? (subDepCountByParent.get(t.row.id) || 0) : 0;
+    const subToggleTip = `${isSubExpanded ? '收起' : '展开'} ${t._subCount} 个子任务${subDepCnt ? `（含 ${subDepCnt} 条子任务关联箭头）` : ''}`;
     const subToggleBtn = t._subCount > 0
-      ? `<button type="button" class="gantt-sub-toggle" data-gantt-sub-toggle="${escapeAttr(t.row.id)}" title="${isSubExpanded ? '收起' : '展开'} ${t._subCount} 个子任务">${isSubExpanded ? '▾' : '▸'} ${t._subCount}</button>`
+      ? `<button type="button" class="gantt-sub-toggle" data-gantt-sub-toggle="${escapeAttr(t.row.id)}" title="${escapeAttr(subToggleTip)}">${isSubExpanded ? '▾' : '▸'} ${t._subCount}${subDepCnt && !isSubExpanded ? '↗' : ''}</button>`
       : '';
     const parentFlowId = t.isSubtask && rowById.get(t.parentId) ? getFlowNodeDomId(rowById.get(t.parentId).row) : t.domId;
     const isGanttSel = selRowIds.has(t.row.id);
@@ -6922,6 +7170,8 @@ function renderGanttChart() {
 
   gridEl.innerHTML = html + '<svg class="gantt-dep-svg" id="ganttDepSvg"></svg>';
   gridEl._ganttDeps = activeGanttDeps;
+  gridEl._ganttCollapsedSubToParent = collapsedSubToParentMap;
+  gridEl._ganttLabelColW = labelColW;
 
   // Bind subtask expand/collapse toggles inside Gantt (default collapsed; auto-expanded when filtered)
   gridEl.querySelectorAll('.gantt-sub-toggle').forEach(btn => {
@@ -6977,7 +7227,56 @@ function drawGanttDepArrows() {
     return;
   }
 
+  const collapsedMap = gridEl._ganttCollapsedSubToParent instanceof Map ? gridEl._ganttCollapsedSubToParent : new Map();
+  const minTimelineX = (gridEl._ganttLabelColW || 310) + 4;
   const gridRect = gridEl.getBoundingClientRect();
+
+  // Resolve each dependency to exact visible bar (or collapsed parent bar if hidden only by collapse) and dedupe stacked collapsed projections
+  const resolvedGroups = new Map();
+  deps.forEach(dep => {
+    let srcEl = gridEl.querySelector(`.gantt-bar[data-gantt-row="${CSS.escape(dep.fromRowId)}"]`);
+    let srcKey = dep.fromRowId;
+    let srcProjected = false;
+    if (!srcEl && collapsedMap.has(dep.fromRowId)) {
+      const pId = collapsedMap.get(dep.fromRowId);
+      srcEl = gridEl.querySelector(`.gantt-bar[data-gantt-row="${CSS.escape(pId)}"]`);
+      srcKey = pId;
+      srcProjected = true;
+    }
+
+    let tgtEl = gridEl.querySelector(`.gantt-bar[data-gantt-row="${CSS.escape(dep.toRowId)}"]`);
+    let tgtKey = dep.toRowId;
+    let tgtProjected = false;
+    if (!tgtEl && collapsedMap.has(dep.toRowId)) {
+      const pId = collapsedMap.get(dep.toRowId);
+      tgtEl = gridEl.querySelector(`.gantt-bar[data-gantt-row="${CSS.escape(pId)}"]`);
+      tgtKey = pId;
+      tgtProjected = true;
+    }
+
+    if (!srcEl || !tgtEl || srcEl === tgtEl) return;
+
+    const groupKey = `${dep.type}:${srcKey}->${tgtKey}`;
+    const typeLabel = dep.type === 'sync' ? '正常同步' : '前置依赖';
+    const note = (srcProjected || tgtProjected) ? '（子任务已收起，展开查看精确箭头）' : '';
+    const lineTip = `${typeLabel}：${dep.fromLabel} → ${dep.toLabel}${note}`;
+
+    if (resolvedGroups.has(groupKey)) {
+      resolvedGroups.get(groupKey).tips.push(lineTip);
+    } else {
+      resolvedGroups.set(groupKey, {
+        type: dep.type,
+        srcEl,
+        tgtEl,
+        fromRowId: dep.fromRowId,
+        toRowId: dep.toRowId,
+        isSubDep: !!dep.isSubDep,
+        projected: srcProjected || tgtProjected,
+        tips: [lineTip]
+      });
+    }
+  });
+
   const defs = `
     <defs>
       <marker id="gantt-arr-dep" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
@@ -6990,13 +7289,13 @@ function drawGanttDepArrows() {
   `;
 
   let body = defs;
-  deps.forEach((dep, idx) => {
-    const srcEl = gridEl.querySelector(`.gantt-bar[data-gantt-row="${CSS.escape(dep.fromRowId)}"]`);
-    const tgtEl = gridEl.querySelector(`.gantt-bar[data-gantt-row="${CSS.escape(dep.toRowId)}"]`);
-    if (!srcEl || !tgtEl) return;
-
+  let visibleIdx = 0;
+  resolvedGroups.forEach(item => {
+    const { srcEl, tgtEl, type, tips, isSubDep, fromRowId, toRowId } = item;
     const sr = srcEl.getBoundingClientRect();
     const tr = tgtEl.getBoundingClientRect();
+    if (sr.width === 0 || tr.width === 0) return;
+
     const s = {
       left: sr.left - gridRect.left,
       right: sr.right - gridRect.left,
@@ -7015,18 +7314,22 @@ function drawGanttDepArrows() {
     };
 
     const dirY = t.cy >= s.cy ? 1 : -1;
+    const dyAbs = Math.abs(t.cy - s.cy);
+    const laneOff = (visibleIdx % 4) * 5;
+    visibleIdx++;
+
     const isMilestoneSrc = srcEl.classList.contains('is-milestone');
     let pts;
 
-    if (isMilestoneSrc) {
+    if (isMilestoneSrc && t.left - s.cx >= 14) {
       const startY = dirY > 0 ? (s.bottom + 1) : (s.top - 1);
       pts = [
         [s.cx, startY],
         [s.cx, t.cy],
         [t.left - 3, t.cy]
       ];
-    } else if (t.left - s.right >= 18) {
-      const midX = Math.min(t.left - 10, s.right + 12 + idx * 6);
+    } else if (t.left - s.right >= 16) {
+      const midX = Math.min(t.left - 8, s.right + 10 + laneOff);
       pts = [
         [s.right + 1, s.cy],
         [midX, s.cy],
@@ -7034,9 +7337,11 @@ function drawGanttDepArrows() {
         [t.left - 3, t.cy]
       ];
     } else {
-      const outX = s.right + 9 + idx * 6;
-      const inX = t.left - 9 - idx * 5;
-      const turnY = t.cy - dirY * 19;
+      const outX = s.right + 8 + laneOff;
+      const inX = Math.max(minTimelineX, t.left - 8 - laneOff);
+      const turnY = dyAbs <= 56
+        ? (s.cy + t.cy) / 2
+        : (t.cy - dirY * 18);
       pts = [
         [s.right + 1, s.cy],
         [outX, s.cy],
@@ -7047,15 +7352,14 @@ function drawGanttDepArrows() {
       ];
     }
 
-    const d = buildRoundedPolyline(pts, 7);
-    const isSync = dep.type === 'sync';
+    const d = buildRoundedPolyline(pts, 6.5);
+    const isSync = type === 'sync';
     const marker = isSync ? 'url(#gantt-arr-sync)' : 'url(#gantt-arr-dep)';
-    const typeLabel = isSync ? '正常同步' : '前置依赖';
     body += `
-      <g class="gantt-dep-group">
+      <g class="gantt-dep-group${isSubDep ? ' is-sub-dep' : ''}" data-dep-from="${escapeAttr(fromRowId)}" data-dep-to="${escapeAttr(toRowId)}">
         <path class="gantt-dep-halo" d="${d}"/>
         <path class="gantt-dep-line${isSync ? ' is-sync' : ''}" d="${d}" marker-end="${marker}">
-          <title>${typeLabel}：${escapeHtml(dep.fromLabel)} → ${escapeHtml(dep.toLabel)}</title>
+          <title>${escapeHtml(tips.join('\n'))}</title>
         </path>
       </g>
     `;
@@ -7484,7 +7788,13 @@ function renderTable() {
 
   if (!visibleRows.length) {
     const colSpan = 4 + (showRelColNow ? 1 : 0) + visColLen;
-    tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:28px; color:var(--ink-3);">当前筛选下无匹配行</td></tr>`;
+    const emptyMsg = tableState.rows.length === 0
+      ? '当前工作表为空，点击右上角「+ 新增一行」开始录入任务'
+      : '当前筛选下无匹配行';
+    tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:28px; color:var(--ink-3);">${emptyMsg}</td></tr>`;
+    updateFilledStats();
+    if (isPdmsFlowTemplate) syncFlowNodePriorities();
+    else renderGanttChart();
     return;
   }
 
@@ -8282,11 +8592,13 @@ document.getElementById('tfClearAllBtn').addEventListener('click', () => {
 });
 
 document.getElementById('msSelectAllBtn').addEventListener('click', () => {
-  uiState.visibleFlowFields = new Set((FLOW_FIELD_DEFS[activeMenu] || []).map(d => d.key));
+  const defs = FLOW_FIELD_DEFS[getWorkspaceProfile(activeMenu)] || FLOW_FIELD_DEFS.generic;
+  uiState.visibleFlowFields = new Set(defs.map(d => d.key));
   syncFlowNodePriorities();
 });
 document.getElementById('msCoreOnlyBtn').addEventListener('click', () => {
-  uiState.visibleFlowFields = new Set((FLOW_FIELD_DEFS[activeMenu] || []).filter(d => d.core).map(d => d.key));
+  const defs = FLOW_FIELD_DEFS[getWorkspaceProfile(activeMenu)] || FLOW_FIELD_DEFS.generic;
+  uiState.visibleFlowFields = new Set(defs.filter(d => d.core).map(d => d.key));
   syncFlowNodePriorities();
 });
 document.getElementById('msClearAllBtn').addEventListener('click', () => {
@@ -8480,6 +8792,8 @@ window.addEventListener("keydown", (e) => {
     closeAllDropdownPanels();
     closeNewSystemPrompt();
     closeFlowLayoutModal();
+    closeDeleteTabModal();
+    closeTabManagerModal();
   }
 });
 
@@ -9091,6 +9405,501 @@ document.getElementById('flResetDefaultBtn')?.addEventListener('click', () => {
 });
 document.getElementById('flApplyBtn')?.addEventListener('click', applyFlowLayoutDraft);
 
+// ==================== 9. ADMIN TAB COPY & 3-STEP PASSWORD-PROTECTED TAB DELETE ====================
+let deleteTabState = null; // { key, label, step: 1|2|3, stats, nameInputVal }
+
+function computeWorkspaceTabStats(wsState) {
+  const rows = wsState?.rows || [];
+  const cols = wsState?.customHeaders || [];
+  const rels = wsState?.relations || [];
+  let parentCnt = 0;
+  let subCnt = 0;
+  let filledCells = 0;
+  rows.forEach(r => {
+    if (r.parentId) subCnt++;
+    else parentCnt++;
+    (r.custom || []).forEach(v => { if (String(v ?? '').trim()) filledCells++; });
+  });
+  return {
+    totalRows: rows.length,
+    parentCnt,
+    subCnt,
+    colCnt: cols.length,
+    relCnt: rels.length,
+    filledCells
+  };
+}
+
+function getSelectedCopyTabMode() {
+  const checked = document.querySelector('input[name="tmCopyMode"]:checked');
+  return checked ? checked.value : 'full';
+}
+
+function syncCopyTabModeCardUI() {
+  const mode = getSelectedCopyTabMode();
+  document.querySelectorAll('#tmCopyModeGrid .tm-mode-card').forEach(card => {
+    card.classList.toggle('is-picked', card.dataset.copyMode === mode);
+  });
+  const srcSel = document.getElementById('tmCopySourceSelect');
+  if (srcSel) {
+    srcSel.disabled = (mode === 'empty');
+    srcSel.style.opacity = (mode === 'empty') ? '0.55' : '1';
+  }
+}
+
+function suggestCopyTabName(sourceKey, mode = getSelectedCopyTabMode()) {
+  const existingLabels = new Set(Object.values(MENU_CONFIG).map(c => (c.label || '').trim()));
+  const base = mode === 'empty'
+    ? '新建空白视图'
+    : `${MENU_CONFIG[sourceKey]?.label || '视图'} (副本)`;
+  if (!existingLabels.has(base)) return base;
+  for (let i = 2; i < 99; i++) {
+    const cand = `${base} ${i}`;
+    if (!existingLabels.has(cand)) return cand;
+  }
+  return `${base} ${Date.now().toString().slice(-3)}`;
+}
+
+function openTabManagerModal(preselectSourceKey = activeMenu) {
+  if (!isCurrentUserAdmin()) {
+    alert('仅管理员账号可以复制或删除 Tab 视图。');
+    return;
+  }
+  const modal = document.getElementById('tabManagerModal');
+  if (!modal) return;
+  const errEl = document.getElementById('tmCopyErrMsg');
+  if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+
+  const fullRadio = document.querySelector('input[name="tmCopyMode"][value="full"]');
+  if (fullRadio) fullRadio.checked = true;
+  renderTabManagerModal(preselectSourceKey || activeMenu);
+  syncCopyTabModeCardUI();
+  modal.classList.remove('hidden');
+}
+
+function closeTabManagerModal() {
+  const modal = document.getElementById('tabManagerModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function renderTabManagerModal(selectedSourceKey = null) {
+  const keys = Object.keys(MENU_CONFIG);
+  const cntTag = document.getElementById('tmTabCountTag');
+  const listEl = document.getElementById('tmTabList');
+  const srcSel = document.getElementById('tmCopySourceSelect');
+  const nameInp = document.getElementById('tmCopyNameInput');
+
+  if (cntTag) cntTag.textContent = `${keys.length} 个视图`;
+
+  if (listEl) {
+    listEl.innerHTML = keys.map(k => {
+      const cfg = MENU_CONFIG[k];
+      const st = computeWorkspaceTabStats(menuStates[k]);
+      const isAct = (k === activeMenu);
+      const canDelete = keys.length > 1;
+      return `
+        <div class="tm-tab-row${isAct ? ' is-active' : ''}">
+          <div class="tm-tab-info">
+            <div class="tm-tab-name">
+              <span>${escapeHtml(cfg.label)}</span>
+              ${isAct ? '<span class="tag tag-blue" style="font-size:10px;">当前视图</span>' : ''}
+            </div>
+            <div class="tm-tab-meta">主任务 ${st.parentCnt} · 子任务 ${st.subCnt} · 自定义列 ${st.colCnt} · 已填 ${st.filledCells} 格 · 关联 ${st.relCnt} 条</div>
+          </div>
+          <div class="tm-tab-actions">
+            <button type="button" class="btn btn-sm" data-tm-copy-src="${escapeAttr(k)}" title="以此 Tab 为源快速填充下方复制表单">📋 复制</button>
+            <button type="button" class="btn btn-sm btn-danger-ghost" data-tm-del-key="${escapeAttr(k)}" ${!canDelete ? 'disabled title="项目至少需保留 1 个 Tab 视图"' : `title="删除「${escapeAttr(cfg.label)}」（需 3 次提示与密码验证）"`}>🗑 删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-tm-copy-src]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sk = btn.dataset.tmCopySrc;
+        if (srcSel) srcSel.value = sk;
+        if (getSelectedCopyTabMode() === 'empty') {
+          const r = document.querySelector('input[name="tmCopyMode"][value="full"]');
+          if (r) r.checked = true;
+          syncCopyTabModeCardUI();
+        }
+        if (nameInp) {
+          nameInp.value = suggestCopyTabName(sk, getSelectedCopyTabMode());
+          nameInp.focus();
+          nameInp.select();
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-tm-del-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        openDeleteTabModal(btn.dataset.tmDelKey);
+      });
+    });
+  }
+
+  if (srcSel) {
+    const prev = selectedSourceKey || srcSel.value || activeMenu;
+    srcSel.innerHTML = keys.map(k => `<option value="${escapeAttr(k)}">${escapeHtml(MENU_CONFIG[k].label)}</option>`).join('');
+    srcSel.value = keys.includes(prev) ? prev : keys[0];
+  }
+  if (nameInp) {
+    nameInp.value = suggestCopyTabName(srcSel?.value || activeMenu, getSelectedCopyTabMode());
+  }
+}
+
+function executeCopyTab() {
+  if (!isCurrentUserAdmin()) {
+    alert('仅管理员可以复制或新建 Tab 视图。');
+    return;
+  }
+  const srcKey = document.getElementById('tmCopySourceSelect')?.value || activeMenu;
+  const nameInp = document.getElementById('tmCopyNameInput');
+  const errEl = document.getElementById('tmCopyErrMsg');
+  const newLabel = String(nameInp?.value || '').trim();
+  const mode = getSelectedCopyTabMode();
+
+  const showErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+  };
+  if (errEl) errEl.classList.add('hidden');
+
+  if (!newLabel) {
+    showErr('请输入新 Tab 的名称。');
+    nameInp?.focus();
+    return;
+  }
+  if (Object.values(MENU_CONFIG).some(c => (c.label || '').trim() === newLabel)) {
+    showErr(`已存在名为「${newLabel}」的 Tab，请换一个名称。`);
+    nameInp?.focus();
+    return;
+  }
+  const srcState = menuStates[srcKey];
+  if (mode !== 'empty' && !srcState) {
+    showErr('所选源 Tab 不存在，请重新选择。');
+    return;
+  }
+
+  pushUndoSnapshot(`新建 Tab「${newLabel}」`, 'all');
+
+  const newKey = `ws_${Date.now().toString(36)}_${Math.floor(Math.random() * 1000).toString(36)}`;
+  let newState;
+  let newDesc = '';
+
+  if (mode === 'full') {
+    newState = deepClone(srcState);
+    newState.updatedAt = new Date().toISOString();
+    newDesc = MENU_CONFIG[srcKey]?.description || '';
+  } else if (mode === 'structure') {
+    newState = deepClone(srcState);
+    const colLen = (newState.customHeaders || []).length;
+    newState.rows = (newState.rows || []).map(r => ({
+      ...r,
+      custom: new Array(colLen).fill('')
+    }));
+    newState.updatedAt = new Date().toISOString();
+    newDesc = `基于「${MENU_CONFIG[srcKey]?.label || srcKey}」任务结构复制（已清空填报数据）`;
+  } else {
+    newState = {
+      colIds: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'],
+      customHeaders: ['优先级', '负责人', '开始日期', 'DDL', '进度%', '备注'],
+      rows: [],
+      relations: [],
+      flowLayout: { version: 1, cols: 12, systems: [] },
+      updatedAt: new Date().toISOString()
+    };
+    newDesc = '全新空白项目工作视图';
+  }
+
+  MENU_CONFIG[newKey] = {
+    key: newKey,
+    label: newLabel,
+    description: newDesc,
+    customColCount: (newState.customHeaders || []).length
+  };
+  menuStates[newKey] = newState;
+  menuUiStates[newKey] = createDefaultUiState(newKey);
+
+  const prevLayout = uiState?.layout || 'all';
+  activeMenu = newKey;
+  try { sessionStorage.setItem(`pmp_tab_${currentProjectId}`, activeMenu); } catch {}
+  tableState = menuStates[activeMenu];
+  uiState = menuUiStates[activeMenu];
+  uiState.layout = prevLayout;
+
+  closeTabManagerModal();
+  renderWorkspaceTabs();
+  updateMenuHeaderBadges();
+  syncFilterControlsFromUiState();
+  persistNow(false);
+  renderTable();
+  applyCollapseState();
+  updateHighlights();
+  if (isPdmsFlowTemplate) {
+    requestAnimationFrame(() => {
+      drawFlowArrows();
+      setTimeout(drawFlowArrows, 80);
+    });
+  }
+}
+
+// ----- 3-Step Password-Protected Tab Deletion -----
+function openDeleteTabModal(tabKey) {
+  if (!isCurrentUserAdmin()) {
+    alert('仅管理员可以删除 Tab 视图。');
+    return;
+  }
+  const keys = Object.keys(MENU_CONFIG);
+  if (keys.length <= 1) {
+    alert('项目至少需要保留 1 个 Tab 视图，无法删除最后一个视图。');
+    return;
+  }
+  const cfg = MENU_CONFIG[tabKey];
+  if (!cfg) return;
+
+  deleteTabState = {
+    key: tabKey,
+    label: cfg.label,
+    step: 1,
+    stats: computeWorkspaceTabStats(menuStates[tabKey]),
+    nameInputVal: '',
+    verifying: false
+  };
+  renderDeleteTabStep();
+  document.getElementById('deleteTabModal')?.classList.remove('hidden');
+}
+
+function closeDeleteTabModal() {
+  deleteTabState = null;
+  document.getElementById('deleteTabModal')?.classList.add('hidden');
+}
+
+function renderDeleteTabStep(errMsg = '') {
+  if (!deleteTabState) return;
+  const { label, step, stats } = deleteTabState;
+  const titleEl = document.getElementById('delTabModalTitle');
+  const subEl = document.getElementById('delTabModalSub');
+  const bodyEl = document.getElementById('delTabStepBody');
+  const backBtn = document.getElementById('delTabBackBtn');
+  const nextBtn = document.getElementById('delTabNextBtn');
+
+  document.querySelectorAll('#delTabStepsBar .del-step-pill').forEach(p => {
+    const s = Number(p.dataset.delStep);
+    p.classList.toggle('is-cur', s === step);
+    p.classList.toggle('is-done', s < step);
+  });
+
+  if (backBtn) backBtn.classList.toggle('hidden', step <= 1);
+  if (nextBtn) nextBtn.disabled = !!deleteTabState.verifying;
+
+  if (step === 1) {
+    if (titleEl) titleEl.textContent = `⚠️ 第 1 次提示（1/3）：确认删除范围与影响`;
+    if (subEl) subEl.textContent = `即将删除 Tab「${label}」，请先核对受影响的数据规模`;
+    if (nextBtn) nextBtn.textContent = '我已知晓风险，进入第 2 次确认 →';
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="del-alert-box lv1">
+          <b>风险提示（第 1 / 3 次）：</b>你正在申请删除 Tab 视图 <b>「${escapeHtml(label)}」</b>。<br>
+          删除后，该视图下的全部任务、排期甘特图、流程图系统布局与关联关系将被清空，并且<b>所有协同成员的云端工作台都将同步移除该 Tab</b>。
+        </div>
+        <div class="del-impact-grid">
+          <div class="del-impact-cell"><div class="del-impact-num">${stats.parentCnt}</div><div class="del-impact-lbl">主任务</div></div>
+          <div class="del-impact-cell"><div class="del-impact-num">${stats.subCnt}</div><div class="del-impact-lbl">子任务</div></div>
+          <div class="del-impact-cell"><div class="del-impact-num">${stats.filledCells}</div><div class="del-impact-lbl">已填数据格</div></div>
+          <div class="del-impact-cell"><div class="del-impact-num">${stats.relCnt}</div><div class="del-impact-lbl">关联连线</div></div>
+        </div>
+        <div style="font-size:11.6px; color:var(--ink-3); margin-top:8px;">
+          若只是想隐藏或重新规划，建议改为在「Tab 视图管理」中复制一份新视图，保留原视图作为历史参考。
+        </div>
+      `;
+    }
+  } else if (step === 2) {
+    if (titleEl) titleEl.textContent = `🛑 第 2 次提示（2/3）：备份提醒与视图名称核对`;
+    if (subEl) subEl.textContent = `防止误删其他视图，建议先导出备份并手动输入视图名称确认`;
+    if (nextBtn) nextBtn.textContent = '名称核对一致，进入最终密码验证 →';
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="del-alert-box lv2">
+          <b>防误删提醒（第 2 / 3 次）：</b>高危删除前强烈建议先下载一份项目 JSON 备份，以便日后随时通过「导入 JSON」找回。<br>
+          <button type="button" class="btn btn-sm" id="delTabQuickBackupBtn" style="margin-top:8px; background:#FFFFFF;">⬇ 先导出项目 JSON (v2) 备份</button>
+        </div>
+        <div>
+          <div class="fl-field-lbl" style="font-size:12px; color:var(--ink-2); margin-bottom:6px;">
+            请完整输入待删除 Tab 名称 <code style="background:#FFF1F2; color:#BE123C; padding:1px 6px; border-radius:4px; font-weight:800;">${escapeHtml(label)}</code> 以继续：
+          </div>
+          <input type="text" class="fl-input" id="delTabNameConfirmInput" value="${escapeAttr(deleteTabState.nameInputVal || '')}" placeholder="输入：${escapeAttr(label)}" style="width:100%;" autocomplete="off">
+          ${errMsg ? `<div class="del-err-msg" id="delTabErrBox">${escapeHtml(errMsg)}</div>` : '<div class="del-err-msg hidden" id="delTabErrBox"></div>'}
+        </div>
+      `;
+      document.getElementById('delTabQuickBackupBtn')?.addEventListener('click', () => exportJSON());
+      const inp = document.getElementById('delTabNameConfirmInput');
+      inp?.addEventListener('input', () => {
+        if (deleteTabState) deleteTabState.nameInputVal = inp.value;
+        document.getElementById('delTabErrBox')?.classList.add('hidden');
+      });
+      inp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); handleDeleteTabNext(); }
+      });
+      setTimeout(() => inp?.focus(), 30);
+    }
+  } else if (step === 3) {
+    const adminName = currentUserSession?.user?.username || 'admin';
+    if (titleEl) titleEl.textContent = `🔐 第 3 次提示（3/3 最终确认）：输入管理员密码永久删除`;
+    if (subEl) subEl.textContent = `最后一次确认：验证密码后立即永久删除「${label}」并同步云端`;
+    if (nextBtn) nextBtn.textContent = deleteTabState.verifying ? '正在验证管理员密码...' : `验证密码并永久删除「${label}」`;
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="del-alert-box lv3">
+          <b>最终不可逆警示（第 3 / 3 次）：</b>点击下方按钮并验证密码通过后，Tab 视图 <b>「${escapeHtml(label)}」</b> 将被<b>立即永久删除并覆盖云端存储</b>。<br>
+          该操作<b>不支持通过顶部「↶ 撤销」恢复</b>，请再次确认无误后输入管理员密码！
+        </div>
+        <div style="margin-bottom:8px; font-size:12px; color:var(--ink-2);">
+          当前验证管理员账号：<b>${escapeHtml(adminName)}</b>（${escapeHtml(currentUserSession?.user?.displayName || '管理员')}）
+        </div>
+        <div>
+          <div class="fl-field-lbl" style="font-size:12px; color:var(--ink-2); margin-bottom:5px;">请输入当前管理员登录密码：</div>
+          <input type="password" class="fl-input" id="delTabPwdInput" placeholder="输入管理员密码以授权删除..." style="width:100%;" autocomplete="current-password">
+          ${errMsg ? `<div class="del-err-msg" id="delTabErrBox">${escapeHtml(errMsg)}</div>` : '<div class="del-err-msg hidden" id="delTabErrBox"></div>'}
+        </div>
+      `;
+      const pwdInp = document.getElementById('delTabPwdInput');
+      pwdInp?.addEventListener('input', () => {
+        document.getElementById('delTabErrBox')?.classList.add('hidden');
+      });
+      pwdInp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); handleDeleteTabNext(); }
+      });
+      setTimeout(() => pwdInp?.focus(), 30);
+    }
+  }
+}
+
+async function handleDeleteTabNext() {
+  if (!deleteTabState || deleteTabState.verifying) return;
+  if (deleteTabState.step === 1) {
+    deleteTabState.step = 2;
+    renderDeleteTabStep();
+    return;
+  }
+  if (deleteTabState.step === 2) {
+    const inp = document.getElementById('delTabNameConfirmInput');
+    const typed = String(inp?.value || '').trim();
+    deleteTabState.nameInputVal = typed;
+    if (typed !== String(deleteTabState.label || '').trim()) {
+      renderDeleteTabStep(`输入的视图名称不匹配，请准确输入「${deleteTabState.label}」。`);
+      return;
+    }
+    deleteTabState.step = 3;
+    renderDeleteTabStep();
+    return;
+  }
+  if (deleteTabState.step === 3) {
+    const pwdInp = document.getElementById('delTabPwdInput');
+    const pwd = String(pwdInp?.value || '');
+    if (!pwd) {
+      renderDeleteTabStep('请输入管理员密码后再确认删除。');
+      return;
+    }
+    deleteTabState.verifying = true;
+    renderDeleteTabStep();
+    const check = await PMPClient.verifyCurrentPassword(pwd);
+    if (!deleteTabState) return;
+    deleteTabState.verifying = false;
+    if (!check.ok) {
+      renderDeleteTabStep(`密码验证失败：${check.error || '管理员密码不正确，未执行删除'}`);
+      return;
+    }
+    const targetKey = deleteTabState.key;
+    const targetLabel = deleteTabState.label;
+    executePermanentDeleteTab(targetKey, targetLabel);
+  }
+}
+
+function executePermanentDeleteTab(tabKey, tabLabel) {
+  const keys = Object.keys(MENU_CONFIG);
+  if (keys.length <= 1 || !MENU_CONFIG[tabKey]) return;
+
+  delete MENU_CONFIG[tabKey];
+  delete menuStates[tabKey];
+  delete menuUiStates[tabKey];
+  if (currentDoc?.workspaces) delete currentDoc.workspaces[tabKey];
+
+  // Permanent password-protected deletion clears undo history so it cannot be accidentally re-applied
+  undoStack = [];
+  redoStack = [];
+  activeEditSessionUndo = null;
+  updateUndoRedoButtons();
+
+  const remainingKeys = Object.keys(MENU_CONFIG);
+  const nextKey = remainingKeys.includes(activeMenu)
+    ? activeMenu
+    : (remainingKeys.includes('old') ? 'old' : remainingKeys[0]);
+  const prevLayout = uiState?.layout || 'all';
+  activeMenu = nextKey;
+  try { sessionStorage.setItem(`pmp_tab_${currentProjectId}`, activeMenu); } catch {}
+  tableState = menuStates[activeMenu];
+  uiState = menuUiStates[activeMenu] || createDefaultUiState(activeMenu);
+  menuUiStates[activeMenu] = uiState;
+  uiState.layout = prevLayout;
+
+  closeDeleteTabModal();
+  closeTabManagerModal();
+  renderWorkspaceTabs();
+  updateMenuHeaderBadges();
+  syncFilterControlsFromUiState();
+  persistNow(false);
+  renderTable();
+  applyCollapseState();
+  updateHighlights();
+  if (isPdmsFlowTemplate) {
+    requestAnimationFrame(() => {
+      drawFlowArrows();
+      setTimeout(drawFlowArrows, 80);
+    });
+  }
+  updateSaveIndicator(`🗑 已删除视图「${tabLabel}」，正在同步云端...`, null, 'saving');
+}
+
+// Wire Tab Manager & 3-Step Delete Modal events
+document.getElementById('tmCloseBtn')?.addEventListener('click', closeTabManagerModal);
+document.getElementById('tmCancelBtn')?.addEventListener('click', closeTabManagerModal);
+document.getElementById('tabManagerModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'tabManagerModal') closeTabManagerModal();
+});
+document.querySelectorAll('input[name="tmCopyMode"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    syncCopyTabModeCardUI();
+    const srcKey = document.getElementById('tmCopySourceSelect')?.value || activeMenu;
+    const nameInp = document.getElementById('tmCopyNameInput');
+    if (nameInp) nameInp.value = suggestCopyTabName(srcKey, getSelectedCopyTabMode());
+  });
+});
+document.getElementById('tmCopySourceSelect')?.addEventListener('change', (e) => {
+  const nameInp = document.getElementById('tmCopyNameInput');
+  if (nameInp) nameInp.value = suggestCopyTabName(e.target.value, getSelectedCopyTabMode());
+});
+document.getElementById('tmCopyNameInput')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); executeCopyTab(); }
+});
+document.getElementById('tmCopyConfirmBtn')?.addEventListener('click', executeCopyTab);
+
+document.getElementById('delTabCloseBtn')?.addEventListener('click', closeDeleteTabModal);
+document.getElementById('delTabCancelBtn')?.addEventListener('click', closeDeleteTabModal);
+document.getElementById('delTabBackBtn')?.addEventListener('click', () => {
+  if (deleteTabState && deleteTabState.step > 1 && !deleteTabState.verifying) {
+    deleteTabState.step--;
+    renderDeleteTabStep();
+  }
+});
+document.getElementById('delTabNextBtn')?.addEventListener('click', handleDeleteTabNext);
+document.getElementById('deleteTabModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'deleteTabModal' && !deleteTabState?.verifying) closeDeleteTabModal();
+});
+
 window.addEventListener("resize", () => {
   if (isPdmsFlowTemplate) drawFlowArrows();
   drawGanttDepArrows();
@@ -9104,6 +9913,7 @@ window.addEventListener("resize", () => {
     window.location.href = `index.html?redirect=${encodeURIComponent(redir)}`;
     return;
   }
+  currentUserSession = sess;
   try {
     await loadProjectFromCloud(false);
     // Fast 10s background sync + immediate sync on tab focus / visibility / same-browser BroadcastChannel
