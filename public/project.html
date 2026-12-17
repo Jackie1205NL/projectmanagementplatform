@@ -269,9 +269,9 @@
   .flow-layout-grid {
     position: relative; z-index: 2;
     display: grid;
-    grid-template-columns: repeat(12, minmax(56px, 1fr));
+    grid-template-columns: repeat(12, minmax(38px, 1fr));
     grid-auto-rows: minmax(auto, auto);
-    column-gap: 44px;
+    column-gap: 66px;
     row-gap: 24px;
     align-items: stretch;
   }
@@ -1830,9 +1830,10 @@
   .fl-sys-item.active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; font-weight: 700; }
   .fl-sys-item:hover { background: #F1F5F9; }
   .th-sys-cfg-btn {
-    border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-3);
-    border-radius: 4px; padding: 0 4px; font-size: 10px; line-height: 1.5;
-    cursor: pointer; margin-left: 4px; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 2px;
+    border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-2);
+    border-radius: 4px; padding: 1px 5px; font-size: 10px; font-weight: 600; line-height: 1.4;
+    cursor: pointer; margin-top: 3px; font-family: inherit;
   }
   .th-sys-cfg-btn:hover { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
 </style>
@@ -7243,7 +7244,7 @@ function renderTable() {
   thead.innerHTML = `
     <tr>
       <th class="th-fixed col-freeze col-f0" style="text-align:center;">#</th>
-      <th class="th-fixed h1 col-freeze col-f1">第一层（系统）${isPdmsFlowTemplate ? '<button type="button" class="th-sys-cfg-btn" id="thSysCfgBtn" title="在流程图中添加、删除或调整「第一层（系统）」的位置与初始尺寸">⚙</button>' : ''}</th>
+      <th class="th-fixed h1 col-freeze col-f1"><div>第一层（系统）</div>${isPdmsFlowTemplate ? '<button type="button" class="th-sys-cfg-btn" id="thSysCfgBtn" title="在流程图中添加、删除或调整「第一层（系统）」的位置与初始尺寸">⚙ 流程图</button>' : ''}</th>
       <th class="th-fixed h2 col-freeze col-f2">第二层（模块/阶段）</th>
       <th class="th-fixed h3 col-freeze col-f3">第三层（具体内容）</th>
       ${showRelColNow ? '<th class="th-fixed hrel" style="width:242px;">关联流向（可配置）</th>' : ''}
