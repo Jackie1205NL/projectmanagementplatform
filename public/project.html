@@ -265,30 +265,83 @@
     pointer-events: none; z-index: 4; overflow: visible;
   }
 
-  /* 3 Columns separated by 2 crisp 96px arrow gutters */
-  .swimlane-grid {
+  /* Dynamic 12-Column Flowchart System Grid (auto-computes actual height per content!) */
+  .flow-layout-grid {
     position: relative; z-index: 2;
     display: grid;
-    grid-template-columns: minmax(290px, 1fr) 96px minmax(335px, 1.16fr) 96px minmax(285px, 1fr);
+    grid-template-columns: repeat(12, minmax(56px, 1fr));
+    grid-auto-rows: minmax(auto, auto);
+    column-gap: 44px;
+    row-gap: 24px;
     align-items: stretch;
   }
 
   .lane {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid var(--border);
     border-radius: 10px;
     display: flex; flex-direction: column;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    min-width: 0;
   }
   .lane-head {
-    padding: 8px 12px;
+    padding: 8px 10px 8px 12px;
     border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
-  .lane.lane-qt .lane-head { background: var(--qt-bg); border-bottom-color: var(--qt-bd); color: var(--qt); }
-  .lane.lane-rpm .lane-head { background: var(--rpm-bg); border-bottom-color: var(--rpm-bd); color: var(--rpm); }
-  .lane.lane-pdms .lane-head { background: var(--pdms-bg); border-bottom-color: var(--pdms-bd); color: var(--pdms); }
+  .lane-head-right {
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .lane-cfg-btn {
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 1px solid transparent; background: rgba(255,255,255,0.55);
+    color: currentColor; opacity: 0.72; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; line-height: 1; padding: 0; transition: all 0.14s;
+  }
+  .lane-cfg-btn:hover { opacity: 1; background: #FFFFFF; border-color: rgba(15,23,42,0.16); transform: scale(1.06); }
+  .lane.lane-qt .lane-head, .lane.theme-teal .lane-head, .dev-lane.theme-teal .dev-lane-head { background: #F0FDFA; border-bottom-color: #99F6E4; color: #0F766E; }
+  .lane.lane-rpm .lane-head, .lane.theme-blue .lane-head, .dev-lane.theme-blue .dev-lane-head { background: #EFF6FF; border-bottom-color: #BFDBFE; color: #1D4ED8; }
+  .lane.lane-pdms .lane-head, .lane.theme-purple .lane-head, .dev-lane.theme-purple .dev-lane-head { background: #F5F3FF; border-bottom-color: #DDD6FE; color: #6D28D9; }
+  .lane.theme-slate .lane-head, .dev-lane.theme-slate .dev-lane-head { background: #F1F5F9; border-bottom-color: #CBD5E1; color: #334155; }
+  .lane.theme-amber .lane-head, .dev-lane.theme-amber .dev-lane-head { background: #FFFBEB; border-bottom-color: #FDE68A; color: #B45309; }
+  .lane.theme-rose .lane-head, .dev-lane.theme-rose .dev-lane-head { background: #FFF1F2; border-bottom-color: #FECDD3; color: #BE123C; }
+  .lane.theme-emerald .lane-head, .dev-lane.theme-emerald .dev-lane-head { background: #ECFDF5; border-bottom-color: #A7F3D0; color: #047857; }
+  .lane.theme-indigo .lane-head, .dev-lane.theme-indigo .dev-lane-head { background: #EEF2FF; border-bottom-color: #C7D2FE; color: #4338CA; }
+  .lane.theme-teal .intra-flow-line { background: #5EEAD4; }
+  .lane.theme-teal .intra-flow-head { border-top-color: #0F766E; }
+  .lane.theme-blue .intra-flow-line { background: #93C5FD; }
+  .lane.theme-blue .intra-flow-head { border-top-color: #1D4ED8; }
+  .lane.theme-purple .intra-flow-line { background: #C4B5FD; }
+  .lane.theme-purple .intra-flow-head { border-top-color: #6D28D9; }
+  .lane.theme-amber .intra-flow-line { background: #FCD34D; }
+  .lane.theme-amber .intra-flow-head { border-top-color: #B45309; }
+  .lane.theme-rose .intra-flow-line { background: #FDA4AF; }
+  .lane.theme-rose .intra-flow-head { border-top-color: #BE123C; }
+  .lane.theme-emerald .intra-flow-line { background: #6EE7B7; }
+  .lane.theme-emerald .intra-flow-head { border-top-color: #047857; }
+  .lane.theme-indigo .intra-flow-line { background: #A5B4FC; }
+  .lane.theme-indigo .intra-flow-head { border-top-color: #4338CA; }
+  .lane.is-horizontal-lane .lane-body {
+    flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 10px;
+  }
+  .lane.is-horizontal-lane .lane-body > .mod-card {
+    flex: 1 1 220px; min-width: 210px;
+  }
+  .lane.is-horizontal-lane .lane-body > .intra-flow,
+  .lane.is-horizontal-lane .lane-body > .pdms-spacer-top { display: none; }
+  .lane-extra-wrap {
+    margin-top: 8px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .lane.is-horizontal-lane .lane-extra-wrap {
+    margin-top: 0; flex-direction: row; flex-wrap: wrap; flex: 1 1 220px;
+  }
+  .lane-empty-state {
+    padding: 16px 12px; text-align: center; color: var(--ink-3); font-size: 11.6px;
+    border: 1.5px dashed var(--border-strong); border-radius: 8px; background: #FAFBFC;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1;
+  }
 
   .lane-title { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
   .lane-step-num {
@@ -414,15 +467,25 @@
   }
   .mod-items { display: flex; flex-direction: column; gap: 4px; }
 
-  /* Horizontal Bottom Lane: 研发准备 (Old Project Migration) */
+  /* Horizontal Bottom Lane: 研发准备 (Dynamic & Repositionable in 12-col Grid) */
   .dev-lane {
     position: relative; z-index: 2;
-    margin-top: 26px;
+    margin-top: 0;
     background: rgba(255, 255, 255, 0.94);
     border: 1.5px solid #CBD5E1;
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .dev-lane.is-vertical-lane .dev-lane-body {
+    flex-direction: column; align-items: stretch; gap: 8px;
+  }
+  .dev-lane.is-vertical-lane .dev-lane-body .mod-card {
+    flex: none; min-width: 0; width: 100%;
+  }
+  .dev-lane.is-vertical-lane .dev-flow-sep {
+    transform: rotate(90deg); height: 14px;
   }
   .btn-dep-on {
     background: #FFF7ED; color: #C2410C; border-color: #FDBA74; font-weight: 650;
@@ -1017,17 +1080,25 @@
     --prog-track: #DCFCE7;
     --prog-fill: linear-gradient(90deg, #4ADE80, #22C55E);
   }
-  .gantt-bar.bar-qt    { background: linear-gradient(90deg, #14B8A6, #0F766E); --prog-track: #5EEAD4; --prog-fill: linear-gradient(90deg, #0D9488, #0F766E); }
-  .gantt-bar.bar-rpm   { background: linear-gradient(90deg, #60A5FA, #1D4ED8); --prog-track: #93C5FD; --prog-fill: linear-gradient(90deg, #2563EB, #1E40AF); }
-  .gantt-bar.bar-pdms  { background: linear-gradient(90deg, #A78BFA, #6D28D9); --prog-track: #C4B5FD; --prog-fill: linear-gradient(90deg, #7C3AED, #5B21B6); }
-  .gantt-bar.bar-dev   { background: linear-gradient(90deg, #64748B, #334155); --prog-track: #94A3B8; --prog-fill: linear-gradient(90deg, #475569, #1E293B); }
+  .gantt-bar.bar-qt, .gantt-bar.bar-theme-teal    { background: linear-gradient(90deg, #14B8A6, #0F766E); --prog-track: #5EEAD4; --prog-fill: linear-gradient(90deg, #0D9488, #0F766E); }
+  .gantt-bar.bar-rpm, .gantt-bar.bar-theme-blue   { background: linear-gradient(90deg, #60A5FA, #1D4ED8); --prog-track: #93C5FD; --prog-fill: linear-gradient(90deg, #2563EB, #1E40AF); }
+  .gantt-bar.bar-pdms, .gantt-bar.bar-theme-purple { background: linear-gradient(90deg, #A78BFA, #6D28D9); --prog-track: #C4B5FD; --prog-fill: linear-gradient(90deg, #7C3AED, #5B21B6); }
+  .gantt-bar.bar-dev, .gantt-bar.bar-theme-slate  { background: linear-gradient(90deg, #64748B, #334155); --prog-track: #94A3B8; --prog-fill: linear-gradient(90deg, #475569, #1E293B); }
+  .gantt-bar.bar-theme-amber   { background: linear-gradient(90deg, #F59E0B, #B45309); --prog-track: #FCD34D; --prog-fill: linear-gradient(90deg, #D97706, #92400E); }
+  .gantt-bar.bar-theme-rose    { background: linear-gradient(90deg, #FB7185, #BE123C); --prog-track: #FDA4AF; --prog-fill: linear-gradient(90deg, #E11D48, #9F1239); }
+  .gantt-bar.bar-theme-emerald { background: linear-gradient(90deg, #34D399, #047857); --prog-track: #6EE7B7; --prog-fill: linear-gradient(90deg, #10B981, #065F46); }
+  .gantt-bar.bar-theme-indigo  { background: linear-gradient(90deg, #818CF8, #4338CA); --prog-track: #A5B4FC; --prog-fill: linear-gradient(90deg, #4F46E5, #3730A3); }
   .gantt-bar.has-progress {
     background: var(--prog-track, #94A3B8);
   }
-  .gantt-bar.has-progress.bar-qt   { background: #2DD4BF; }
-  .gantt-bar.has-progress.bar-rpm  { background: #60A5FA; }
-  .gantt-bar.has-progress.bar-pdms { background: #A78BFA; }
-  .gantt-bar.has-progress.bar-dev  { background: #64748B; }
+  .gantt-bar.has-progress.bar-qt, .gantt-bar.has-progress.bar-theme-teal   { background: #2DD4BF; }
+  .gantt-bar.has-progress.bar-rpm, .gantt-bar.has-progress.bar-theme-blue  { background: #60A5FA; }
+  .gantt-bar.has-progress.bar-pdms, .gantt-bar.has-progress.bar-theme-purple { background: #A78BFA; }
+  .gantt-bar.has-progress.bar-dev, .gantt-bar.has-progress.bar-theme-slate { background: #64748B; }
+  .gantt-bar.has-progress.bar-theme-amber   { background: #FBBF24; }
+  .gantt-bar.has-progress.bar-theme-rose    { background: #FB7185; }
+  .gantt-bar.has-progress.bar-theme-emerald { background: #34D399; }
+  .gantt-bar.has-progress.bar-theme-indigo  { background: #818CF8; }
   .gantt-bar.has-progress.bar-high { background: #FB7185; }
   .gantt-bar.has-progress.bar-low  { background: #60A5FA; }
   .gantt-bar-progress {
@@ -1369,10 +1440,14 @@
     display: inline-block; padding: 2px 8px; border-radius: 5px; font-weight: 750; font-size: 12px;
     outline: none; min-width: 52px; text-align: center;
   }
-  .pill-qt { background: var(--qt-bg); color: var(--qt); border: 1px solid var(--qt-bd); }
-  .pill-rpm { background: var(--rpm-bg); color: var(--rpm); border: 1px solid var(--rpm-bd); }
-  .pill-pdms { background: var(--pdms-bg); color: var(--pdms); border: 1px solid var(--pdms-bd); }
-  .pill-dev { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
+  .pill-qt, .pill-theme-teal { background: var(--qt-bg); color: var(--qt); border: 1px solid var(--qt-bd); }
+  .pill-rpm, .pill-theme-blue { background: var(--rpm-bg); color: var(--rpm); border: 1px solid var(--rpm-bd); }
+  .pill-pdms, .pill-theme-purple { background: var(--pdms-bg); color: var(--pdms); border: 1px solid var(--pdms-bd); }
+  .pill-dev, .pill-theme-slate { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
+  .pill-theme-amber { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+  .pill-theme-rose { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+  .pill-theme-emerald { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .pill-theme-indigo { background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; }
   .pill-other { background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border); }
 
   .cell-l3-note {
@@ -1567,6 +1642,199 @@
   @media (max-width: 1100px) {
     .rel-cards { grid-template-columns: 1fr; }
   }
+
+  /* ==================== FLOWCHART SYSTEM LAYOUT EDITOR & PROMPT MODALS ==================== */
+  .pmp-modal-backdrop {
+    position: fixed; inset: 0; z-index: 1200;
+    background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .pmp-modal-backdrop.hidden { display: none !important; }
+  .pmp-prompt-card {
+    width: 450px; max-width: 94vw;
+    background: #FFFFFF; border: 1px solid var(--border-strong);
+    border-radius: 13px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+    overflow: hidden; animation: modalPop 0.14s ease-out;
+  }
+  .pmp-layout-card {
+    width: 1060px; max-width: 96vw; max-height: 92vh;
+    background: #FFFFFF; border: 1px solid var(--border-strong);
+    border-radius: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: modalPop 0.14s ease-out;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(6px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .pmp-modal-head {
+    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    background: #FAFBFC;
+  }
+  .pmp-modal-title { font-size: 14.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+  .pmp-modal-sub { font-size: 11.8px; color: var(--ink-3); margin-top: 2px; line-height: 1.45; }
+  .pmp-modal-close {
+    width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+    background: #FFFFFF; color: var(--ink-3); cursor: pointer; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .pmp-modal-close:hover { background: #F1F5F9; color: var(--ink); }
+  .pmp-modal-body { padding: 15px 18px; overflow-y: auto; flex: 1; }
+  .pmp-modal-foot {
+    padding: 11px 18px; border-top: 1px solid var(--border); background: #FAFBFC;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .fl-add-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 9px 12px; margin-bottom: 12px;
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 9px;
+  }
+  .fl-add-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex: 1; min-width: 260px; }
+  .fl-input {
+    height: 30px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 6px;
+    font-size: 12.2px; font-family: inherit; color: var(--ink); background: #FFFFFF;
+  }
+  .fl-input:focus { outline: 2px solid #BFDBFE; border-color: #2563EB; }
+  .fl-unplaced-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 10px; font-size: 11.4px; color: var(--ink-3);
+  }
+  .fl-unplaced-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 14px;
+    background: #EFF6FF; color: #1D4ED8; border: 1px dashed #93C5FD;
+    font-size: 11.2px; font-weight: 650; cursor: pointer; font-family: inherit;
+    transition: all 0.12s;
+  }
+  .fl-unplaced-chip:hover { background: #DBEAFE; border-style: solid; }
+  .fl-workspace {
+    display: grid; grid-template-columns: minmax(0, 1fr) 275px; gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .fl-workspace { grid-template-columns: 1fr; }
+  }
+  .fl-canvas-wrap {
+    border: 1px solid var(--border-strong); border-radius: 10px; background: #F8FAFC;
+    padding: 10px 10px 12px; overflow-x: auto;
+  }
+  .fl-canvas-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; font-size: 11.2px; color: var(--ink-3);
+  }
+  .fl-col-ruler {
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    margin-bottom: 4px; padding: 0 1px;
+    font-size: 10px; font-family: var(--mono); color: #94A3B8; text-align: center;
+    user-select: none;
+  }
+  .fl-canvas {
+    position: relative; width: 100%; min-width: 540px;
+    background-color: #FFFFFF;
+    background-image:
+      linear-gradient(to right, rgba(203, 213, 225, 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(203, 213, 225, 0.55) 1px, transparent 1px);
+    border: 1px solid #CBD5E1; border-radius: 7px;
+    user-select: none; touch-action: none;
+  }
+  .fl-block {
+    position: absolute; box-sizing: border-box;
+    border-radius: 8px; border: 2px solid #94A3B8; background: #F8FAFC;
+    padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between;
+    cursor: grab; transition: box-shadow 0.12s, border-color 0.12s;
+    overflow: hidden;
+  }
+  .fl-block:active { cursor: grabbing; }
+  .fl-block.is-selected {
+    z-index: 12;
+    box-shadow: 0 0 0 2.5px #2563EB, 0 8px 20px rgba(37, 99, 235, 0.18);
+  }
+  .fl-block.is-dragging { opacity: 0.88; z-index: 20; transition: none; }
+  .fl-block.is-overlap {
+    box-shadow: 0 0 0 2.5px #F59E0B, inset 0 0 0 1px #F59E0B;
+  }
+  .fl-block.theme-teal    { background: #F0FDFA; border-color: #14B8A6; color: #0F766E; }
+  .fl-block.theme-blue    { background: #EFF6FF; border-color: #3B82F6; color: #1D4ED8; }
+  .fl-block.theme-purple  { background: #F5F3FF; border-color: #8B5CF6; color: #6D28D9; }
+  .fl-block.theme-slate   { background: #F1F5F9; border-color: #64748B; color: #334155; }
+  .fl-block.theme-amber   { background: #FFFBEB; border-color: #F59E0B; color: #B45309; }
+  .fl-block.theme-rose    { background: #FFF1F2; border-color: #F43F5E; color: #BE123C; }
+  .fl-block.theme-emerald { background: #ECFDF5; border-color: #10B981; color: #047857; }
+  .fl-block.theme-indigo  { background: #EEF2FF; border-color: #6366F1; color: #4338CA; }
+  .fl-block-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0;
+  }
+  .fl-block-name {
+    font-size: 12.2px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fl-block-del {
+    width: 18px; height: 18px; border-radius: 4px; border: none;
+    background: rgba(255,255,255,0.75); color: #64748B; cursor: pointer;
+    font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; opacity: 0.6; transition: all 0.12s;
+  }
+  .fl-block:hover .fl-block-del, .fl-block.is-selected .fl-block-del { opacity: 1; }
+  .fl-block-del:hover { background: #FFE4E6; color: #BE123C; }
+  .fl-wireframe {
+    flex: 1; display: flex; gap: 4px; margin: 5px 0 4px; min-height: 10px; opacity: 0.42;
+    pointer-events: none;
+  }
+  .fl-wireframe.is-v { flex-direction: column; }
+  .fl-wireframe.is-h { flex-direction: row; }
+  .fl-wire-bar {
+    flex: 1; border-radius: 4px; background: currentColor; opacity: 0.28; min-height: 6px; min-width: 12px;
+  }
+  .fl-block-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    font-size: 10px; font-family: var(--mono); opacity: 0.85; white-space: nowrap; overflow: hidden;
+  }
+  .fl-resize-h { position: absolute; z-index: 6; }
+  .fl-h-e  { top: 8px; right: -2px; bottom: 12px; width: 8px; cursor: ew-resize; }
+  .fl-h-s  { left: 8px; right: 12px; bottom: -2px; height: 8px; cursor: ns-resize; }
+  .fl-h-se {
+    right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 48%, currentColor 50%, currentColor 62%, transparent 64%, transparent 74%, currentColor 76%, currentColor 88%, transparent 90%);
+    opacity: 0.55;
+  }
+  .fl-block:hover .fl-h-se, .fl-block.is-selected .fl-h-se { opacity: 1; }
+  .fl-inspector {
+    border: 1px solid var(--border); border-radius: 10px; background: #FAFBFC;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
+    font-size: 12px;
+  }
+  .fl-insp-hd { font-size: 12px; font-weight: 800; color: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+  .fl-insp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .fl-field-lbl { font-size: 10.8px; font-weight: 700; color: var(--ink-3); margin-bottom: 3px; }
+  .fl-presets { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fl-preset-btn {
+    padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border-strong);
+    background: #FFFFFF; color: var(--ink-2); font-size: 10.8px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .fl-preset-btn:hover { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
+  .fl-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fl-swatch {
+    width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; padding: 0; transition: transform 0.12s;
+  }
+  .fl-swatch:hover { transform: scale(1.12); }
+  .fl-swatch.active { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1D4ED8; }
+  .fl-sys-list { display: flex; flex-direction: column; gap: 4px; max-height: 160px; overflow-y: auto; }
+  .fl-sys-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border); background: #FFFFFF;
+    cursor: pointer; font-size: 11.4px;
+  }
+  .fl-sys-item.active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; font-weight: 700; }
+  .fl-sys-item:hover { background: #F1F5F9; }
+  .th-sys-cfg-btn {
+    border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-3);
+    border-radius: 4px; padding: 0 4px; font-size: 10px; line-height: 1.5;
+    cursor: pointer; margin-left: 4px; font-family: inherit;
+  }
+  .th-sys-cfg-btn:hover { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
 </style>
 </head>
 <body>
@@ -1622,6 +1890,7 @@
           <div class="panel-sub">重构为「报价通 → RPM → PDMS」自左向右的平铺流转视图，消除折返绕线；点击任意节点可高亮它的<b>整条跨系统端到端链路</b>（如：H0 拆分内容 → 拉通后的H0数据 → H0 同步）。</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="openFlowLayoutBtn" title="添加、删除或自由摆放流程图中各「第一层（系统）」泳道的位置与初始尺寸">🧩 系统布局管理</button>
           <button class="btn btn-sm btn-dep-on hidden" id="toggleDevDepsBtn" title="显示或隐藏研发准备的前置依赖橙色连线">隐藏前置依赖线 (3)</button>
           <button class="btn btn-sm" id="toggleAllModsBtn" title="一键收起或展开所有第二层模块框">收起全部模块</button>
           <button class="btn btn-sm" id="toggleRelListBtn">收起/展开 12 条流转清单</button>
@@ -1684,12 +1953,19 @@
           <div class="swimlane-stage" id="swimlaneStage">
             <svg class="flow-svg" id="flowSvg"></svg>
 
-            <div class="swimlane-grid">
+            <!-- Dynamic 12-Column Grid where active built-in & custom system lanes are placed -->
+            <div class="flow-layout-grid" id="flowLayoutGrid"></div>
+
+            <!-- Built-in static lanes park container (kept alive in DOM so listeners never detach when hidden/rearranged) -->
+            <div class="hidden" id="flowBuiltinPark">
               <!-- LANE 1: 报价通 -->
-              <div class="lane lane-qt">
+              <div class="lane lane-qt" id="laneBuiltinQt" data-builtin-sys="qt" data-sys-name="报价通">
                 <div class="lane-head">
                   <div class="lane-title"><span class="lane-step-num"><span>1</span></span> 报价通</div>
-                  <span class="lane-sub">源头材料与双签触发</span>
+                  <div class="lane-head-right">
+                    <span class="lane-sub">源头材料与双签触发</span>
+                    <button type="button" class="lane-cfg-btn" data-open-sys-cfg="sys-qt" title="调整「报价通」在流程图中的位置、尺寸或增删系统">⚙</button>
+                  </div>
                 </div>
                 <div class="lane-body">
                   <!-- Module 1: 所需材料 -->
@@ -1740,14 +2016,14 @@
                 </div>
               </div>
 
-              <!-- GUTTER 1 -->
-              <div></div>
-
               <!-- LANE 2: RPM -->
-              <div class="lane lane-rpm">
+              <div class="lane lane-rpm" id="laneBuiltinRpm" data-builtin-sys="rpm" data-sys-name="RPM">
                 <div class="lane-head">
                   <div class="lane-title"><span class="lane-step-num"><span>2</span></span> RPM</div>
-                  <span class="lane-sub">立项 · 同步 · 配置 · 执行</span>
+                  <div class="lane-head-right">
+                    <span class="lane-sub">立项 · 同步 · 配置 · 执行</span>
+                    <button type="button" class="lane-cfg-btn" data-open-sys-cfg="sys-rpm" title="调整「RPM」在流程图中的位置、尺寸或增删系统">⚙</button>
+                  </div>
                 </div>
                 <div class="lane-body">
                   <!-- Module 1: 报价通同步后新建项目 -->
@@ -1851,14 +2127,14 @@
                 </div>
               </div>
 
-              <!-- GUTTER 2 -->
-              <div></div>
-
               <!-- LANE 3: PDMS -->
-              <div class="lane lane-pdms">
+              <div class="lane lane-pdms" id="laneBuiltinPdms" data-builtin-sys="pdms" data-sys-name="PDMS">
                 <div class="lane-head">
                   <div class="lane-title"><span class="lane-step-num"><span>3</span></span> PDMS</div>
-                  <span class="lane-sub">同步 · 统计 · 邮件输出</span>
+                  <div class="lane-head-right">
+                    <span class="lane-sub">同步 · 统计 · 邮件输出</span>
+                    <button type="button" class="lane-cfg-btn" data-open-sys-cfg="sys-pdms" title="调整「PDMS」在流程图中的位置、尺寸或增删系统">⚙</button>
+                  </div>
                 </div>
                 <div class="lane-body">
                   <div class="pdms-spacer-top"></div>
@@ -1942,23 +2218,23 @@
                   </div>
                 </div>
               </div>
-            </div>
-
-            <!-- HORIZONTAL BOTTOM LANE: 研发准备 (Dynamic from table rows where l1 === '研发准备') -->
-            <div class="dev-lane hidden" id="devPrepLane">
+            <!-- HORIZONTAL/REPOSITIONABLE LANE: 研发准备 -->
+            <div class="dev-lane hidden" id="devPrepLane" data-builtin-sys="dev" data-sys-name="研发准备">
               <div class="dev-lane-head">
                 <div class="lane-title">
                   <span class="lane-step-num"><span>研</span></span>
                   <span>研发准备</span>
-                  <span class="lane-sub" style="margin-left:4px;">环境同步 · 模板准备 · 脚本调试（横向底层支撑）</span>
+                  <span class="lane-sub" style="margin-left:4px;">环境同步 · 模板准备 · 脚本调试</span>
                 </div>
                 <div class="dev-lane-head-right">
                   <span class="mod-badge" id="devPrepSummaryBadge">0 项</span>
+                  <button type="button" class="lane-cfg-btn" data-open-sys-cfg="sys-dev" title="调整「研发准备」在流程图中的位置、尺寸或增删系统">⚙</button>
                   <button type="button" class="mod-collapse-btn" id="devLaneCollapseBtn" title="收起/展开「研发准备」" aria-label="收起/展开"><span class="mod-collapse-icon">▾</span></button>
                 </div>
               </div>
               <div class="dev-lane-body" id="devPrepBody"></div>
             </div>
+            </div><!-- /#flowBuiltinPark -->
           </div>
         </div>
 
@@ -2230,6 +2506,99 @@
 
 <!-- Floating Relation Picker Popover for Editable Table Relations -->
 <div class="rel-picker-pop" id="relPickerPop" role="dialog" aria-label="配置关联流向"></div>
+
+<!-- New L1 System Detected Prompt Modal (triggered on blur of 第一层 cell) -->
+<div class="pmp-modal-backdrop hidden" id="newSysPromptModal" role="dialog" aria-modal="true" aria-label="是否添加新系统到流程图">
+  <div class="pmp-prompt-card">
+    <div class="pmp-modal-head">
+      <div>
+        <div class="pmp-modal-title">🧩 发现新的第一层（系统）</div>
+        <div class="pmp-modal-sub">检测到尚未加入流程图的系统分组</div>
+      </div>
+      <button type="button" class="pmp-modal-close" id="newSysPromptCloseBtn" title="关闭">✕</button>
+    </div>
+    <div class="pmp-modal-body">
+      <p style="font-size:13px; color:var(--ink-2); line-height:1.65; margin:0;">
+        你在表格中填写了新的第一层（系统）<span id="newSysPromptBadge" class="cell-l1-pill pill-theme-amber" style="margin:0 4px;"></span>，当前流程图尚未展示该系统。
+      </p>
+      <p style="font-size:12px; color:var(--ink-3); line-height:1.55; margin:10px 0 0;">
+        是否将其添加到流程图？打开结构图后，你可以自由拖拽摆放位置并调整初始尺寸（实际流程图会根据任务数量自动计算最合适的尺寸）。
+      </p>
+    </div>
+    <div class="pmp-modal-foot">
+      <span style="font-size:11.2px; color:var(--ink-3);">后续也可随时在流程图「系统布局管理」中增删或调整</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-sm" id="newSysDeclineBtn">暂不添加</button>
+        <button type="button" class="btn btn-sm btn-primary" id="newSysAcceptBtn">添加到流程图并摆放位置 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Flowchart System Schematic Layout Editor Modal -->
+<div class="pmp-modal-backdrop hidden" id="flowLayoutModal" role="dialog" aria-modal="true" aria-label="流程图系统布局管理">
+  <div class="pmp-layout-card">
+    <div class="pmp-modal-head">
+      <div>
+        <div class="pmp-modal-title">🧩 流程图「第一层（系统）」结构与位置布局</div>
+        <div class="pmp-modal-sub">以下为现有流程图的粗略结构图（12 列栅格）。拖动色块即可摆放位置，拖动右/下边缘或右下角可调整初始大小（实际流程图会按内部任务自动计算最合适尺寸）。</div>
+      </div>
+      <button type="button" class="pmp-modal-close" id="flModalCloseBtn" title="关闭">✕</button>
+    </div>
+    <div class="pmp-modal-body">
+      <div class="fl-add-bar">
+        <div class="fl-add-left">
+          <input type="text" class="fl-input" id="flNewSysNameInput" placeholder="输入要添加的系统名称（如：财务系统 / CTMS）..." style="width:240px;">
+          <select class="fl-input" id="flNewSysThemeSelect" title="选择色系">
+            <option value="amber">琥珀橙</option>
+            <option value="emerald">翡翠绿</option>
+            <option value="rose">玫红</option>
+            <option value="indigo">靛蓝</option>
+            <option value="teal">青绿</option>
+            <option value="blue">科技蓝</option>
+            <option value="purple">紫罗兰</option>
+            <option value="slate">深灰</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-primary" id="flAddSysBtn">+ 添加系统到流程图</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="flResetDefaultBtn" title="恢复为默认的 报价通 / RPM / PDMS / 研发准备 布局">↺ 恢复默认布局</button>
+      </div>
+
+      <div class="fl-unplaced-bar hidden" id="flUnplacedBar"></div>
+
+      <div class="fl-workspace">
+        <div class="fl-canvas-wrap">
+          <div class="fl-canvas-head">
+            <span>📐 粗略结构画布（12 列栅格 · 拖拽移动 / 拉边缩放）</span>
+            <span id="flOverlapWarn" class="tag hidden" style="background:#FFFBEB; color:#B45309; border-color:#FDE68A; font-size:10.8px;">⚠ 存在色块重叠，建议错开摆放</span>
+          </div>
+          <div class="fl-col-ruler">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          </div>
+          <div class="fl-canvas" id="flSchematicCanvas"></div>
+        </div>
+
+        <div class="fl-inspector">
+          <div id="flSelectedInspector"></div>
+          <div style="border-top:1px solid var(--border); padding-top:9px;">
+            <div class="fl-insp-hd" style="margin-bottom:6px;">
+              <span>已上图系统</span>
+              <span class="tag tag-muted" id="flSysCountTag" style="font-size:10.5px;">0 个</span>
+            </div>
+            <div class="fl-sys-list" id="flSysList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pmp-modal-foot">
+      <span style="font-size:11.4px; color:var(--ink-3);">提示：从流程图删除系统不会删除表格或甘特图数据；所有布局修改均自动同步云端且支持顶部「↶ 撤销」。</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-sm" id="flCancelBtn">取消</button>
+        <button type="button" class="btn btn-sm btn-primary" id="flApplyBtn">✓ 应用到流程图</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="./data/seed-fallback.js"></script>
 <script src="./assets/schema-v2.js"></script>
@@ -3226,7 +3595,7 @@ function computeNodeChain(startNodeId) {
 
 function getBox(id, stageRect) {
   let el = document.getElementById(id);
-  if (!el) return null;
+  if (!el || el.closest('#flowBuiltinPark')) return null;
   let r = el.getBoundingClientRect();
   // If node is hidden inside a collapsed dev-lane or L2 module card, anchor arrow cleanly to its header
   const collapsedDevLane = el.closest('.dev-lane.is-collapsed');
@@ -3281,35 +3650,38 @@ function buildRoundedPolyline(pts, radius = 10) {
 function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
   const srcEl = document.getElementById(a.from);
   const tgtEl = document.getElementById(a.to);
+  const srcLane = srcEl ? srcEl.closest('.lane, .dev-lane') : null;
+  const tgtLane = tgtEl ? tgtEl.closest('.lane, .dev-lane') : null;
   const srcInDev = !!(srcEl && srcEl.closest('#devPrepLane'));
   const tgtInDev = !!(tgtEl && tgtEl.closest('#devPrepLane'));
 
   const devLaneEl = document.getElementById('devPrepLane');
-  const devLaneRect = devLaneEl ? devLaneEl.getBoundingClientRect() : null;
+  const devLaneRect = (devLaneEl && !devLaneEl.classList.contains('hidden')) ? devLaneEl.getBoundingClientRect() : null;
   const devTop = devLaneRect ? (devLaneRect.top - stageRect.top) : (s.top - 36);
   const isDevCollapsed = !!(devLaneEl && devLaneEl.classList.contains('is-collapsed'));
+  const isDevHorizontalBottom = !!(devLaneEl && !devLaneEl.classList.contains('is-vertical-lane') && devLaneRect);
 
-  const laneQt = document.querySelector('.lane-qt');
-  const laneRpm = document.querySelector('.lane-rpm');
-  const lanePdms = document.querySelector('.lane-pdms');
-  const qtRight = laneQt ? (laneQt.getBoundingClientRect().right - stageRect.left) : 300;
-  const rpmLeft = laneRpm ? (laneRpm.getBoundingClientRect().left - stageRect.left) : 400;
-  const rpmRight = laneRpm ? (laneRpm.getBoundingClientRect().right - stageRect.left) : 760;
-  const pdmsLeft = lanePdms ? (lanePdms.getBoundingClientRect().left - stageRect.left) : 860;
+  const laneQt = document.getElementById('laneBuiltinQt');
+  const laneRpm = document.getElementById('laneBuiltinRpm');
+  const lanePdms = document.getElementById('laneBuiltinPdms');
+  const qtRight = laneQt && laneQt.offsetParent ? (laneQt.getBoundingClientRect().right - stageRect.left) : 300;
+  const rpmLeft = laneRpm && laneRpm.offsetParent ? (laneRpm.getBoundingClientRect().left - stageRect.left) : 400;
+  const rpmRight = laneRpm && laneRpm.offsetParent ? (laneRpm.getBoundingClientRect().right - stageRect.left) : 760;
+  const pdmsLeft = lanePdms && lanePdms.offsetParent ? (lanePdms.getBoundingClientRect().left - stageRect.left) : 860;
 
-  // Case 1: Source inside bottom horizontal 研发准备 lane -> target in top 3 lanes
-  if (srcInDev && !tgtInDev) {
+  // Case 1: Source inside bottom horizontal 研发准备 lane -> target sitting above it
+  if (srcInDev && !tgtInDev && isDevHorizontalBottom && devTop > t.bottom - 10) {
     const srcMod = srcEl ? srcEl.closest('.mod-card') : null;
     const srcModRect = (srcMod && !isDevCollapsed) ? srcMod.getBoundingClientRect() : null;
     const srcModLeft = srcModRect ? (srcModRect.left - stageRect.left) : s.left;
     const srcModRight = srcModRect ? (srcModRect.right - stageRect.left) : s.right;
-    const tgtInQt = !!(tgtEl && tgtEl.closest('.lane-qt'));
-    const tgtInRpm = !!(tgtEl && tgtEl.closest('.lane-rpm'));
+    const tgtInQt = !!(tgtEl && tgtEl.closest('#laneBuiltinQt'));
+    const tgtInRpm = !!(tgtEl && tgtEl.closest('#laneBuiltinRpm'));
 
     if (tgtInQt || a.route === 'left-inner' || a.route === 'left-outer') {
       const idx = a.route === 'left-outer' ? 1 : a.route === 'left-inner' ? 0 : (trackCounters.left++);
       const corridorY = devTop - (10 + idx * 8);
-      const leftTrackX = Math.max(6, 21 - idx * 9);
+      const leftTrackX = Math.max(6, Math.min(21, t.left - 14) - idx * 7);
       const endX = t.left - 5;
       if (isDevCollapsed) {
         const startX = stageRect.width * (0.48 - idx * 0.04);
@@ -3321,7 +3693,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
 
     if (tgtInRpm) {
       const idx = trackCounters.mid++;
-      const gutter1X = Math.max(qtRight + 14, rpmLeft - 22 - idx * 8);
+      const gutter1X = Math.max(qtRight + 10, rpmLeft - 18 - idx * 7);
       const corridorY = devTop - (12 + idx * 6);
       const endX = t.left - 5;
       if (isDevCollapsed) {
@@ -3332,22 +3704,23 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
       return { d: buildRoundedPolyline([startPt, [exitX, s.cy], [exitX, corridorY], [gutter1X, corridorY], [gutter1X, t.cy], [endX, t.cy]], 9) };
     }
 
-    // Target in PDMS (Lane 3)
+    // Target in PDMS or other upper lane
     const idx = trackCounters.right++;
-    const gutter2X = Math.max(rpmRight + 18, pdmsLeft - 24 - idx * 8);
-    const corridorY = devTop - (15 + idx * 6);
+    const gutter2X = Math.max(12, t.left - 18 - idx * 7);
+    const corridorY = devTop - (14 + idx * 6);
     const endX = t.left - 5;
     if (isDevCollapsed) {
       return { d: buildRoundedPolyline([[gutter2X, devTop], [gutter2X, t.cy], [endX, t.cy]], 9) };
     }
-    const sepRightX = srcModRight + 16 + idx * 6;
-    return { d: buildRoundedPolyline([[s.right + 3, s.cy], [sepRightX, s.cy], [sepRightX, corridorY], [gutter2X, corridorY], [gutter2X, t.cy], [endX, t.cy]], 9) };
+    const sepRightX = s.cx < gutter2X ? Math.min(gutter2X, srcModRight + 14 + idx * 6) : Math.max(gutter2X, srcModLeft - 14 - idx * 6);
+    const startPt = s.cx < gutter2X ? [s.right + 3, s.cy] : [s.left - 3, s.cy];
+    return { d: buildRoundedPolyline([startPt, [sepRightX, s.cy], [sepRightX, corridorY], [gutter2X, corridorY], [gutter2X, t.cy], [endX, t.cy]], 9) };
   }
 
-  // Case 2: Target inside bottom horizontal 研发准备 lane (top lane -> 研发准备)
-  if (!srcInDev && tgtInDev) {
+  // Case 2: Target inside bottom horizontal 研发准备 lane (upper lane -> 研发准备)
+  if (!srcInDev && tgtInDev && isDevHorizontalBottom && devTop > s.bottom - 10) {
     const idx = trackCounters.down++;
-    const gutterX = s.cx < rpmLeft ? (qtRight + 28 + idx * 7) : (rpmRight + 28 + idx * 7);
+    const gutterX = s.right + 18 + idx * 7;
     const corridorY = devTop - 12 - idx * 5;
     return {
       d: buildRoundedPolyline([
@@ -3360,23 +3733,21 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
     };
   }
 
-  // Case 3: Both inside 研发准备 lane
-  if (srcInDev && tgtInDev) {
-    if (s.right < t.left - 12) {
+  // Case 3: Both inside the same lane (horizontal or vertical)
+  if (srcLane && srcLane === tgtLane) {
+    const isHoriz = srcLane.classList.contains('is-horizontal-lane') || (srcInDev && isDevHorizontalBottom);
+    if (isHoriz && s.right < t.left - 12) {
       const x1 = s.right + 3, y1 = s.cy, x2 = t.left - 5, y2 = t.cy;
       const midX = (x1 + x2) / 2;
       return { d: `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}` };
     }
     const idx = trackCounters.same++;
-    const arcY = Math.min(s.top, t.top) - 12 - idx * 7;
-    return { d: buildRoundedPolyline([[s.cx, s.top - 2], [s.cx, arcY], [t.cx, arcY], [t.cx, t.top - 5]], 7) };
-  }
-
-  // Case 4: Same vertical swimlane (e.g. RPM -> RPM)
-  if (Math.abs(s.cx - t.cx) < 120) {
-    const idx = trackCounters.same++;
-    const inQt = !!(srcEl && srcEl.closest('.lane-qt'));
-    if (inQt) {
+    if (isHoriz) {
+      const arcY = Math.min(s.top, t.top) - 12 - idx * 7;
+      return { d: buildRoundedPolyline([[s.cx, s.top - 2], [s.cx, arcY], [t.cx, arcY], [t.cx, t.top - 5]], 7) };
+    }
+    const isLeftEdge = s.left < 90;
+    if (isLeftEdge) {
       const loopX = Math.max(8, Math.min(s.left, t.left) - 18 - idx * 8);
       return { d: buildRoundedPolyline([[s.left - 3, s.cy], [loopX, s.cy], [loopX, t.cy], [t.left - 5, t.cy]], 8) };
     }
@@ -3384,8 +3755,29 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
     return { d: buildRoundedPolyline([[s.right + 3, s.cy], [loopX, s.cy], [loopX, t.cy], [t.right + 5, t.cy]], 8) };
   }
 
+  // Case 4: Vertically stacked different lanes (overlapping X ranges)
+  const xOverlap = Math.min(s.right, t.right) - Math.max(s.left, t.left);
+  if (xOverlap > -10 && (t.top > s.bottom + 14 || s.top > t.bottom + 14)) {
+    const idx = trackCounters.down++;
+    if (t.top > s.bottom + 14) {
+      const midY = (s.bottom + t.top) / 2 + (idx % 3 - 1) * 5;
+      return {
+        d: buildRoundedPolyline([[s.cx, s.bottom + 3], [s.cx, midY], [t.cx, midY], [t.cx, t.top - 5]], 9),
+        labelX: (s.cx + t.cx) / 2,
+        labelY: midY
+      };
+    } else {
+      const midY = (t.bottom + s.top) / 2 + (idx % 3 - 1) * 5;
+      return {
+        d: buildRoundedPolyline([[s.cx, s.top - 3], [s.cx, midY], [t.cx, midY], [t.cx, t.bottom + 5]], 9),
+        labelX: (s.cx + t.cx) / 2,
+        labelY: midY
+      };
+    }
+  }
+
   // Case 5: Reverse horizontal (right -> left across lanes)
-  if (t.right < s.left - 30) {
+  if (t.right < s.left - 24) {
     const x1 = s.left - 4, y1 = s.cy, x2 = t.right + 5, y2 = t.cy;
     const midX = (x1 + x2) / 2 + (a.gutterOffset || 0);
     return {
@@ -3395,12 +3787,11 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
     };
   }
 
-  // Case 6: Standard left-to-right across vertical swimlanes (adjacent or skip-lane)
+  // Case 6: Standard left-to-right across lanes (adjacent or skip-lane)
   const x1 = s.right + 4;
   const y1 = s.cy;
   const x2 = t.left - 5;
   const y2 = t.cy;
-  // Skip-lane (e.g. 报价通 -> PDMS) uses a clean elevated arc so it doesn't slice straight through RPM text
   if (x2 - x1 > 260) {
     const idx = trackCounters.skip++;
     const cx1 = x1 + 60, cx2 = x2 - 60;
@@ -3416,7 +3807,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
 }
 
 function getAllCollapsibleModCards() {
-  return [...document.querySelectorAll('#swimlaneStage .mod-card[id]')].filter(card => {
+  return [...document.querySelectorAll('#flowLayoutGrid .mod-card[id]')].filter(card => {
     if (card.classList.contains('standalone')) return false;
     const lane = card.closest('.dev-lane');
     if (lane && lane.classList.contains('hidden')) return false;
@@ -4397,34 +4788,110 @@ function getDdlHeaderLabel() {
   return activeMenu === 'old' ? '实际DDL' : 'DDL';
 }
 
-function getFlowNodeDomId(row) {
-  if (!row || row.parentId) return null; // Subtasks are never rendered on the flowchart
-  if (row.nodeId) return row.nodeId;
-  if ((row.l1 || '').trim() === '研发准备') return `dev-node-${row.id}`;
-  return null;
+// ==================== 4.2 DYNAMIC FLOWCHART SYSTEM LAYOUT ENGINE ====================
+const FLOW_SYS_THEMES = [
+  { key: 'teal',    label: '青绿',   swatch: '#0F766E' },
+  { key: 'blue',    label: '科技蓝', swatch: '#1D4ED8' },
+  { key: 'purple',  label: '紫罗兰', swatch: '#6D28D9' },
+  { key: 'slate',   label: '深灰',   swatch: '#334155' },
+  { key: 'amber',   label: '琥珀橙', swatch: '#D97706' },
+  { key: 'emerald', label: '翡翠绿', swatch: '#059669' },
+  { key: 'rose',    label: '玫红',   swatch: '#E11D48' },
+  { key: 'indigo',  label: '靛蓝',   swatch: '#4338CA' }
+];
+const BUILTIN_SYS_DOM_MAP = {
+  qt: 'laneBuiltinQt',
+  rpm: 'laneBuiltinRpm',
+  pdms: 'laneBuiltinPdms',
+  dev: 'devPrepLane'
+};
+const BUILTIN_SYS_NAME_MAP = {
+  '报价通': { id: 'sys-qt',   builtin: 'qt',   theme: 'teal',   sub: '源头材料与双签触发', defaultRect: { col: 1, colSpan: 4, row: 1, rowSpan: 3 } },
+  'RPM':   { id: 'sys-rpm',  builtin: 'rpm',  theme: 'blue',   sub: '立项 · 同步 · 配置 · 执行', defaultRect: { col: 5, colSpan: 4, row: 1, rowSpan: 3 } },
+  'PDMS':  { id: 'sys-pdms', builtin: 'pdms', theme: 'purple', sub: '同步 · 统计 · 邮件输出', defaultRect: { col: 9, colSpan: 4, row: 1, rowSpan: 3 } },
+  '研发准备': { id: 'sys-dev',  builtin: 'dev',  theme: 'slate',  sub: '环境同步 · 模板准备 · 脚本调试', defaultRect: { col: 1, colSpan: 12, row: 4, rowSpan: 1 } }
+};
+
+function createDefaultFlowLayout(includeDev = true) {
+  const systems = [
+    { id: 'sys-qt',   system: '报价通', builtin: 'qt',   col: 1, colSpan: 4, row: 1, rowSpan: 3, theme: 'teal',   sub: '源头材料与双签触发' },
+    { id: 'sys-rpm',  system: 'RPM',   builtin: 'rpm',  col: 5, colSpan: 4, row: 1, rowSpan: 3, theme: 'blue',   sub: '立项 · 同步 · 配置 · 执行' },
+    { id: 'sys-pdms', system: 'PDMS',  builtin: 'pdms', col: 9, colSpan: 4, row: 1, rowSpan: 3, theme: 'purple', sub: '同步 · 统计 · 邮件输出' }
+  ];
+  if (includeDev) {
+    systems.push({ id: 'sys-dev', system: '研发准备', builtin: 'dev', col: 1, colSpan: 12, row: 4, rowSpan: 1, theme: 'slate', sub: '环境同步 · 模板准备 · 脚本调试' });
+  }
+  return { version: 1, cols: 12, systems };
 }
 
-// Render horizontal bottom lane for 研发准备 rows (isolated to menus whose table contains 研发准备 rows)
-function renderDevPrepLane() {
-  const laneEl = document.getElementById('devPrepLane');
-  const bodyEl = document.getElementById('devPrepBody');
-  const badgeEl = document.getElementById('devPrepSummaryBadge');
-  if (!laneEl || !bodyEl) return;
-
-  const devRows = (tableState.rows || []).filter(r => !r.parentId && (r.l1 || '').trim() === '研发准备');
-  if (!devRows.length) {
-    laneEl.classList.add('hidden');
-    bodyEl.innerHTML = '';
-    updateDevDepsToggleBtn();
-    return;
+function getEffectiveFlowLayout() {
+  if (tableState?.flowLayout && Array.isArray(tableState.flowLayout.systems)) {
+    return tableState.flowLayout;
   }
+  const hasDevRows = (tableState?.rows || []).some(r => !r.parentId && (r.l1 || '').trim() === '研发准备');
+  return createDefaultFlowLayout(hasDevRows);
+}
 
-  laneEl.classList.remove('hidden');
+function isSystemInFlowLayout(sysName) {
+  const s = (sysName || '').trim();
+  if (!s) return false;
+  const layout = getEffectiveFlowLayout();
+  return (layout.systems || []).some(item => (item.system || '').trim() === s);
+}
 
-  // Group by normalized L2 (unifies minor typo 模版/模板 into one clean group)
+function getSystemThemeFromLayout(sysName) {
+  const s = (sysName || '').trim();
+  if (!s) return null;
+  const layout = getEffectiveFlowLayout();
+  const hit = (layout.systems || []).find(item => (item.system || '').trim() === s);
+  return hit ? (hit.theme || 'amber') : null;
+}
+
+function isSystemLaneHorizontal(sys) {
+  if (!sys) return false;
+  return (sys.colSpan || 4) >= 7 || ((sys.colSpan || 4) >= 6 && (sys.rowSpan || 1) === 1);
+}
+
+function getFlowNodeDomId(row) {
+  if (!row || row.parentId) return null; // Subtasks are never rendered on the flowchart
+  const sysName = (row.l1 || '').trim();
+  if (!isSystemInFlowLayout(sysName)) return null;
+  if (row.nodeId) return row.nodeId;
+  if (sysName === '研发准备') return `dev-node-${row.id}`;
+  return `sys-node-${row.id}`;
+}
+
+function bindDynamicFlowCardHandlers(containerEl) {
+  if (!containerEl) return;
+  containerEl.querySelectorAll('.mod-collapse-btn[data-mod-toggle]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleModCollapse(btn.dataset.modToggle);
+    });
+  });
+  containerEl.querySelectorAll('.mod-head').forEach(head => {
+    head.title = '点击高亮整个模块并筛选表格（按住 Shift 可多选多个模块）';
+    head.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.shiftKey) e.preventDefault();
+      focusLinkedModule(head.closest('.mod-card'), e.shiftKey);
+    });
+  });
+  containerEl.querySelectorAll('.f-node[data-row-id]').forEach(el => {
+    el.addEventListener('mouseenter', () => showNodePopover(el));
+    el.addEventListener('mouseleave', hideNodePopover);
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.shiftKey) e.preventDefault();
+      handleFlowchartNodeClick(el.dataset.id, el.dataset.rowId, e.shiftKey, el);
+    });
+  });
+}
+
+function buildDynamicModulesHtml(rows, modKeyPrefix, domPrefix, nodeIdPrefix, isHorizontal = false) {
   const groups = [];
   const groupMap = new Map();
-  devRows.forEach(r => {
+  rows.forEach(r => {
     const rawL2 = (r.l2 || '').trim() || '未分组';
     const normKey = rawL2.replace(/模版/g, '模板');
     let grp = groupMap.get(normKey);
@@ -4436,70 +4903,230 @@ function renderDevPrepLane() {
     grp.rows.push(r);
   });
 
-  if (badgeEl) {
-    badgeEl.textContent = `${groups.length} 组 · ${devRows.length} 项`;
-  }
-
   const collapsedSet = uiState.collapsedMods || new Set();
-  bodyEl.innerHTML = groups.map((g, idx) => {
-    const modKey = `m-dev:${g.key}`;
-    const domId = `m-dev-${idx}`;
-    const isCol = collapsedSet.has(modKey);
-    const sepHtml = idx > 0 ? '<div class="dev-flow-sep" title="研发准备横向阶段">→</div>' : '';
-    const itemsHtml = g.rows.map(r => {
-      const title = (r.l3 || '').trim() || '（未命名步骤）';
-      const noteHtml = r.note ? `<div class="f-node-note">${escapeHtml(r.note)}</div>` : '';
-      const domId = `dev-node-${r.id}`;
+  return {
+    groupCount: groups.length,
+    html: groups.map((g, idx) => {
+      const modKey = `${modKeyPrefix}:${g.key}`;
+      const domId = `${domPrefix}-${idx}`;
+      const isCol = collapsedSet.has(modKey);
+      const sepHtml = idx > 0
+        ? (isHorizontal
+            ? '<div class="dev-flow-sep" title="模块流转">→</div>'
+            : '<div class="intra-flow"><div class="intra-flow-line"></div><div class="intra-flow-head"></div></div>')
+        : '';
+      const itemsHtml = g.rows.map(r => {
+        const title = (r.l3 || '').trim() || '（未命名步骤）';
+        const noteHtml = r.note ? `<div class="f-node-note">${escapeHtml(r.note)}</div>` : '';
+        const nDomId = `${nodeIdPrefix}-${r.id}`;
+        return `
+          <div class="f-node" id="${escapeAttr(nDomId)}" data-id="${escapeAttr(nDomId)}" data-row-id="${escapeAttr(r.id)}">
+            <div class="f-node-title"><span>${escapeHtml(title)}</span></div>
+            ${noteHtml}
+          </div>
+        `;
+      }).join('');
       return `
-        <div class="f-node" id="${escapeAttr(domId)}" data-id="${escapeAttr(domId)}" data-row-id="${escapeAttr(r.id)}">
-          <div class="f-node-title"><span>${escapeHtml(title)}</span></div>
-          ${noteHtml}
+        ${sepHtml}
+        <div class="mod-card ${isCol ? 'is-collapsed' : ''}" id="${escapeAttr(domId)}" data-mod-key="${escapeAttr(modKey)}">
+          <div class="mod-head">
+            <span>${escapeHtml(g.label)}</span>
+            <span class="mod-head-right">
+              <span class="mod-badge">${g.rows.length} 项</span>
+              <button type="button" class="mod-collapse-btn" data-mod-toggle="${escapeAttr(modKey)}" title="收起/展开「${escapeAttr(g.label)}」" aria-label="收起/展开"><span class="mod-collapse-icon">▾</span></button>
+            </span>
+          </div>
+          <div class="mod-items">${itemsHtml}</div>
         </div>
       `;
-    }).join('');
+    }).join('')
+  };
+}
 
-    return `
-      ${sepHtml}
-      <div class="mod-card ${isCol ? 'is-collapsed' : ''}" id="${domId}" data-mod-key="${escapeAttr(modKey)}">
-        <div class="mod-head">
-          <span>${escapeHtml(g.label)}</span>
-          <span class="mod-head-right">
-            <span class="mod-badge">${g.rows.length} 项</span>
-            <button type="button" class="mod-collapse-btn" data-mod-toggle="${escapeAttr(modKey)}" title="收起/展开「${escapeAttr(g.label)}」" aria-label="收起/展开"><span class="mod-collapse-icon">▾</span></button>
-          </span>
+function renderFlowSystemLayout() {
+  const gridEl = document.getElementById('flowLayoutGrid');
+  const parkEl = document.getElementById('flowBuiltinPark');
+  if (!gridEl || !parkEl) return;
+
+  const layout = getEffectiveFlowLayout();
+  const systems = Array.isArray(layout.systems) ? layout.systems : [];
+  const isCustomSaved = !!(tableState?.flowLayout && Array.isArray(tableState.flowLayout.systems));
+
+  // 1. Park all built-in lanes first so static listeners remain intact, and clear previous custom lanes
+  Object.values(BUILTIN_SYS_DOM_MAP).forEach(domId => {
+    const el = document.getElementById(domId);
+    if (el) {
+      el.classList.remove(
+        'is-horizontal-lane', 'is-vertical-lane',
+        'theme-teal', 'theme-blue', 'theme-purple', 'theme-slate', 'theme-amber', 'theme-rose', 'theme-emerald', 'theme-indigo'
+      );
+      el.style.gridColumn = '';
+      el.style.gridRow = '';
+      el.style.minHeight = '';
+      if (el.parentElement !== parkEl) parkEl.appendChild(el);
+      // Clean previously injected extra-node wrappers in built-in lanes
+      el.querySelectorAll('.lane-extra-wrap').forEach(w => w.remove());
+    }
+  });
+  gridEl.innerHTML = '';
+
+  // Sort systems by visual reading order (row asc, col asc) for logical DOM tab order
+  const ordered = systems.slice().sort((a, b) => (a.row - b.row) || (a.col - b.col));
+  const themeClsList = FLOW_SYS_THEMES.map(t => `theme-${t.key}`);
+
+  ordered.forEach((sys, orderIdx) => {
+    const col = Math.max(1, Math.min(12, Number(sys.col) || 1));
+    const colSpan = Math.max(2, Math.min(12 - col + 1, Number(sys.colSpan) || 4));
+    const row = Math.max(1, Number(sys.row) || 1);
+    const rowSpan = Math.max(1, Number(sys.rowSpan) || 1);
+    const theme = sys.theme || 'amber';
+    const horiz = isSystemLaneHorizontal({ colSpan, rowSpan });
+    const minH = Math.max(88, rowSpan * 72);
+
+    if (sys.builtin && BUILTIN_SYS_DOM_MAP[sys.builtin]) {
+      const el = document.getElementById(BUILTIN_SYS_DOM_MAP[sys.builtin]);
+      if (!el) return;
+
+      if (sys.builtin === 'dev') {
+        renderDevPrepLane(isCustomSaved);
+        if (el.classList.contains('hidden')) return;
+        el.classList.toggle('is-vertical-lane', !horiz);
+        el.classList.add(`theme-${theme}`);
+      } else {
+        el.classList.remove('hidden');
+        el.classList.toggle('is-horizontal-lane', horiz);
+        el.classList.add(`theme-${theme}`);
+        const stepNumEl = el.querySelector('.lane-step-num span');
+        if (stepNumEl) stepNumEl.textContent = String(orderIdx + 1);
+
+        // Render any extra unmapped table parent rows belonging to this built-in system (e.g. newly added rows with nodeId=null)
+        const extraRows = (tableState.rows || []).filter(
+          r => !r.parentId && !r.nodeId && (r.l1 || '').trim() === sys.system
+        );
+        if (extraRows.length) {
+          const laneBody = el.querySelector('.lane-body');
+          if (laneBody) {
+            const extraWrap = document.createElement('div');
+            extraWrap.className = 'lane-extra-wrap';
+            const built = buildDynamicModulesHtml(extraRows, `m-extra-${sys.builtin}`, `m-extra-${sys.builtin}`, 'sys-node', false);
+            extraWrap.innerHTML = built.html;
+            laneBody.appendChild(extraWrap);
+            bindDynamicFlowCardHandlers(extraWrap);
+          }
+        }
+      }
+
+      el.style.gridColumn = `${col} / span ${colSpan}`;
+      el.style.gridRow = `${row} / span ${rowSpan}`;
+      el.style.minHeight = `${minH}px`;
+      const cfgBtn = el.querySelector('.lane-cfg-btn');
+      if (cfgBtn) cfgBtn.dataset.openSysCfg = sys.id;
+      gridEl.appendChild(el);
+      return;
+    }
+
+    // Custom L1 System Lane
+    const sysRows = (tableState.rows || []).filter(r => !r.parentId && (r.l1 || '').trim() === sys.system);
+    const laneEl = document.createElement('div');
+    laneEl.className = `lane custom-sys-lane theme-${theme}${horiz ? ' is-horizontal-lane' : ''}`;
+    laneEl.id = `laneCustom_${sys.id}`;
+    laneEl.dataset.sysId = sys.id;
+    laneEl.dataset.sysName = sys.system;
+    laneEl.style.gridColumn = `${col} / span ${colSpan}`;
+    laneEl.style.gridRow = `${row} / span ${rowSpan}`;
+    laneEl.style.minHeight = `${minH}px`;
+
+    const badgeChar = (sys.system || '系').trim().slice(0, 1);
+    const bodyBuilt = sysRows.length
+      ? buildDynamicModulesHtml(sysRows, `m-cus-${sys.id}`, `m-cus-${sys.id}`, 'sys-node', horiz)
+      : null;
+
+    laneEl.innerHTML = `
+      <div class="lane-head">
+        <div class="lane-title">
+          <span class="lane-step-num"><span>${escapeHtml(badgeChar)}</span></span>
+          <span>${escapeHtml(sys.system)}</span>
         </div>
-        <div class="mod-items">${itemsHtml}</div>
+        <div class="lane-head-right">
+          <span class="mod-badge">${sysRows.length} 项</span>
+          <button type="button" class="lane-cfg-btn" data-open-sys-cfg="${escapeAttr(sys.id)}" title="调整「${escapeAttr(sys.system)}」位置、尺寸或增删系统">⚙</button>
+        </div>
+      </div>
+      <div class="lane-body">
+        ${bodyBuilt ? bodyBuilt.html : `
+          <div class="lane-empty-state">
+            <div>暂无「<b>${escapeHtml(sys.system)}</b>」主任务</div>
+            <button type="button" class="btn btn-sm" data-quick-add-sys-row="${escapeAttr(sys.system)}">+ 新建「${escapeHtml(sys.system)}」任务行</button>
+          </div>
+        `}
       </div>
     `;
-  }).join('');
 
-  laneEl.classList.toggle('is-collapsed', !!uiState.devLaneCollapsed);
+    bindDynamicFlowCardHandlers(laneEl);
+    laneEl.querySelector('[data-open-sys-cfg]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFlowLayoutModal(sys.id);
+    });
+    laneEl.querySelector('[data-quick-add-sys-row]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pushUndoSnapshot(`新增「${sys.system}」任务行`);
+      tableState.rows.push({
+        id: 'r_' + Date.now(),
+        parentId: null,
+        nodeId: null,
+        l1: sys.system,
+        l2: '默认模块',
+        l3: '',
+        note: '',
+        custom: new Array(tableState.customHeaders.length).fill('')
+      });
+      persistNow();
+      renderTable();
+    });
+    gridEl.appendChild(laneEl);
+  });
 
-  // Bind collapse buttons, module-head selection & hover popovers on dynamically rendered 研发准备 cards
-  bodyEl.querySelectorAll('.mod-collapse-btn[data-mod-toggle]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleModCollapse(btn.dataset.modToggle);
-    });
-  });
-  bodyEl.querySelectorAll('.mod-head').forEach(head => {
-    head.title = '点击高亮整个模块并筛选表格（按住 Shift 可多选多个模块）';
-    head.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (e.shiftKey) e.preventDefault();
-      focusLinkedModule(head.closest('.mod-card'), e.shiftKey);
-    });
-  });
-  bodyEl.querySelectorAll('.f-node[data-row-id]').forEach(el => {
-    el.addEventListener('mouseenter', () => showNodePopover(el));
-    el.addEventListener('mouseleave', hideNodePopover);
-    el.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (e.shiftKey) e.preventDefault();
-      handleFlowchartNodeClick(el.dataset.id, el.dataset.rowId, e.shiftKey, el);
-    });
-  });
+  // Hide empty state if user deleted every system from flowchart
+  if (!gridEl.children.length) {
+    gridEl.innerHTML = `
+      <div style="grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--ink-3); border: 1.5px dashed var(--border-strong); border-radius: 10px; background: #FAFBFC;">
+        <div style="margin-bottom: 10px;">当前流程图暂无展示中的系统泳道</div>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openFlowLayoutModal()">🧩 打开系统布局管理添加系统</button>
+      </div>
+    `;
+  }
   updateDevDepsToggleBtn();
+}
+
+// Render 研发准备 lane contents (placed dynamically inside #flowLayoutGrid by renderFlowSystemLayout)
+function renderDevPrepLane(forceShowWhenEmpty = false) {
+  const laneEl = document.getElementById('devPrepLane');
+  const bodyEl = document.getElementById('devPrepBody');
+  const badgeEl = document.getElementById('devPrepSummaryBadge');
+  if (!laneEl || !bodyEl) return;
+
+  const devRows = (tableState.rows || []).filter(r => !r.parentId && (r.l1 || '').trim() === '研发准备');
+  if (!devRows.length && !forceShowWhenEmpty) {
+    laneEl.classList.add('hidden');
+    bodyEl.innerHTML = '';
+    return;
+  }
+
+  laneEl.classList.remove('hidden');
+  if (!devRows.length) {
+    if (badgeEl) badgeEl.textContent = '0 项';
+    bodyEl.innerHTML = `<div class="lane-empty-state"><div>暂无「研发准备」任务行，可在下方表格添加第一层为「研发准备」的行</div></div>`;
+    laneEl.classList.toggle('is-collapsed', !!uiState.devLaneCollapsed);
+    return;
+  }
+
+  const built = buildDynamicModulesHtml(devRows, 'm-dev', 'm-dev', 'dev-node', true);
+  if (badgeEl) {
+    badgeEl.textContent = `${built.groupCount} 组 · ${devRows.length} 项`;
+  }
+  bodyEl.innerHTML = built.html;
+  laneEl.classList.toggle('is-collapsed', !!uiState.devLaneCollapsed);
+  bindDynamicFlowCardHandlers(bodyEl);
 }
 
 function rowHasCollectYes(row) {
@@ -5130,7 +5757,7 @@ function rowMatchesSingleFlowFilter(s, fk) {
 }
 
 function applyFlowFlagFilterHighlight() {
-  const allNodes = document.querySelectorAll('#swimlaneStage .f-node, #swimlaneStage .mod-card.standalone');
+  const allNodes = document.querySelectorAll('#flowLayoutGrid .f-node, #flowLayoutGrid .mod-card.standalone');
   allNodes.forEach(el => el.classList.remove('flag-dimmed', 'flag-hit'));
   const selFilters = getFlowFlagFilters();
   const matchTag = document.getElementById('flowHlMatchTag');
@@ -5178,8 +5805,8 @@ function applyFlowFlagFilterHighlight() {
 }
 
 function syncFlowNodePriorities() {
-  // Rebuild dynamic horizontal 研发准备 lane first so its cards receive full decorations & filters
-  renderDevPrepLane();
+  // Rebuild dynamic 12-column system layout (built-in + custom system lanes) first so all cards receive full decorations & filters
+  renderFlowSystemLayout();
 
   // Clear all existing dynamic decorations on flowchart nodes
   document.querySelectorAll('#swimlaneStage .f-node, #swimlaneStage .mod-card.standalone').forEach(el => {
@@ -6042,18 +6669,32 @@ function renderGanttChart() {
 
   // Legend
   if (legendEl) {
-    const colorLegend = uiState.ganttColor === 'sys'
-      ? `
-        <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#0F766E;"></span>报价通</span>
-        <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#1D4ED8;"></span>RPM</span>
-        <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#6D28D9;"></span>PDMS</span>
-        <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#334155;"></span>研发准备</span>
-      `
-      : `
+    const themeSwatchMap = Object.fromEntries(FLOW_SYS_THEMES.map(t => [t.key, t.swatch]));
+    let colorLegend = '';
+    if (uiState.ganttColor === 'sys') {
+      const seenSys = new Set();
+      const legSysItems = [];
+      (getEffectiveFlowLayout().systems || []).forEach(s => {
+        if (s.system && !seenSys.has(s.system)) {
+          seenSys.add(s.system);
+          legSysItems.push({ name: s.system, color: themeSwatchMap[s.theme] || '#475569' });
+        }
+      });
+      tasks.forEach(t => {
+        if (t.l1 && !seenSys.has(t.l1)) {
+          seenSys.add(t.l1);
+          const th = getSystemThemeFromLayout(t.l1);
+          legSysItems.push({ name: t.l1, color: (th && themeSwatchMap[th]) || '#64748B' });
+        }
+      });
+      colorLegend = legSysItems.map(it => `<span class="gantt-leg-item"><span class="gantt-swatch" style="background:${it.color};"></span>${escapeHtml(it.name)}</span>`).join('');
+    } else {
+      colorLegend = `
         <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#E11D48;"></span>高优先级</span>
         <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#D97706;"></span>中优先级</span>
         <span class="gantt-leg-item"><span class="gantt-swatch" style="background:#2563EB;"></span>低优先级</span>
       `;
+    }
     const preCnt = activeGanttDeps.filter(d => d.type === 'prereq').length;
     const synCnt = activeGanttDeps.filter(d => d.type === 'sync').length;
     const depLegend = preCnt
@@ -6141,6 +6782,11 @@ function renderGanttChart() {
   // Task rows
   const sysBarCls = { '报价通': 'bar-qt', 'RPM': 'bar-rpm', 'PDMS': 'bar-pdms', '研发准备': 'bar-dev' };
   const priBarCls = { '高': 'bar-high', '中': 'bar-mid', '低': 'bar-low' };
+  const getBarClsForSystem = (sysName) => {
+    const th = getSystemThemeFromLayout(sysName);
+    if (th) return `bar-theme-${th}`;
+    return sysBarCls[sysName] || 'bar-none';
+  };
 
   tasks.forEach(t => {
     const startIdx = Math.max(0, diffDays(minDate, t.start));
@@ -6155,7 +6801,7 @@ function renderGanttChart() {
       : t.isDone
       ? 'bar-done'
       : uiState.ganttColor === 'sys'
-      ? (sysBarCls[t.l1] || 'bar-none')
+      ? getBarClsForSystem(t.l1)
       : (priBarCls[t.pri] || 'bar-none');
 
     const priPill = t.pri
@@ -6426,6 +7072,8 @@ function rowHasPriority(row, pri) {
 
 function l1PillClass(val) {
   const v = (val || '').trim();
+  const th = getSystemThemeFromLayout(v);
+  if (th) return `pill-theme-${th}`;
   if (v === '报价通') return 'pill-qt';
   if (v === 'RPM') return 'pill-rpm';
   if (v === 'PDMS') return 'pill-pdms';
@@ -6595,7 +7243,7 @@ function renderTable() {
   thead.innerHTML = `
     <tr>
       <th class="th-fixed col-freeze col-f0" style="text-align:center;">#</th>
-      <th class="th-fixed h1 col-freeze col-f1">第一层（系统）</th>
+      <th class="th-fixed h1 col-freeze col-f1">第一层（系统）${isPdmsFlowTemplate ? '<button type="button" class="th-sys-cfg-btn" id="thSysCfgBtn" title="在流程图中添加、删除或调整「第一层（系统）」的位置与初始尺寸">⚙</button>' : ''}</th>
       <th class="th-fixed h2 col-freeze col-f2">第二层（模块/阶段）</th>
       <th class="th-fixed h3 col-freeze col-f3">第三层（具体内容）</th>
       ${showRelColNow ? '<th class="th-fixed hrel" style="width:242px;">关联流向（可配置）</th>' : ''}
@@ -6614,6 +7262,11 @@ function renderTable() {
       `).join('')}
     </tr>
   `;
+
+  document.getElementById('thSysCfgBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openFlowLayoutModal();
+  });
 
   thead.querySelectorAll('.th-input').forEach(inp => {
     inp.addEventListener('focus', () => {
@@ -7091,6 +7744,10 @@ function renderTable() {
     el.addEventListener('focus', () => {
       const rIdx = Number(el.dataset.rowIdx);
       const row = tableState.rows[rIdx];
+      if (el.dataset.field === 'l1') {
+        el._l1BeforeFocus = (row?.l1 || '').trim();
+        el._l1RowId = row?.id || null;
+      }
       const fieldLabel = el.dataset.field
         ? (el.dataset.field === 'l3' ? '任务名称' : el.dataset.field === 'l2' ? '模块/阶段' : '系统')
         : (tableState.customHeaders[Number(el.dataset.customIdx)] || '自定义字段');
@@ -7099,6 +7756,13 @@ function renderTable() {
     });
     el.addEventListener('blur', () => {
       activeEditSessionUndo = null;
+      if (el.dataset.field === 'l1' && isPdmsFlowTemplate) {
+        const beforeVal = el._l1BeforeFocus || '';
+        const targetRowId = el._l1RowId;
+        setTimeout(() => {
+          maybePromptNewFlowSystem(targetRowId, beforeVal);
+        }, 90);
+      }
     });
     el.addEventListener('input', () => {
       commitEditSessionUndoIfNeeded('编辑单元格');
@@ -7813,8 +8477,618 @@ window.addEventListener("keydown", (e) => {
   } else if (e.key === "Escape") {
     closeRelPicker();
     closeAllDropdownPanels();
+    closeNewSystemPrompt();
+    closeFlowLayoutModal();
   }
 });
+
+// ==================== 8. NEW-SYSTEM BLUR PROMPT & SCHEMATIC FLOWCHART LAYOUT EDITOR ====================
+const declinedFlowSystems = new Set();
+let pendingPromptSysName = null;
+let flDraftLayout = null;
+let flSelectedSysId = null;
+let flRenamedMap = new Map(); // sysId -> originalName (to optionally sync table l1 on rename)
+const FL_ROW_HEIGHT = 56;
+
+function isFlowLayoutModalOpen() {
+  const m1 = document.getElementById('flowLayoutModal');
+  const m2 = document.getElementById('newSysPromptModal');
+  return !!((m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')));
+}
+
+function maybePromptNewFlowSystem(rowId, beforeVal) {
+  if (!isPdmsFlowTemplate || !tableState || isFlowLayoutModalOpen()) return;
+  const row = (tableState.rows || []).find(r => r.id === rowId);
+  if (!row || row.parentId) return;
+  const nextSys = (row.l1 || '').trim();
+  if (!nextSys || nextSys === beforeVal) return;
+  if (isSystemInFlowLayout(nextSys)) return;
+  if (declinedFlowSystems.has(nextSys)) return;
+  openNewSystemPrompt(nextSys);
+}
+
+function openNewSystemPrompt(sysName) {
+  const modal = document.getElementById('newSysPromptModal');
+  const badge = document.getElementById('newSysPromptBadge');
+  if (!modal || !badge) return;
+  pendingPromptSysName = sysName;
+  badge.textContent = sysName;
+  modal.classList.remove('hidden');
+}
+
+function closeNewSystemPrompt(recordDecline = false) {
+  const modal = document.getElementById('newSysPromptModal');
+  if (recordDecline && pendingPromptSysName) {
+    declinedFlowSystems.add(pendingPromptSysName);
+  }
+  pendingPromptSysName = null;
+  if (modal) modal.classList.add('hidden');
+}
+
+function rectsOverlap(a, b) {
+  const aCol2 = a.col + a.colSpan - 1;
+  const bCol2 = b.col + b.colSpan - 1;
+  const aRow2 = a.row + a.rowSpan - 1;
+  const bRow2 = b.row + b.rowSpan - 1;
+  return !(aCol2 < b.col || bCol2 < a.col || aRow2 < b.row || bRow2 < a.row);
+}
+
+function findSmartSlotForSystem(systems, sysName, preferW = 4, preferH = 2) {
+  const bi = BUILTIN_SYS_NAME_MAP[sysName];
+  if (bi) {
+    const defRect = bi.defaultRect;
+    const hit = systems.some(s => rectsOverlap(defRect, s));
+    if (!hit) return { ...defRect };
+  }
+  const w = Math.max(2, Math.min(12, preferW));
+  const h = Math.max(1, Math.min(6, preferH));
+  let maxBottom = 0;
+  systems.forEach(s => { maxBottom = Math.max(maxBottom, s.row + s.rowSpan - 1); });
+
+  // First try scanning existing rows + 2 extra rows for a clean non-overlapping slot
+  for (let r = 1; r <= maxBottom + 2; r++) {
+    for (let c = 1; c <= 13 - w; c++) {
+      const cand = { col: c, colSpan: w, row: r, rowSpan: h };
+      if (!systems.some(s => rectsOverlap(cand, s))) return cand;
+    }
+  }
+  return { col: 1, colSpan: w, row: maxBottom + 1, rowSpan: h };
+}
+
+function pickNextUnusedTheme(systems) {
+  const used = new Set((systems || []).map(s => s.theme));
+  const preferredOrder = ['amber', 'emerald', 'rose', 'indigo', 'teal', 'blue', 'purple', 'slate'];
+  for (const k of preferredOrder) {
+    if (!used.has(k)) return k;
+  }
+  return preferredOrder[(systems || []).length % preferredOrder.length];
+}
+
+function addSystemToDraft(sysNameRaw, themeOverride = null) {
+  if (!flDraftLayout) return null;
+  const sysName = String(sysNameRaw || '').trim();
+  if (!sysName) return null;
+  const existing = flDraftLayout.systems.find(s => (s.system || '').trim() === sysName);
+  if (existing) {
+    flSelectedSysId = existing.id;
+    renderFlowLayoutModal();
+    return existing;
+  }
+  const bi = BUILTIN_SYS_NAME_MAP[sysName];
+  const slot = findSmartSlotForSystem(
+    flDraftLayout.systems,
+    sysName,
+    bi ? bi.defaultRect.colSpan : 4,
+    bi ? bi.defaultRect.rowSpan : 2
+  );
+  const nextSys = bi
+    ? {
+        id: bi.id,
+        system: sysName,
+        builtin: bi.builtin,
+        col: slot.col,
+        colSpan: slot.colSpan,
+        row: slot.row,
+        rowSpan: slot.rowSpan,
+        theme: themeOverride || bi.theme,
+        sub: bi.sub
+      }
+    : {
+        id: 'sys_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        system: sysName,
+        builtin: null,
+        col: slot.col,
+        colSpan: slot.colSpan,
+        row: slot.row,
+        rowSpan: slot.rowSpan,
+        theme: themeOverride || pickNextUnusedTheme(flDraftLayout.systems),
+        sub: ''
+      };
+  flDraftLayout.systems.push(nextSys);
+  flSelectedSysId = nextSys.id;
+  declinedFlowSystems.delete(sysName);
+  renderFlowLayoutModal();
+  return nextSys;
+}
+
+function removeSystemFromDraft(sysId) {
+  if (!flDraftLayout) return;
+  flDraftLayout.systems = flDraftLayout.systems.filter(s => s.id !== sysId);
+  if (flSelectedSysId === sysId) {
+    flSelectedSysId = flDraftLayout.systems[0]?.id || null;
+  }
+  renderFlowLayoutModal();
+}
+
+function openFlowLayoutModal(focusSysId = null, preAddSysName = null) {
+  const modal = document.getElementById('flowLayoutModal');
+  if (!modal || !tableState) return;
+  flDraftLayout = deepClone(getEffectiveFlowLayout());
+  flRenamedMap = new Map();
+  flDraftLayout.systems.forEach(s => { flRenamedMap.set(s.id, s.system); });
+
+  if (preAddSysName) {
+    const added = addSystemToDraft(preAddSysName);
+    flSelectedSysId = added?.id || flDraftLayout.systems[0]?.id || null;
+  } else if (focusSysId && flDraftLayout.systems.some(s => s.id === focusSysId)) {
+    flSelectedSysId = focusSysId;
+  } else {
+    flSelectedSysId = flDraftLayout.systems[0]?.id || null;
+  }
+
+  const nameInput = document.getElementById('flNewSysNameInput');
+  if (nameInput) nameInput.value = '';
+  const themeSel = document.getElementById('flNewSysThemeSelect');
+  if (themeSel) themeSel.value = pickNextUnusedTheme(flDraftLayout.systems);
+
+  modal.classList.remove('hidden');
+  renderFlowLayoutModal();
+}
+
+function closeFlowLayoutModal() {
+  const modal = document.getElementById('flowLayoutModal');
+  if (modal) modal.classList.add('hidden');
+  flDraftLayout = null;
+  flSelectedSysId = null;
+  flRenamedMap = new Map();
+}
+
+function getParentRowCountBySystem() {
+  const counts = new Map();
+  (tableState?.rows || []).forEach(r => {
+    if (r.parentId) return;
+    const k = (r.l1 || '').trim();
+    if (!k) return;
+    counts.set(k, (counts.get(k) || 0) + 1);
+  });
+  return counts;
+}
+
+function renderFlowLayoutModal() {
+  if (!flDraftLayout) return;
+  const systems = flDraftLayout.systems || [];
+  const rowCounts = getParentRowCountBySystem();
+
+  // 1. Unplaced table systems (+ any removed built-in systems) quick-add chips
+  const unplacedBar = document.getElementById('flUnplacedBar');
+  if (unplacedBar) {
+    const placedNames = new Set(systems.map(s => (s.system || '').trim()));
+    const unplaced = [];
+    rowCounts.forEach((cnt, name) => {
+      if (!placedNames.has(name)) unplaced.push({ name, cnt });
+    });
+    Object.keys(BUILTIN_SYS_NAME_MAP).forEach(biName => {
+      if (!placedNames.has(biName) && !unplaced.some(u => u.name === biName)) {
+        unplaced.push({ name: biName, cnt: rowCounts.get(biName) || 0 });
+      }
+    });
+    if (unplaced.length) {
+      unplacedBar.classList.remove('hidden');
+      unplacedBar.innerHTML = `<span>表格/内置未上图系统（点击快速添加）：</span>` + unplaced.map(u => `
+        <button type="button" class="fl-unplaced-chip" data-fl-quick-add="${escapeAttr(u.name)}">+ ${escapeHtml(u.name)}${u.cnt ? ` (${u.cnt}项)` : ''}</button>
+      `).join('');
+      unplacedBar.querySelectorAll('[data-fl-quick-add]').forEach(btn => {
+        btn.addEventListener('click', () => addSystemToDraft(btn.dataset.flQuickAdd));
+      });
+    } else {
+      unplacedBar.classList.add('hidden');
+      unplacedBar.innerHTML = '';
+    }
+  }
+
+  // 2. Render Coarse Schematic 12-Col Canvas
+  const canvas = document.getElementById('flSchematicCanvas');
+  const overlapWarn = document.getElementById('flOverlapWarn');
+  if (canvas) {
+    let maxRow = 5;
+    systems.forEach(s => { maxRow = Math.max(maxRow, (s.row || 1) + (s.rowSpan || 1)); });
+    const canvasRows = Math.max(5, Math.min(12, maxRow));
+    canvas.style.height = `${canvasRows * FL_ROW_HEIGHT}px`;
+    canvas.style.backgroundSize = `calc(100% / 12) ${FL_ROW_HEIGHT}px`;
+
+    const overlapIds = new Set();
+    for (let i = 0; i < systems.length; i++) {
+      for (let j = i + 1; j < systems.length; j++) {
+        if (rectsOverlap(systems[i], systems[j])) {
+          overlapIds.add(systems[i].id);
+          overlapIds.add(systems[j].id);
+        }
+      }
+    }
+    if (overlapWarn) overlapWarn.classList.toggle('hidden', overlapIds.size === 0);
+
+    canvas.innerHTML = systems.map(s => {
+      const col = Math.max(1, Math.min(12, s.col || 1));
+      const colSpan = Math.max(2, Math.min(13 - col, s.colSpan || 4));
+      const row = Math.max(1, s.row || 1);
+      const rowSpan = Math.max(1, s.rowSpan || 1);
+      const leftPct = ((col - 1) / 12) * 100;
+      const widthPct = (colSpan / 12) * 100;
+      const topPx = (row - 1) * FL_ROW_HEIGHT + 3;
+      const heightPx = rowSpan * FL_ROW_HEIGHT - 6;
+      const horiz = isSystemLaneHorizontal({ colSpan, rowSpan });
+      const cnt = rowCounts.get(s.system) || 0;
+      const isSel = s.id === flSelectedSysId;
+      const isOv = overlapIds.has(s.id);
+      const wireBars = horiz ? 3 : Math.min(4, Math.max(2, rowSpan + 1));
+
+      return `
+        <div class="fl-block theme-${escapeAttr(s.theme || 'amber')}${isSel ? ' is-selected' : ''}${isOv ? ' is-overlap' : ''}"
+             data-fl-id="${escapeAttr(s.id)}"
+             style="left:calc(${leftPct}% + 3px); width:calc(${widthPct}% - 6px); top:${topPx}px; height:${heightPx}px;">
+          <div class="fl-block-top">
+            <span class="fl-block-name" title="${escapeAttr(s.system)}">${escapeHtml(s.system)}</span>
+            <button type="button" class="fl-block-del" data-fl-del="${escapeAttr(s.id)}" title="从流程图移除「${escapeAttr(s.system)}」">✕</button>
+          </div>
+          <div class="fl-wireframe ${horiz ? 'is-h' : 'is-v'}">
+            ${'<div class="fl-wire-bar"></div>'.repeat(wireBars)}
+          </div>
+          <div class="fl-block-meta">
+            <span>列${col}-${col + colSpan - 1} · 宽${colSpan}×高${rowSpan}</span>
+            <span>${horiz ? '横向' : '纵向'}${cnt ? ` · ${cnt}项` : ''}</span>
+          </div>
+          <div class="fl-resize-h fl-h-e" data-fl-resize="e" title="拖动调整初始宽度"></div>
+          <div class="fl-resize-h fl-h-s" data-fl-resize="s" title="拖动调整初始高度"></div>
+          <div class="fl-resize-h fl-h-se" data-fl-resize="se" title="拖动同时调整初始宽度与高度"></div>
+        </div>
+      `;
+    }).join('');
+
+    // Bind delete buttons & pointer drag/resize on schematic blocks
+    canvas.querySelectorAll('[data-fl-del]').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeSystemFromDraft(btn.dataset.flDel);
+      });
+    });
+
+    canvas.querySelectorAll('.fl-block').forEach(blockEl => {
+      blockEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('[data-fl-del]')) return;
+        e.preventDefault();
+        const sid = blockEl.dataset.flId;
+        const sys = systems.find(x => x.id === sid);
+        if (!sys) return;
+
+        const resizeMode = e.target.closest('[data-fl-resize]')?.dataset.flResize || null;
+        if (flSelectedSysId !== sid) {
+          flSelectedSysId = sid;
+          canvas.querySelectorAll('.fl-block').forEach(b => b.classList.toggle('is-selected', b.dataset.flId === sid));
+          renderFlowLayoutInspector();
+        }
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startCol = sys.col;
+        const startRow = sys.row;
+        const startColSpan = sys.colSpan;
+        const startRowSpan = sys.rowSpan;
+        const rect = canvas.getBoundingClientRect();
+        const colW = rect.width / 12;
+
+        blockEl.classList.add('is-dragging');
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          const dCols = Math.round(dx / colW);
+          const dRows = Math.round(dy / FL_ROW_HEIGHT);
+
+          let changed = false;
+          if (!resizeMode) {
+            const nextCol = Math.max(1, Math.min(13 - sys.colSpan, startCol + dCols));
+            const nextRow = Math.max(1, Math.min(11, startRow + dRows));
+            if (nextCol !== sys.col || nextRow !== sys.row) {
+              sys.col = nextCol;
+              sys.row = nextRow;
+              changed = true;
+            }
+          } else {
+            if (resizeMode === 'e' || resizeMode === 'se') {
+              const nextW = Math.max(2, Math.min(13 - sys.col, startColSpan + dCols));
+              if (nextW !== sys.colSpan) { sys.colSpan = nextW; changed = true; }
+            }
+            if (resizeMode === 's' || resizeMode === 'se') {
+              const nextH = Math.max(1, Math.min(6, startRowSpan + dRows));
+              if (nextH !== sys.rowSpan) { sys.rowSpan = nextH; changed = true; }
+            }
+          }
+
+          if (changed) {
+            // Live update block geometry & canvas height smoothly without breaking active pointer drag
+            const lPct = ((sys.col - 1) / 12) * 100;
+            const wPct = (sys.colSpan / 12) * 100;
+            blockEl.style.left = `calc(${lPct}% + 3px)`;
+            blockEl.style.width = `calc(${wPct}% - 6px)`;
+            blockEl.style.top = `${(sys.row - 1) * FL_ROW_HEIGHT + 3}px`;
+            blockEl.style.height = `${sys.rowSpan * FL_ROW_HEIGHT - 6}px`;
+            const horiz = isSystemLaneHorizontal(sys);
+            const wf = blockEl.querySelector('.fl-wireframe');
+            if (wf) wf.className = `fl-wireframe ${horiz ? 'is-h' : 'is-v'}`;
+            const meta = blockEl.querySelector('.fl-block-meta');
+            const cnt = rowCounts.get(sys.system) || 0;
+            if (meta) {
+              meta.innerHTML = `<span>列${sys.col}-${sys.col + sys.colSpan - 1} · 宽${sys.colSpan}×高${sys.rowSpan}</span><span>${horiz ? '横向' : '纵向'}${cnt ? ` · ${cnt}项` : ''}</span>`;
+            }
+            let curMax = 5;
+            systems.forEach(x => { curMax = Math.max(curMax, x.row + x.rowSpan); });
+            canvas.style.height = `${Math.max(5, Math.min(12, curMax)) * FL_ROW_HEIGHT}px`;
+
+            // Live overlap check
+            const ovSet = new Set();
+            for (let i = 0; i < systems.length; i++) {
+              for (let j = i + 1; j < systems.length; j++) {
+                if (rectsOverlap(systems[i], systems[j])) { ovSet.add(systems[i].id); ovSet.add(systems[j].id); }
+              }
+            }
+            canvas.querySelectorAll('.fl-block').forEach(b => b.classList.toggle('is-overlap', ovSet.has(b.dataset.flId)));
+            if (overlapWarn) overlapWarn.classList.toggle('hidden', ovSet.size === 0);
+            renderFlowLayoutInspector();
+          }
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          blockEl.classList.remove('is-dragging');
+          renderFlowLayoutModal();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    });
+  }
+
+  renderFlowLayoutInspector();
+}
+
+function renderFlowLayoutInspector() {
+  if (!flDraftLayout) return;
+  const systems = flDraftLayout.systems || [];
+  const rowCounts = getParentRowCountBySystem();
+  const inspEl = document.getElementById('flSelectedInspector');
+  const listEl = document.getElementById('flSysList');
+  const cntTag = document.getElementById('flSysCountTag');
+
+  if (cntTag) cntTag.textContent = `${systems.length} 个`;
+
+  if (listEl) {
+    listEl.innerHTML = systems.length
+      ? systems.map(s => {
+          const thObj = FLOW_SYS_THEMES.find(t => t.key === s.theme) || FLOW_SYS_THEMES[4];
+          const isAct = s.id === flSelectedSysId;
+          const cnt = rowCounts.get(s.system) || 0;
+          return `
+            <div class="fl-sys-item${isAct ? ' active' : ''}" data-fl-pick="${escapeAttr(s.id)}">
+              <span style="display:inline-flex; align-items:center; gap:6px; min-width:0;">
+                <span style="width:9px; height:9px; border-radius:50%; background:${thObj.swatch}; flex-shrink:0;"></span>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.system)}</span>
+                <span style="font-size:10px; color:var(--ink-3);">${cnt}项</span>
+              </span>
+              <button type="button" class="fl-block-del" style="opacity:0.8;" data-fl-list-del="${escapeAttr(s.id)}" title="从流程图删除">✕</button>
+            </div>
+          `;
+        }).join('')
+      : '<div style="font-size:11.4px; color:var(--ink-3); padding:6px 0;">暂无系统，请在上方添加</div>';
+
+    listEl.querySelectorAll('[data-fl-pick]').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('[data-fl-list-del]')) return;
+        flSelectedSysId = item.dataset.flPick;
+        renderFlowLayoutModal();
+      });
+    });
+    listEl.querySelectorAll('[data-fl-list-del]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeSystemFromDraft(btn.dataset.flListDel);
+      });
+    });
+  }
+
+  if (!inspEl) return;
+  const sel = systems.find(s => s.id === flSelectedSysId);
+  if (!sel) {
+    inspEl.innerHTML = `<div style="color:var(--ink-3); font-size:11.6px; padding:6px 0;">点击左侧结构图中的任意系统色块，即可调整其位置、初始尺寸、主题色或将其从流程图移除。</div>`;
+    return;
+  }
+
+  const horiz = isSystemLaneHorizontal(sel);
+  const cnt = rowCounts.get(sel.system) || 0;
+  inspEl.innerHTML = `
+    <div class="fl-insp-hd">
+      <span>当前选中系统</span>
+      <span class="tag ${sel.builtin ? 'tag-muted' : 'tag-blue'}" style="font-size:10.2px;">${sel.builtin ? '内置泳道' : '自定义系统'} · ${cnt} 项</span>
+    </div>
+    <div>
+      <div class="fl-field-lbl">系统名称</div>
+      ${sel.builtin
+        ? `<div style="font-weight:750; font-size:13px; color:var(--ink); padding:4px 8px; background:#FFFFFF; border:1px solid var(--border); border-radius:6px;">${escapeHtml(sel.system)}</div>`
+        : `<input type="text" class="fl-input" id="flInspNameInput" value="${escapeAttr(sel.system)}" style="width:100%;" placeholder="输入系统名称...">`
+      }
+    </div>
+    <div>
+      <div class="fl-field-lbl">快捷布局比例（当前：${horiz ? '横向泳道' : '纵向泳道'}）</div>
+      <div class="fl-presets">
+        <button type="button" class="fl-preset-btn" data-fl-preset="3,3">窄列 3×3</button>
+        <button type="button" class="fl-preset-btn" data-fl-preset="4,3">标准 4×3</button>
+        <button type="button" class="fl-preset-btn" data-fl-preset="6,2">半宽 6×2</button>
+        <button type="button" class="fl-preset-btn" data-fl-preset="12,1">通栏 12×1</button>
+      </div>
+    </div>
+    <div class="fl-insp-grid">
+      <div>
+        <div class="fl-field-lbl">起始列 (1-12)</div>
+        <input type="number" class="fl-input" id="flInspCol" min="1" max="${13 - sel.colSpan}" value="${sel.col}" style="width:100%;">
+      </div>
+      <div>
+        <div class="fl-field-lbl">初始宽度 (2-12)</div>
+        <input type="number" class="fl-input" id="flInspColSpan" min="2" max="${13 - sel.col}" value="${sel.colSpan}" style="width:100%;">
+      </div>
+      <div>
+        <div class="fl-field-lbl">起始行 (1-11)</div>
+        <input type="number" class="fl-input" id="flInspRow" min="1" max="11" value="${sel.row}" style="width:100%;">
+      </div>
+      <div>
+        <div class="fl-field-lbl">初始高度权重 (1-6)</div>
+        <input type="number" class="fl-input" id="flInspRowSpan" min="1" max="6" value="${sel.rowSpan}" style="width:100%;">
+      </div>
+    </div>
+    <div style="font-size:10.6px; color:var(--ink-3); line-height:1.4;">注：初始尺寸用于决定相对占位，实际流程图高度会随内部任务自动计算撑开。</div>
+    <div>
+      <div class="fl-field-lbl">色系主题</div>
+      <div class="fl-swatches">
+        ${FLOW_SYS_THEMES.map(t => `
+          <button type="button" class="fl-swatch${sel.theme === t.key ? ' active' : ''}" data-fl-theme="${t.key}" style="background:${t.swatch};" title="${t.label}"></button>
+        `).join('')}
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-danger-ghost" id="flInspDeleteBtn" style="width:100%; justify-content:center;">🗑 从流程图移除「${escapeHtml(sel.system)}」</button>
+  `;
+
+  document.getElementById('flInspNameInput')?.addEventListener('change', (e) => {
+    const next = e.target.value.trim();
+    if (!next) { e.target.value = sel.system; return; }
+    if (systems.some(x => x.id !== sel.id && (x.system || '').trim() === next)) {
+      alert(`系统中已存在「${next}」，请使用其他名称。`);
+      e.target.value = sel.system;
+      return;
+    }
+    sel.system = next;
+    renderFlowLayoutModal();
+  });
+  inspEl.querySelectorAll('[data-fl-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [w, h] = btn.dataset.flPreset.split(',').map(Number);
+      sel.colSpan = Math.max(2, Math.min(12, w));
+      sel.rowSpan = Math.max(1, Math.min(6, h));
+      if (sel.col + sel.colSpan - 1 > 12) sel.col = Math.max(1, 13 - sel.colSpan);
+      renderFlowLayoutModal();
+    });
+  });
+  document.getElementById('flInspCol')?.addEventListener('change', (e) => {
+    sel.col = Math.max(1, Math.min(13 - sel.colSpan, Number(e.target.value) || 1));
+    renderFlowLayoutModal();
+  });
+  document.getElementById('flInspColSpan')?.addEventListener('change', (e) => {
+    sel.colSpan = Math.max(2, Math.min(13 - sel.col, Number(e.target.value) || 4));
+    renderFlowLayoutModal();
+  });
+  document.getElementById('flInspRow')?.addEventListener('change', (e) => {
+    sel.row = Math.max(1, Math.min(11, Number(e.target.value) || 1));
+    renderFlowLayoutModal();
+  });
+  document.getElementById('flInspRowSpan')?.addEventListener('change', (e) => {
+    sel.rowSpan = Math.max(1, Math.min(6, Number(e.target.value) || 1));
+    renderFlowLayoutModal();
+  });
+  inspEl.querySelectorAll('[data-fl-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sel.theme = btn.dataset.flTheme;
+      renderFlowLayoutModal();
+    });
+  });
+  document.getElementById('flInspDeleteBtn')?.addEventListener('click', () => {
+    removeSystemFromDraft(sel.id);
+  });
+}
+
+function applyFlowLayoutDraft() {
+  if (!flDraftLayout || !tableState) return;
+  pushUndoSnapshot('调整流程图系统布局');
+
+  // If a custom system was renamed in inspector, sync matching table rows' l1 cleanly
+  (flDraftLayout.systems || []).forEach(s => {
+    if (!s.builtin && flRenamedMap.has(s.id)) {
+      const oldName = flRenamedMap.get(s.id);
+      if (oldName && s.system && oldName !== s.system) {
+        (tableState.rows || []).forEach(r => {
+          if ((r.l1 || '').trim() === oldName) r.l1 = s.system;
+        });
+      }
+    }
+    if (s.system) declinedFlowSystems.delete(s.system);
+  });
+
+  tableState.flowLayout = deepClone(flDraftLayout);
+  closeFlowLayoutModal();
+  persistNow();
+  renderTable();
+  updateHighlights();
+  requestAnimationFrame(() => {
+    drawFlowArrows();
+    setTimeout(drawFlowArrows, 80);
+  });
+}
+
+// Wire New-System Prompt & Flowchart System Layout Modal events
+document.getElementById('newSysPromptCloseBtn')?.addEventListener('click', () => closeNewSystemPrompt(true));
+document.getElementById('newSysDeclineBtn')?.addEventListener('click', () => closeNewSystemPrompt(true));
+document.getElementById('newSysAcceptBtn')?.addEventListener('click', () => {
+  const sysToAdd = pendingPromptSysName;
+  closeNewSystemPrompt(false);
+  if (sysToAdd) openFlowLayoutModal(null, sysToAdd);
+});
+document.getElementById('newSysPromptModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'newSysPromptModal') closeNewSystemPrompt(true);
+});
+
+document.getElementById('openFlowLayoutBtn')?.addEventListener('click', () => openFlowLayoutModal());
+document.querySelectorAll('.lane-cfg-btn[data-open-sys-cfg]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openFlowLayoutModal(btn.dataset.openSysCfg);
+  });
+});
+document.getElementById('flModalCloseBtn')?.addEventListener('click', closeFlowLayoutModal);
+document.getElementById('flCancelBtn')?.addEventListener('click', closeFlowLayoutModal);
+document.getElementById('flowLayoutModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'flowLayoutModal') closeFlowLayoutModal();
+});
+document.getElementById('flAddSysBtn')?.addEventListener('click', () => {
+  const inp = document.getElementById('flNewSysNameInput');
+  const sel = document.getElementById('flNewSysThemeSelect');
+  const name = (inp?.value || '').trim();
+  if (!name) {
+    inp?.focus();
+    return;
+  }
+  addSystemToDraft(name, sel?.value || null);
+  if (inp) inp.value = '';
+  if (sel && flDraftLayout) sel.value = pickNextUnusedTheme(flDraftLayout.systems);
+});
+document.getElementById('flNewSysNameInput')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('flAddSysBtn')?.click();
+  }
+});
+document.getElementById('flResetDefaultBtn')?.addEventListener('click', () => {
+  const hasDevRows = (tableState?.rows || []).some(r => !r.parentId && (r.l1 || '').trim() === '研发准备');
+  flDraftLayout = createDefaultFlowLayout(hasDevRows);
+  flSelectedSysId = flDraftLayout.systems[0]?.id || null;
+  renderFlowLayoutModal();
+});
+document.getElementById('flApplyBtn')?.addEventListener('click', applyFlowLayoutDraft);
 
 window.addEventListener("resize", () => {
   if (isPdmsFlowTemplate) drawFlowArrows();

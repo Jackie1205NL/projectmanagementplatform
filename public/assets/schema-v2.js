@@ -77,6 +77,7 @@
       customHeaders,
       rows,
       relations,
+      flowLayout: ws?.flowLayout ? JSON.parse(JSON.stringify(ws.flowLayout)) : null,
       updatedAt: ws?.updatedAt || null
     };
   }
@@ -153,7 +154,7 @@
       return out;
     });
 
-    return {
+    const outWs = {
       key: wsMeta?.key || 'main',
       label: wsMeta?.label || '主工作表',
       description: wsMeta?.description || '',
@@ -161,6 +162,10 @@
       tasks,
       relations
     };
+    if (wb?.flowLayout && Array.isArray(wb.flowLayout.systems)) {
+      outWs.flowLayout = JSON.parse(JSON.stringify(wb.flowLayout));
+    }
+    return outWs;
   }
 
   // Upgrade legacy v1 JSON ({ customHeaders, rows }) to Schema v2 workspace
@@ -488,7 +493,12 @@
       considerRel(lr);
     }
 
-    return {
+    const bFl = bWs.flowLayout ?? null;
+    const sFl = sWs.flowLayout ?? null;
+    const lFl = lWs.flowLayout ?? null;
+    const mergedFlowLayout = (JSON.stringify(lFl) !== JSON.stringify(bFl)) ? lFl : sFl;
+
+    const mergedWs = {
       key: mergeScalar(bWs.key, sWs.key, lWs.key) || sWs.key || lWs.key,
       label: mergeScalar(bWs.label, sWs.label, lWs.label) || sWs.label || lWs.label,
       description: mergeScalar(bWs.description, sWs.description, lWs.description) || '',
@@ -496,6 +506,10 @@
       tasks: mergedTasks,
       relations: mergedRelations
     };
+    if (mergedFlowLayout && Array.isArray(mergedFlowLayout.systems)) {
+      mergedWs.flowLayout = JSON.parse(JSON.stringify(mergedFlowLayout));
+    }
+    return mergedWs;
   }
 
   function mergeProjectV2(baseDoc, serverDoc, localDoc) {

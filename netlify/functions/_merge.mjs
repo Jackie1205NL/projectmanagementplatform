@@ -292,7 +292,12 @@ function mergeWorkspaceV2(baseWs, serverWs, localWs, stats) {
     considerRel(lr);
   }
 
-  return {
+  const bFl = bWs.flowLayout ?? null;
+  const sFl = sWs.flowLayout ?? null;
+  const lFl = lWs.flowLayout ?? null;
+  const mergedFlowLayout = (JSON.stringify(lFl) !== JSON.stringify(bFl)) ? lFl : sFl;
+
+  const mergedWs = {
     key: mergeScalar(bWs.key, sWs.key, lWs.key) || sWs.key || lWs.key,
     label: mergeScalar(bWs.label, sWs.label, lWs.label) || sWs.label || lWs.label,
     description: mergeScalar(bWs.description, sWs.description, lWs.description) || '',
@@ -300,6 +305,10 @@ function mergeWorkspaceV2(baseWs, serverWs, localWs, stats) {
     tasks: mergedTasks,
     relations: mergedRelations
   };
+  if (mergedFlowLayout && Array.isArray(mergedFlowLayout.systems)) {
+    mergedWs.flowLayout = JSON.parse(JSON.stringify(mergedFlowLayout));
+  }
+  return mergedWs;
 }
 
 export function mergeProjectV2(baseDoc, serverDoc, localDoc) {
