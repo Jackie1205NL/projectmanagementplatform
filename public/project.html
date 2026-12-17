@@ -3170,6 +3170,7 @@ function updateFilledStats() {
 
 // ==================== 4. TRANSITIVE CHAIN COMPUTATION & SWIMLANE SVG ====================
 function getActiveArrows() {
+  if (!uiState || !tableState) return [];
   const all = getFlowArrowsFromState();
   return uiState.showDevDeps ? all : all.filter(a => a.kind !== 'dep');
 }
@@ -3467,6 +3468,7 @@ function syncCollapsedModIndicators() {
 }
 
 function drawFlowArrows() {
+  if (!uiState || !tableState) return;
   const stage = document.getElementById('swimlaneStage');
   if (!stage || stage.offsetParent === null) return;
   const stageRect = stage.getBoundingClientRect();
