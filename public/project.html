@@ -265,7 +265,7 @@
   .swimlane-stage {
     position: relative;
     min-width: 1080px;
-    padding: 14px 18px 16px 34px;
+    padding: 26px 54px 26px 46px;
     background: radial-gradient(#E2E8F0 0.8px, transparent 0.8px) #FCFDFE;
     background-size: 18px 18px;
     border: 1px solid var(--border);
@@ -283,7 +283,7 @@
     grid-template-columns: repeat(12, minmax(38px, 1fr));
     grid-auto-rows: minmax(auto, auto);
     column-gap: 66px;
-    row-gap: 24px;
+    row-gap: 32px;
     align-items: stretch;
   }
 
@@ -611,6 +611,7 @@
     letter-spacing: 0; white-space: nowrap;
   }
   .f-flag.fl-mig    { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+  .f-flag.fl-op     { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
   .f-flag.fl-supp   { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
   .f-flag.fl-script { background: #F3E8FF; color: #6B21A8; border-color: #DDD6FE; }
   .f-flag.fl-coll   { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
@@ -1227,6 +1228,16 @@
   .table-dyn-filters .filter-select.is-filtered {
     border-color: var(--primary); background: #EFF6FF; color: #1D4ED8; font-weight: 700;
   }
+  .table-ms-trigger {
+    height: 31px; padding: 0 9px; max-width: 198px;
+    font-size: 12px; gap: 5px;
+  }
+  .table-ms-label {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .table-ms-panel { min-width: 224px; max-width: 280px; z-index: 95; }
+  .table-ms-panel.align-right { left: auto; right: 0; }
+  #sysFilterGroup { gap: 2px; }
   .search-input {
     height: 31px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 6px;
     font-size: 12.2px; font-family: inherit; width: 220px; background: var(--surface);
@@ -1402,7 +1413,61 @@
     width: 52px; text-align: center; padding: 6px 3px !important;
     color: var(--ink-3); font-family: var(--mono); font-size: 11px;
     background: #F8FAFC !important; user-select: none;
+    overflow: visible;
   }
+  .sheet-table tbody tr:hover td.cell-idx { z-index: 16; }
+  .row-insert-edge-btn {
+    position: absolute; left: 50%; transform: translateX(-50%) scale(0.86);
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid #2563EB; background: #2563EB; color: #FFFFFF;
+    font-size: 12px; font-weight: 800; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; z-index: 25;
+    opacity: 0; pointer-events: none;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    transition: opacity 0.12s, transform 0.12s, background 0.12s;
+  }
+  .row-insert-edge-btn.edge-top { top: -9px; }
+  .row-insert-edge-btn.edge-bottom { bottom: -9px; }
+  .sheet-table tbody tr:hover .row-insert-edge-btn,
+  .row-insert-edge-btn:focus-visible {
+    opacity: 0.92; pointer-events: auto; transform: translateX(-50%) scale(1);
+  }
+  .row-insert-edge-btn:hover {
+    opacity: 1; background: #1D4ED8; transform: translateX(-50%) scale(1.12);
+  }
+  .sheet-table tbody tr.row-insert-preview-top td { box-shadow: inset 0 2.5px 0 #2563EB; }
+  .sheet-table tbody tr.row-insert-preview-bottom td { box-shadow: inset 0 -2.5px 0 #2563EB; }
+  .row-insert-btn {
+    font-size: 10.2px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+    border: 1px dashed #93C5FD; background: #FFFFFF; color: #2563EB;
+    cursor: pointer; transition: all 0.12s; font-family: inherit;
+  }
+  .row-insert-btn:hover { border-color: #2563EB; color: #1D4ED8; background: #EFF6FF; border-style: solid; }
+  .row-ctx-menu {
+    position: fixed; z-index: 1200;
+    min-width: 184px;
+    background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 9px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+    padding: 5px; display: none;
+    font-size: 12.2px; color: var(--ink);
+  }
+  .row-ctx-menu.open { display: block; }
+  .row-ctx-head {
+    padding: 4px 9px 6px; font-size: 10.8px; font-weight: 700; color: var(--ink-3);
+    border-bottom: 1px solid var(--border); margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px;
+  }
+  .row-ctx-item {
+    width: 100%; border: none; background: transparent; color: var(--ink-2);
+    text-align: left; padding: 6px 9px; border-radius: 6px;
+    font-family: inherit; font-size: 12.2px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 7px;
+  }
+  .row-ctx-item:hover { background: #EFF6FF; color: #1D4ED8; }
+  .row-ctx-item.is-danger { color: #BE123C; }
+  .row-ctx-item.is-danger:hover { background: #FFF1F2; color: #9F1239; }
+  .row-ctx-sep { height: 1px; background: var(--border); margin: 4px 4px; }
   .row-idx-top {
     display: inline-flex; align-items: center; justify-content: center; gap: 2px;
   }
@@ -1462,8 +1527,29 @@
   .pill-other { background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border); }
 
   .cell-l3-note {
-    font-size: 11px; color: var(--ink-3); padding: 0 9px 5px; line-height: 1.4;
+    font-size: 11px; color: var(--ink-3); padding: 3px 9px 5px; line-height: 1.45;
+    outline: none; border-radius: 4px; margin: 0 5px 4px;
+    background: #F8FAFC; border: 1px dashed transparent;
+    white-space: pre-wrap; word-break: break-word;
+    transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
   }
+  .cell-l3-note:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .cell-l3-note:focus {
+    background: #F0F7FF; color: var(--ink-2);
+    border-color: #3B82F6; border-style: solid;
+    box-shadow: inset 0 0 0 1px #3B82F6;
+  }
+  .cell-l3-note:empty::before {
+    content: attr(data-placeholder);
+    color: #94A3B8; font-style: italic; pointer-events: none;
+  }
+  .cell-l3-note.is-empty-note { display: none; }
+  .note-add-btn {
+    font-size: 10.2px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+    border: 1px dashed #CBD5E1; background: #FFFFFF; color: #64748B;
+    cursor: pointer; transition: all 0.12s; font-family: inherit;
+  }
+  .note-add-btn:hover { border-color: #2563EB; color: #1D4ED8; background: #EFF6FF; border-style: solid; }
   .l3-cell-top { display: flex; align-items: flex-start; gap: 0; }
   .l3-sub-indent {
     color: #94A3B8; font-weight: 700; padding: 8px 0 0 9px; flex-shrink: 0;
@@ -2571,7 +2657,7 @@
         </div>
 
         <div class="sheet-footer-hint">
-          <div>💡 <b>操作技巧</b>：拖拽行号旁的 <code>⋮⋮</code> 或点击 <code>↑ / ↓</code> 可调整父任务及同父任务下子任务的顺序；顶部 <code>↶ 撤销 / ↷ 重做</code>（或 <code>⌘/Ctrl+Z</code>）支持撤回误操作；在流程图或甘特图中<b>按住 Shift 点击</b>可多选节点/模块并筛选表格；点击蓝色表头可改名、拖拽调整列序或删除自定义列。</div>
+          <div>💡 <b>操作技巧</b>：悬停行号边缘点击 <code>+</code>、点击「<code>↵ 插行</code>」或<b>右键行号</b>可在任意两行间插入新行；点击任务下方的「<code>+ 第四层</code>」或直接点击第四层文字即可编辑补充说明（实时同步至流程图）；拖拽 <code>⋮⋮</code> 或点击 <code>↑ / ↓</code> 可调整顺序；顶部 <code>↶ 撤销 / ↷ 重做</code>（或 <code>⌘/Ctrl+Z</code>）支持撤回误操作；在流程图或甘特图中<b>按住 Shift 点击</b>可多选联动。</div>
           <div id="lastSavedFoot">数据格式：Schema v2 结构化存储（支持随时导出 JSON / CSV）</div>
         </div>
 
@@ -2595,7 +2681,7 @@
               <ul class="special-cols-list">
                 <li>含 <code>优先级</code>（填 <code>高</code> / <code>中</code> / <code>低</code>）：控制流程图节点底色与徽标、甘特图「按优先级」着色以及表格单元格高亮。</li>
                 <li>含 <code>Ready</code>（如 <code>数据需要Ready时间</code>）：在流程图卡片展示 <code>⏱</code> 阶段徽标，并支持流程图「高亮筛选」。</li>
-                <li>老项目迁移视图标识列（填 <code>是</code> 生效）：含 <code>迁移</code> → <code>⇄需迁移</code>；含 <code>补数据</code>/<code>补数</code> → <code>＋需补数</code>；含 <code>脚本</code>/<code>运维</code> → <code>⚙运维脚本</code>。</li>
+                <li>老项目迁移视图标识列（填 <code>是</code> 生效）：含 <code>迁移</code> → <code>⇄需迁移</code>；含 <code>补操作</code>（如 <code>是否需要补操作</code>）→ <code>⚡需操作</code>；含 <code>补数据</code>/<code>补数</code> → <code>＋需补数</code>；含 <code>脚本</code>/<code>运维</code> → <code>⚙运维脚本</code>。</li>
                 <li>新项目创建视图标识列（填 <code>是</code> 生效）：含 <code>收集</code> → <code>✦需收集</code>；含 <code>样例</code>/<code>线下</code> → <code>📄线下样例</code>。含 <code>是否</code> / <code>脚本</code> / <code>样例</code> 的列还会自动加入表格「标识筛选」。</li>
               </ul>
             </div>
@@ -2613,6 +2699,9 @@
 
 <!-- Floating Relation Picker Popover for Editable Table Relations -->
 <div class="rel-picker-pop" id="relPickerPop" role="dialog" aria-label="配置关联流向"></div>
+
+<!-- Excel-Style Row Context Menu (right-click on row number column #) -->
+<div class="row-ctx-menu" id="rowContextMenu" role="menu" aria-label="行操作菜单"></div>
 
 <!-- New L1 System Detected Prompt Modal (triggered on blur of 第一层 cell) -->
 <div class="pmp-modal-backdrop hidden" id="newSysPromptModal" role="dialog" aria-modal="true" aria-label="是否添加新系统到流程图">
@@ -3135,15 +3224,46 @@ function isCurrentUserAdmin() {
   return currentUserSession?.user?.role === "admin";
 }
 
+function isOpFlagHeader(hName) {
+  const s = String(hName || '').trim();
+  return s.includes('补操作') || (s.includes('操作') && (s.includes('是否') || s.includes('需要')) && !s.includes('用户'));
+}
+
 function getWorkspaceProfile(menuKey = activeMenu) {
   if (menuKey === "old") return "old";
   if (menuKey === "new") return "new";
   const st = menuStates[menuKey];
   const headers = (st && Array.isArray(st.customHeaders)) ? st.customHeaders : [];
   const joined = headers.map(h => String(h || "")).join(" ");
-  if (/迁移|补数据|补数|运维脚本|Ready时间/i.test(joined)) return "old";
+  if (/迁移|补操作|补数据|补数|运维脚本|Ready时间/i.test(joined)) return "old";
   if (/是否需要收集|线下样例/.test(joined)) return "new";
   return "generic";
+}
+
+function getFlowFieldDefsForMenu(menuKey = activeMenu) {
+  const prof = getWorkspaceProfile(menuKey);
+  const st = menuStates[menuKey];
+  const headers = (st && Array.isArray(st.customHeaders)) ? st.customHeaders : [];
+  const hasMigCol = headers.some(h => String(h || '').includes('迁移'));
+  const hasOpCol = headers.some(h => isOpFlagHeader(h));
+  if (prof === 'old') {
+    const out = [{ key: "pri", label: "优先级（底色 + 徽标）", core: true }];
+    if (hasMigCol || !hasOpCol) out.push({ key: "mig", label: "是否需要迁移（⇄ 需迁移）", core: true });
+    if (hasOpCol) out.push({ key: "op", label: "是否需要补操作（⚡ 需操作）", core: true });
+    out.push(
+      { key: "supp",   label: "是否需要补数据（＋ 需补数）", core: true },
+      { key: "script", label: "运维脚本（⚙ 运维脚本）", core: true },
+      { key: "ready",  label: "数据需要Ready时间（⏱）", core: false },
+      { key: "owner",  label: "负责人（👤）", core: false },
+      { key: "ddl",    label: "UAT准备DDL（📅）", core: false }
+    );
+    return out;
+  }
+  const base = (FLOW_FIELD_DEFS[prof] || FLOW_FIELD_DEFS.generic).slice();
+  if (hasOpCol && !base.some(d => d.key === 'op')) {
+    base.splice(1, 0, { key: "op", label: "是否需要补操作（⚡ 需操作）", core: true });
+  }
+  return base;
 }
 
 function curMenuCfg() {
@@ -3151,8 +3271,7 @@ function curMenuCfg() {
 }
 
 function createDefaultUiState(menuKey) {
-  const profile = getWorkspaceProfile(menuKey);
-  const defs = FLOW_FIELD_DEFS[profile] || FLOW_FIELD_DEFS.generic;
+  const defs = getFlowFieldDefsForMenu(menuKey);
   const allKeys = defs.map(f => f.key);
   return {
     layout: "all",
@@ -3163,7 +3282,9 @@ function createDefaultUiState(menuKey) {
     showRelCards: false,
     showRelCol: true,
     sysFilter: "ALL",
+    sysFilters: new Set(),
     tableColFilters: {},
+    pinnedInsertedRowIds: new Set(),
     enabledTableFilterKeys: null,
     flowFlagFilters: new Set(),
     flowFlagLogic: "smart",
@@ -3886,13 +4007,23 @@ function buildRoundedPolyline(pts, radius = 10) {
   return d;
 }
 
-function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
+function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
   const srcEl = document.getElementById(a.from);
   const tgtEl = document.getElementById(a.to);
   const srcLane = srcEl ? srcEl.closest('.lane, .dev-lane') : null;
   const tgtLane = tgtEl ? tgtEl.closest('.lane, .dev-lane') : null;
   const srcInDev = !!(srcEl && srcEl.closest('#devPrepLane'));
   const tgtInDev = !!(tgtEl && tgtEl.closest('#devPrepLane'));
+  const bounds = stageBounds || {
+    lanes: [],
+    laneMap: new Map(),
+    minLeft: 46,
+    maxRight: stageRect.width - 54,
+    minTop: 26,
+    maxBottom: stageRect.height - 26
+  };
+  const srcL = srcLane ? bounds.laneMap.get(srcLane) : null;
+  const tgtL = tgtLane ? bounds.laneMap.get(tgtLane) : null;
 
   const devLaneEl = document.getElementById('devPrepLane');
   const devLaneRect = (devLaneEl && !devLaneEl.classList.contains('hidden')) ? devLaneEl.getBoundingClientRect() : null;
@@ -3902,13 +4033,10 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
 
   const laneQt = document.getElementById('laneBuiltinQt');
   const laneRpm = document.getElementById('laneBuiltinRpm');
-  const lanePdms = document.getElementById('laneBuiltinPdms');
   const qtRight = laneQt && laneQt.offsetParent ? (laneQt.getBoundingClientRect().right - stageRect.left) : 300;
   const rpmLeft = laneRpm && laneRpm.offsetParent ? (laneRpm.getBoundingClientRect().left - stageRect.left) : 400;
-  const rpmRight = laneRpm && laneRpm.offsetParent ? (laneRpm.getBoundingClientRect().right - stageRect.left) : 760;
-  const pdmsLeft = lanePdms && lanePdms.offsetParent ? (lanePdms.getBoundingClientRect().left - stageRect.left) : 860;
 
-  // Case 1: Source inside bottom horizontal 研发准备 lane -> target sitting above it
+  // Case 1: Source inside bottom horizontal 研发准备 lane -> target sitting strictly above it
   if (srcInDev && !tgtInDev && isDevHorizontalBottom && devTop > t.bottom - 10) {
     const srcMod = srcEl ? srcEl.closest('.mod-card') : null;
     const srcModRect = (srcMod && !isDevCollapsed) ? srcMod.getBoundingClientRect() : null;
@@ -3919,8 +4047,8 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
 
     if (tgtInQt || a.route === 'left-inner' || a.route === 'left-outer') {
       const idx = a.route === 'left-outer' ? 1 : a.route === 'left-inner' ? 0 : (trackCounters.left++);
-      const corridorY = devTop - (10 + idx * 8);
-      const leftTrackX = Math.max(6, Math.min(21, t.left - 14) - idx * 7);
+      const corridorY = devTop - (10 + idx * 7);
+      const leftTrackX = Math.max(7, bounds.minLeft - 14 - idx * 8);
       const endX = t.left - 5;
       if (isDevCollapsed) {
         const startX = stageRect.width * (0.48 - idx * 0.04);
@@ -3945,7 +4073,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
 
     // Target in PDMS or other upper lane
     const idx = trackCounters.right++;
-    const gutter2X = Math.max(12, t.left - 18 - idx * 7);
+    const gutter2X = Math.max(12, (tgtL ? tgtL.left : t.left) - 16 - idx * 7);
     const corridorY = devTop - (14 + idx * 6);
     const endX = t.left - 5;
     if (isDevCollapsed) {
@@ -3959,7 +4087,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
   // Case 2: Target inside bottom horizontal 研发准备 lane (upper lane -> 研发准备)
   if (!srcInDev && tgtInDev && isDevHorizontalBottom && devTop > s.bottom - 10) {
     const idx = trackCounters.down++;
-    const gutterX = s.right + 18 + idx * 7;
+    const gutterX = (srcL ? srcL.right : s.right) + 16 + idx * 7;
     const corridorY = devTop - 12 - idx * 5;
     return {
       d: buildRoundedPolyline([
@@ -3980,44 +4108,237 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
       const midX = (x1 + x2) / 2;
       return { d: `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}` };
     }
-    const idx = trackCounters.same++;
     if (isHoriz) {
+      const idx = trackCounters.same++;
       const arcY = Math.min(s.top, t.top) - 12 - idx * 7;
       return { d: buildRoundedPolyline([[s.cx, s.top - 2], [s.cx, arcY], [t.cx, arcY], [t.cx, t.top - 5]], 7) };
     }
-    const isLeftEdge = s.left < 90;
+    const isLeftEdge = srcL ? (srcL.left <= bounds.minLeft + 50) : (s.left < 90);
     if (isLeftEdge) {
-      const loopX = Math.max(8, Math.min(s.left, t.left) - 18 - idx * 8);
+      const idx = trackCounters.leftOuter++;
+      const loopX = Math.max(7, bounds.minLeft - 13 - (idx % 5) * 7);
       return { d: buildRoundedPolyline([[s.left - 3, s.cy], [loopX, s.cy], [loopX, t.cy], [t.left - 5, t.cy]], 8) };
     }
-    const loopX = Math.max(s.right, t.right) + 18 + idx * 8;
+    const isRightEdge = srcL && srcL.right >= bounds.maxRight - 50;
+    if (isRightEdge) {
+      const idx = trackCounters.rightOuter++;
+      const loopX = Math.min(stageRect.width - 7, bounds.maxRight + 13 + (idx % 6) * 7);
+      return { d: buildRoundedPolyline([[s.right + 3, s.cy], [loopX, s.cy], [loopX, t.cy], [t.right + 5, t.cy]], 8) };
+    }
+    const idx = trackCounters.same++;
+    const loopX = (srcL ? srcL.right : Math.max(s.right, t.right)) + 15 + idx * 7;
     return { d: buildRoundedPolyline([[s.right + 3, s.cy], [loopX, s.cy], [loopX, t.cy], [t.right + 5, t.cy]], 8) };
   }
 
-  // Case 4: Vertically stacked different lanes (overlapping X ranges)
-  const xOverlap = Math.min(s.right, t.right) - Math.max(s.left, t.left);
-  if (xOverlap > -10 && (t.top > s.bottom + 14 || s.top > t.bottom + 14)) {
-    const idx = trackCounters.down++;
-    if (t.top > s.bottom + 14) {
-      const midY = (s.bottom + t.top) / 2 + (idx % 3 - 1) * 5;
+  // Case 4: Cross-Row Different Lanes (one lane sits strictly above/below the other!)
+  if (srcL && tgtL && srcLane !== tgtLane) {
+    const srcLaneBelowTgt = srcL.top >= tgtL.bottom - 14;
+    const tgtLaneBelowSrc = tgtL.top >= srcL.bottom - 14;
+
+    if (srcLaneBelowTgt || tgtLaneBelowSrc) {
+      const srcNearRight = srcL.right >= bounds.maxRight - 80;
+      const tgtNearRight = tgtL.right >= bounds.maxRight - 80;
+      const srcNearLeft = srcL.left <= bounds.minLeft + 80;
+      const tgtNearLeft = tgtL.left <= bounds.minLeft + 80;
+
+      // Case 4A: Bottom-Right <-> Top-Right (route cleanly OUTSIDE the right frame perimeter!)
+      if (srcNearRight && tgtNearRight) {
+        const idx = trackCounters.rightOuter++;
+        const outerX = Math.min(stageRect.width - 7, bounds.maxRight + 13 + (idx % 6) * 7);
+        const srcBlockedRight = (srcL.right - s.right) > 75;
+        const tgtBlockedRight = (tgtL.right - t.right) > 75;
+        const pts = [];
+        if (srcBlockedRight) {
+          const exitY = srcLaneBelowTgt
+            ? Math.min(stageRect.height - 8, srcL.bottom + 10 + (idx % 3) * 5)
+            : Math.max(8, srcL.top - 10 - (idx % 3) * 5);
+          pts.push([s.cx, srcLaneBelowTgt ? s.bottom + 3 : s.top - 3], [s.cx, exitY], [outerX, exitY]);
+        } else {
+          pts.push([s.right + 3, s.cy], [outerX, s.cy]);
+        }
+        if (tgtBlockedRight) {
+          const enterY = tgtLaneBelowSrc
+            ? Math.min(stageRect.height - 8, tgtL.bottom + 10 + (idx % 3) * 5)
+            : Math.max(8, tgtL.top - 10 - (idx % 3) * 5);
+          pts.push([outerX, enterY], [t.cx, enterY], [t.cx, tgtLaneBelowSrc ? t.bottom + 5 : t.top - 5]);
+        } else {
+          pts.push([outerX, t.cy], [t.right + 5, t.cy]);
+        }
+        return { d: buildRoundedPolyline(pts, 10) };
+      }
+
+      // Case 4B: Bottom-Left <-> Top-Left (route cleanly OUTSIDE the left frame perimeter!)
+      if (srcNearLeft && tgtNearLeft) {
+        const idx = trackCounters.leftOuter++;
+        const outerX = Math.max(7, bounds.minLeft - 13 - (idx % 5) * 7);
+        return {
+          d: buildRoundedPolyline([[s.left - 3, s.cy], [outerX, s.cy], [outerX, t.cy], [t.left - 5, t.cy]], 10)
+        };
+      }
+
+      // Case 4C: Bottom-Row -> Upper-Row via horizontal alley + empty vertical gutter (e.g. 财务H0 -> RPM)
+      if (srcLaneBelowTgt) {
+        const upperBottoms = bounds.lanes.filter(lb => lb.bottom <= srcL.top + 8).map(lb => lb.bottom);
+        const gapTop = upperBottoms.length ? Math.max(...upperBottoms) : tgtL.bottom;
+        const gapMidY = (gapTop + srcL.top) / 2;
+        const idx = trackCounters.upGutter++;
+        const yOffsets = [0, -6, 6, -11, 11];
+        const corridorY = Math.max(gapTop + 5, Math.min(srcL.top - 5, gapMidY + yOffsets[idx % yOffsets.length]));
+
+        if (srcL.cx > tgtL.cx) {
+          // Source is bottom-right/middle -> target is upper-middle/left (e.g. 财务H0 -> RPM or 报价通)
+          const exitX = Math.max(8, srcL.left - 14 - (idx % 4) * 6);
+          const gutterX = Math.min(stageRect.width - 10, tgtL.right + 14 + (idx % 4) * 6);
+          if (Math.abs(exitX - gutterX) < 10) {
+            const sharedX = (exitX + gutterX) / 2;
+            return { d: buildRoundedPolyline([[s.left - 3, s.cy], [sharedX, s.cy], [sharedX, t.cy], [t.right + 5, t.cy]], 9) };
+          }
+          return {
+            d: buildRoundedPolyline([
+              [s.left - 3, s.cy],
+              [exitX, s.cy],
+              [exitX, corridorY],
+              [gutterX, corridorY],
+              [gutterX, t.cy],
+              [t.right + 5, t.cy]
+            ], 9)
+          };
+        }
+
+        // Source is bottom-left/middle -> target is upper-right/middle
+        const exitX = Math.min(stageRect.width - 10, srcL.right + 14 + (idx % 4) * 6);
+        if (Math.abs(srcL.cx - tgtL.cx) < 60) {
+          // Vertically aligned middle lanes: route along their shared right vertical gutter
+          return { d: buildRoundedPolyline([[s.right + 3, s.cy], [exitX, s.cy], [exitX, t.cy], [t.right + 5, t.cy]], 9) };
+        }
+        const gutterX = Math.max(8, tgtL.left - 14 - (idx % 4) * 6);
+        if (Math.abs(exitX - gutterX) < 10) {
+          const sharedX = (exitX + gutterX) / 2;
+          return { d: buildRoundedPolyline([[s.right + 3, s.cy], [sharedX, s.cy], [sharedX, t.cy], [t.left - 5, t.cy]], 9) };
+        }
+        return {
+          d: buildRoundedPolyline([
+            [s.right + 3, s.cy],
+            [exitX, s.cy],
+            [exitX, corridorY],
+            [gutterX, corridorY],
+            [gutterX, t.cy],
+            [t.left - 5, t.cy]
+          ], 9)
+        };
+      }
+
+      // Case 4D: Upper-Row -> Bottom-Row via empty vertical gutter + horizontal alley (e.g. RPM -> 财务H0)
+      if (tgtLaneBelowSrc) {
+        const upperBottoms = bounds.lanes.filter(lb => lb.bottom <= tgtL.top + 8).map(lb => lb.bottom);
+        const gapTop = upperBottoms.length ? Math.max(...upperBottoms) : srcL.bottom;
+        const gapMidY = (gapTop + tgtL.top) / 2;
+        const idx = trackCounters.downGutter++;
+        const yOffsets = [0, 6, -6, 11, -11];
+        const corridorY = Math.max(gapTop + 5, Math.min(tgtL.top - 5, gapMidY + yOffsets[idx % yOffsets.length]));
+
+        if (srcL.cx < tgtL.cx) {
+          const exitX = Math.min(stageRect.width - 10, srcL.right + 14 + (idx % 4) * 6);
+          const gutterX = Math.max(8, tgtL.left - 14 - (idx % 4) * 6);
+          if (Math.abs(exitX - gutterX) < 10) {
+            const sharedX = (exitX + gutterX) / 2;
+            return { d: buildRoundedPolyline([[s.right + 3, s.cy], [sharedX, s.cy], [sharedX, t.cy], [t.left - 5, t.cy]], 9) };
+          }
+          return {
+            d: buildRoundedPolyline([
+              [s.right + 3, s.cy],
+              [exitX, s.cy],
+              [exitX, corridorY],
+              [gutterX, corridorY],
+              [gutterX, t.cy],
+              [t.left - 5, t.cy]
+            ], 9)
+          };
+        }
+
+        const exitX = Math.max(8, srcL.left - 14 - (idx % 4) * 6);
+        if (Math.abs(srcL.cx - tgtL.cx) < 60) {
+          const rightGutterX = Math.min(stageRect.width - 10, srcL.right + 14 + (idx % 4) * 6);
+          return { d: buildRoundedPolyline([[s.right + 3, s.cy], [rightGutterX, s.cy], [rightGutterX, t.cy], [t.right + 5, t.cy]], 9) };
+        }
+        const gutterX = Math.min(stageRect.width - 10, tgtL.right + 14 + (idx % 4) * 6);
+        if (Math.abs(exitX - gutterX) < 10) {
+          const sharedX = (exitX + gutterX) / 2;
+          return { d: buildRoundedPolyline([[s.left - 3, s.cy], [sharedX, s.cy], [sharedX, t.cy], [t.right + 5, t.cy]], 9) };
+        }
+        return {
+          d: buildRoundedPolyline([
+            [s.left - 3, s.cy],
+            [exitX, s.cy],
+            [exitX, corridorY],
+            [gutterX, corridorY],
+            [gutterX, t.cy],
+            [t.right + 5, t.cy]
+          ], 9)
+        };
+      }
+    }
+
+    // Case 5: Same-row adjacent multi-module bypass (e.g. 研发准备 / 模板准备 -> 财务H0 without crossing 脚本调试!)
+    if (s.right < t.left - 12 && (srcL.right - s.right) > 70) {
+      const idx = trackCounters.horizBypass++;
+      const srcMod = srcEl ? srcEl.closest('.mod-card') : null;
+      const srcModRect = srcMod ? srcMod.getBoundingClientRect() : null;
+      const srcModRight = srcModRect ? (srcModRect.right - stageRect.left) : s.right;
+      const rowTop = Math.min(srcL.top, tgtL.top);
+      const upperBottoms = bounds.lanes.filter(lb => lb.bottom <= rowTop + 8).map(lb => lb.bottom);
+      const gapTop = upperBottoms.length ? Math.max(...upperBottoms) : Math.max(8, rowTop - 22);
+      const corridorY = Math.max(gapTop + 5, Math.min(rowTop - 5, (gapTop + rowTop) / 2 - 3 + (idx % 3) * 5));
+      const exitX = Math.min(srcL.right - 8, srcModRight + 11 + (idx % 3) * 5);
+      const gutterX = Math.max(srcL.right + 10, Math.min(tgtL.left - 10, (srcL.right + tgtL.left) / 2 + ((idx % 3) - 1) * 7));
       return {
-        d: buildRoundedPolyline([[s.cx, s.bottom + 3], [s.cx, midY], [t.cx, midY], [t.cx, t.top - 5]], 9),
-        labelX: (s.cx + t.cx) / 2,
-        labelY: midY
+        d: buildRoundedPolyline([
+          [s.right + 3, s.cy],
+          [exitX, s.cy],
+          [exitX, corridorY],
+          [gutterX, corridorY],
+          [gutterX, t.cy],
+          [t.left - 5, t.cy]
+        ], 9)
       };
-    } else {
-      const midY = (t.bottom + s.top) / 2 + (idx % 3 - 1) * 5;
+    }
+
+    if (t.right < s.left - 12 && (tgtL.right - t.right) > 70) {
+      const idx = trackCounters.horizBypass++;
+      const tgtMod = tgtEl ? tgtEl.closest('.mod-card') : null;
+      const tgtModRect = tgtMod ? tgtMod.getBoundingClientRect() : null;
+      const tgtModRight = tgtModRect ? (tgtModRect.right - stageRect.left) : t.right;
+      const rowTop = Math.min(srcL.top, tgtL.top);
+      const upperBottoms = bounds.lanes.filter(lb => lb.bottom <= rowTop + 8).map(lb => lb.bottom);
+      const gapTop = upperBottoms.length ? Math.max(...upperBottoms) : Math.max(8, rowTop - 22);
+      const corridorY = Math.max(gapTop + 5, Math.min(rowTop - 5, (gapTop + rowTop) / 2 - 3 + (idx % 3) * 5));
+      const gutterX = Math.max(tgtL.right + 10, Math.min(srcL.left - 10, (tgtL.right + srcL.left) / 2 + ((idx % 3) - 1) * 7));
+      const enterX = Math.min(tgtL.right - 8, tgtModRight + 11 + (idx % 3) * 5);
       return {
-        d: buildRoundedPolyline([[s.cx, s.top - 3], [s.cx, midY], [t.cx, midY], [t.cx, t.bottom + 5]], 9),
-        labelX: (s.cx + t.cx) / 2,
-        labelY: midY
+        d: buildRoundedPolyline([
+          [s.left - 3, s.cy],
+          [gutterX, s.cy],
+          [gutterX, corridorY],
+          [enterX, corridorY],
+          [enterX, t.cy],
+          [t.right + 5, t.cy]
+        ], 9)
       };
     }
   }
 
-  // Case 5: Reverse horizontal (right -> left across lanes)
+  // Case 6: Reverse horizontal (right -> left across same-row lanes)
   if (t.right < s.left - 24) {
     const x1 = s.left - 4, y1 = s.cy, x2 = t.right + 5, y2 = t.cy;
+    if (x1 - x2 > 260 && srcL && tgtL) {
+      const idx = trackCounters.topOuter++;
+      const topOuterY = Math.max(7, bounds.minTop - 11 - (idx % 4) * 5.5);
+      const exitX = Math.max(8, srcL.left - 14 - (idx % 4) * 6);
+      const enterX = Math.min(stageRect.width - 8, tgtL.right + 14 + (idx % 4) * 6);
+      return {
+        d: buildRoundedPolyline([[x1, y1], [exitX, y1], [exitX, topOuterY], [enterX, topOuterY], [enterX, y2], [x2, y2]], 9)
+      };
+    }
     const midX = (x1 + x2) / 2 + (a.gutterOffset || 0);
     return {
       d: `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`,
@@ -4026,16 +4347,19 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters) {
     };
   }
 
-  // Case 6: Standard left-to-right across lanes (adjacent or skip-lane)
+  // Case 7: Standard left-to-right across lanes (adjacent or skip-lane)
   const x1 = s.right + 4;
   const y1 = s.cy;
   const x2 = t.left - 5;
   const y2 = t.cy;
-  if (x2 - x1 > 260) {
-    const idx = trackCounters.skip++;
-    const cx1 = x1 + 60, cx2 = x2 - 60;
-    const archY = Math.min(y1, y2) - 42 - idx * 14;
-    return { d: `M ${x1} ${y1} C ${cx1} ${archY}, ${cx2} ${archY}, ${x2} ${y2}` };
+  if (x2 - x1 > 260 && srcL && tgtL) {
+    const idx = trackCounters.topOuter++;
+    const topOuterY = Math.max(7, bounds.minTop - 11 - (idx % 4) * 5.5);
+    const exitX = Math.min(stageRect.width - 8, srcL.right + 14 + (idx % 4) * 6);
+    const enterX = Math.max(8, tgtL.left - 14 - (idx % 4) * 6);
+    return {
+      d: buildRoundedPolyline([[x1, y1], [exitX, y1], [exitX, topOuterY], [enterX, topOuterY], [enterX, y2], [x2, y2]], 9)
+    };
   }
   const midX = (x1 + x2) / 2 + (a.gutterOffset || 0);
   return {
@@ -4147,15 +4471,41 @@ function drawFlowArrows() {
     return ah - bh;
   });
 
+  const laneBoxes = [...document.querySelectorAll('#flowLayoutGrid > .lane, #flowLayoutGrid > .dev-lane')]
+    .filter(el => !el.classList.contains('hidden') && el.offsetParent !== null)
+    .map(el => {
+      const r = el.getBoundingClientRect();
+      return {
+        el,
+        left: r.left - stageRect.left,
+        right: r.right - stageRect.left,
+        top: r.top - stageRect.top,
+        bottom: r.bottom - stageRect.top,
+        cx: (r.left + r.right) / 2 - stageRect.left,
+        cy: (r.top + r.bottom) / 2 - stageRect.top
+      };
+    });
+  const stageBounds = {
+    lanes: laneBoxes,
+    laneMap: new Map(laneBoxes.map(b => [b.el, b])),
+    minLeft: laneBoxes.length ? Math.min(...laneBoxes.map(b => b.left)) : 46,
+    maxRight: laneBoxes.length ? Math.max(...laneBoxes.map(b => b.right)) : (stageRect.width - 54),
+    minTop: laneBoxes.length ? Math.min(...laneBoxes.map(b => b.top)) : 26,
+    maxBottom: laneBoxes.length ? Math.max(...laneBoxes.map(b => b.bottom)) : (stageRect.height - 26)
+  };
+
   let body = defs;
-  const trackCounters = { left: 0, mid: 0, right: 0, down: 0, same: 0, skip: 0 };
+  const trackCounters = {
+    left: 0, mid: 0, right: 0, down: 0, same: 0, skip: 0,
+    rightOuter: 0, leftOuter: 0, upGutter: 0, downGutter: 0, horizBypass: 0, topOuter: 0
+  };
   sorted.forEach(a => {
     const s = getBox(a.from, stageRect);
     const t = getBox(a.to, stageRect);
     if (!s || !t) return;
 
     const isDep = (a.kind === 'dep');
-    const routed = buildSmartFlowPath(a, s, t, stageRect, trackCounters);
+    const routed = buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds);
     const d = routed.d;
     const labelX = routed.labelX;
     const labelY = routed.labelY;
@@ -4886,6 +5236,131 @@ function addSubtaskRow(parentRowId) {
   }
 }
 
+function insertRowRelative(anchorRowId, position = 'after') {
+  const rows = tableState.rows || [];
+  const anchorIdx = rows.findIndex(r => r.id === anchorRowId);
+  if (anchorIdx < 0) return;
+  const anchorRow = rows[anchorIdx];
+  const isSubAnchor = !!anchorRow.parentId;
+  const colLen = (tableState.customHeaders || []).length;
+
+  let insertIdx;
+  if (isSubAnchor) {
+    insertIdx = position === 'before' ? anchorIdx : anchorIdx + 1;
+  } else {
+    if (position === 'before') {
+      insertIdx = anchorIdx;
+    } else {
+      insertIdx = anchorIdx + 1;
+      // Keep anchor parent grouped with all its subtasks before inserting a new sibling parent row
+      while (insertIdx < rows.length && rows[insertIdx].parentId === anchorRow.id) {
+        insertIdx++;
+      }
+    }
+  }
+
+  const newRow = {
+    id: (isSubAnchor ? 'sub_' : 'r_') + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    parentId: isSubAnchor ? anchorRow.parentId : null,
+    nodeId: null,
+    l1: anchorRow.l1 || '',
+    l2: anchorRow.l2 || '',
+    l3: '',
+    note: '',
+    custom: new Array(colLen).fill('')
+  };
+
+  const anchorLabel = (anchorRow.l3 || anchorRow.l2 || anchorRow.l1 || '当前行').slice(0, 12);
+  const posText = position === 'before' ? '上方' : '下方';
+  pushUndoSnapshot(`在「${anchorLabel}」${posText}插入${isSubAnchor ? '子任务' : '新行'}`);
+  rows.splice(insertIdx, 0, newRow);
+  if (isSubAnchor && uiState.collapsedTableParents) {
+    uiState.collapsedTableParents.delete(anchorRow.parentId);
+  }
+  if (!(uiState.pinnedInsertedRowIds instanceof Set)) {
+    uiState.pinnedInsertedRowIds = new Set();
+  }
+  uiState.pinnedInsertedRowIds.add(newRow.id);
+
+  persistNow();
+  renderTable();
+
+  const newCell = document.querySelector(`#sheetTbody tr[data-row-id="${CSS.escape(newRow.id)}"] [data-field="l3"]`);
+  if (newCell) {
+    newCell.focus();
+    newCell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function confirmDeleteRowById(rowId) {
+  const rows = tableState.rows || [];
+  const row = rows.find(r => r.id === rowId);
+  if (!row) return;
+  const childIds = rows.filter(r => r.parentId === row.id).map(r => r.id);
+  const msg = childIds.length
+    ? `确定删除「${row.l1} / ${row.l2} / ${row.l3}」及其下的 ${childIds.length} 个子任务吗？`
+    : `确定删除「${row.l1} / ${row.l2} / ${row.l3 || '未命名'}」吗？`;
+  if (!confirm(msg)) return;
+  pushUndoSnapshot(`删除${row.parentId ? '子任务' : '任务'}「${row.l3 || row.l2 || '未命名'}」`);
+  const delIds = new Set([row.id, ...childIds]);
+  if (row.parentId) {
+    carrySubtaskMetricsToParentBeforeDelete(row.parentId, delIds);
+  }
+  tableState.rows = rows.filter(r => !delIds.has(r.id));
+  if (Array.isArray(tableState.relations)) {
+    tableState.relations = tableState.relations.filter(rel => !delIds.has(rel.fromRowId) && !delIds.has(rel.toRowId));
+  }
+  if (uiState.pinnedInsertedRowIds instanceof Set) {
+    delIds.forEach(id => uiState.pinnedInsertedRowIds.delete(id));
+  }
+  const rSet = getSelectedRowIds();
+  let selectionChanged = false;
+  delIds.forEach(id => { if (rSet.delete(id)) selectionChanged = true; });
+  if (selectionChanged) rebuildSelectedFlowNodesFromRows();
+  persistNow();
+  renderTable();
+  updateHighlights();
+}
+
+const rowContextMenuEl = document.getElementById('rowContextMenu');
+function closeRowContextMenu() {
+  if (rowContextMenuEl) rowContextMenuEl.classList.remove('open');
+}
+function openRowContextMenu(e, rowId) {
+  if (!rowContextMenuEl) return;
+  const row = (tableState.rows || []).find(r => r.id === rowId);
+  if (!row) return;
+  const isSub = !!row.parentId;
+  const titleText = (row.l3 || row.l2 || row.l1 || '未命名行').slice(0, 18);
+  rowContextMenuEl.innerHTML = `
+    <div class="row-ctx-head">${isSub ? '子任务' : '任务行'}：${escapeHtml(titleText)}</div>
+    <button type="button" class="row-ctx-item" data-ctx-act="before"><span>↑</span><span>在上方插入${isSub ? '子任务' : '新行'}</span></button>
+    <button type="button" class="row-ctx-item" data-ctx-act="after"><span>↓</span><span>在下方插入${isSub ? '子任务' : '新行'}</span></button>
+    ${!isSub ? `<button type="button" class="row-ctx-item" data-ctx-act="sub"><span>+</span><span>新增子任务</span></button>` : ''}
+    <div class="row-ctx-sep"></div>
+    <button type="button" class="row-ctx-item is-danger" data-ctx-act="delete"><span>✕</span><span>删除此${isSub ? '子任务' : '行'}</span></button>
+  `;
+  rowContextMenuEl.classList.add('open');
+  const mw = rowContextMenuEl.offsetWidth || 190;
+  const mh = rowContextMenuEl.offsetHeight || 150;
+  const left = Math.min(e.clientX, window.innerWidth - mw - 10);
+  const top = Math.min(e.clientY, window.innerHeight - mh - 10);
+  rowContextMenuEl.style.left = `${Math.max(8, left)}px`;
+  rowContextMenuEl.style.top = `${Math.max(8, top)}px`;
+
+  rowContextMenuEl.querySelectorAll('.row-ctx-item').forEach(btn => {
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const act = btn.dataset.ctxAct;
+      closeRowContextMenu();
+      if (act === 'before') insertRowRelative(rowId, 'before');
+      else if (act === 'after') insertRowRelative(rowId, 'after');
+      else if (act === 'sub') addSubtaskRow(rowId);
+      else if (act === 'delete') confirmDeleteRowById(rowId);
+    });
+  });
+}
+
 function getEnumCellClass(val) {
   const v = String(val ?? '').trim();
   if (v === '高' || v === '高优先级') return 'enum-pri-high';
@@ -4911,7 +5386,7 @@ function getRowSignals(row, menuKey = activeMenu) {
   const headers = tableState.customHeaders || [];
   const cols = row.custom || [];
   const prof = getWorkspaceProfile(menuKey);
-  const sig = { pri: '', mig: false, supp: false, script: false, coll: false, sample: false, ready: '', owner: '', ddl: '', progress: null };
+  const sig = { pri: '', mig: false, op: false, supp: false, script: false, coll: false, sample: false, ready: '', owner: '', ddl: '', progress: null };
   let providerFallback = '';
 
   headers.forEach((h, i) => {
@@ -4922,6 +5397,10 @@ function getRowSignals(row, menuKey = activeMenu) {
     if (hName.includes('进度') || hLower.includes('progress')) {
       const pct = parseProgressValue(val);
       if (pct !== null) sig.progress = pct;
+      return;
+    }
+    if (isOpFlagHeader(hName)) {
+      if (val === '是') sig.op = true;
       return;
     }
     if (hName.includes('优先级')) {
@@ -5633,7 +6112,42 @@ function getActiveTableFilterKeys(defs) {
   return picked;
 }
 
-function rowMatchesAdaptiveFilter(row, def, selectedVal) {
+function getSysFilters() {
+  if (!(uiState.sysFilters instanceof Set)) {
+    uiState.sysFilters = new Set(uiState.sysFilter && uiState.sysFilter !== 'ALL' ? [uiState.sysFilter] : []);
+  }
+  return uiState.sysFilters;
+}
+
+function getTableColFilterSet(colKey) {
+  if (!uiState.tableColFilters || typeof uiState.tableColFilters !== 'object') {
+    uiState.tableColFilters = {};
+  }
+  const cur = uiState.tableColFilters[colKey];
+  if (cur instanceof Set) return cur;
+  if (typeof cur === 'string' && cur && cur !== 'ALL') {
+    const s = new Set([cur]);
+    uiState.tableColFilters[colKey] = s;
+    return s;
+  }
+  if (Array.isArray(cur)) {
+    const s = new Set(cur.filter(v => v && v !== 'ALL'));
+    uiState.tableColFilters[colKey] = s;
+    return s;
+  }
+  return new Set();
+}
+
+let openTableDynFilterKey = null;
+
+function positionTableFilterPanel(trigger, panel) {
+  if (!trigger || !panel) return;
+  const rect = trigger.getBoundingClientRect();
+  const spaceRight = window.innerWidth - rect.left;
+  panel.classList.toggle('align-right', spaceRight < 260 && rect.right > 240);
+}
+
+function rowMatchesSingleAdaptiveVal(row, def, selectedVal) {
   if (!selectedVal || selectedVal === 'ALL') return true;
   if (def.key === '__flags__') {
     if (selectedVal === 'ANY_YES') return rowHasCollectYes(row);
@@ -5683,6 +6197,22 @@ function rowMatchesAdaptiveFilter(row, def, selectedVal) {
   return true;
 }
 
+function rowMatchesAdaptiveFilter(row, def, selectedValOrSet) {
+  if (!selectedValOrSet || selectedValOrSet === 'ALL') return true;
+  if (selectedValOrSet instanceof Set) {
+    if (selectedValOrSet.size === 0) return true;
+    for (const v of selectedValOrSet) {
+      if (rowMatchesSingleAdaptiveVal(row, def, v)) return true;
+    }
+    return false;
+  }
+  if (Array.isArray(selectedValOrSet)) {
+    if (selectedValOrSet.length === 0) return true;
+    return selectedValOrSet.some(v => rowMatchesSingleAdaptiveVal(row, def, v));
+  }
+  return rowMatchesSingleAdaptiveVal(row, def, selectedValOrSet);
+}
+
 function renderAdaptiveTableFilters() {
   const container = document.getElementById('dynamicTableFilters');
   const cfgList = document.getElementById('tableFilterCfgList');
@@ -5698,39 +6228,128 @@ function renderAdaptiveTableFilters() {
     uiState.tableColFilters = {};
   }
 
-  // Clean up any stale active filter values whose column or option no longer exists
+  // Normalize & clean up any stale active filter values whose column or option no longer exists
   Object.keys(uiState.tableColFilters).forEach(k => {
     const def = defMap.get(k);
-    const val = uiState.tableColFilters[k];
-    if (!def || !activeSet.has(k) || !val || val === 'ALL') {
+    if (!def || !activeSet.has(k)) {
       delete uiState.tableColFilters[k];
       return;
     }
-    if (!def.options.some(o => o.val === val)) {
-      delete uiState.tableColFilters[k];
-    }
+    const selSet = getTableColFilterSet(k);
+    const validVals = new Set(def.options.map(o => o.val));
+    [...selSet].forEach(v => {
+      if (!validVals.has(v)) selSet.delete(v);
+    });
+    if (selSet.size === 0) delete uiState.tableColFilters[k];
+    else uiState.tableColFilters[k] = selSet;
   });
 
-  // Render active dynamic dropdowns
+  if (openTableDynFilterKey && !activeSet.has(openTableDynFilterKey)) {
+    openTableDynFilterKey = null;
+  }
+
+  // Render active dynamic multi-select dropdowns
   container.innerHTML = activeKeys.map(k => {
     const def = defMap.get(k);
     if (!def) return '';
-    const curVal = uiState.tableColFilters[k] || 'ALL';
-    const isAct = curVal !== 'ALL';
-    const optsHtml = `<option value="ALL">${escapeHtml(def.label)}：全部</option>`
-      + def.options.map(o => `<option value="${escapeAttr(o.val)}" ${o.val === curVal ? 'selected' : ''}>${escapeHtml(o.label)} (${o.cnt})</option>`).join('');
+    const selSet = getTableColFilterSet(k);
+    const isAct = selSet.size > 0;
+    const isOpen = openTableDynFilterKey === k;
+    let triggerText = `${def.label}：全部`;
+    if (selSet.size === 1) {
+      const onlyVal = [...selSet][0];
+      const opt = def.options.find(o => o.val === onlyVal);
+      const lbl = opt ? opt.label : onlyVal;
+      const shortLbl = lbl.length > 9 ? (lbl.slice(0, 9) + '…') : lbl;
+      triggerText = `${def.label}：${shortLbl}`;
+    } else if (selSet.size > 1) {
+      triggerText = `${def.label} (${selSet.size}项)`;
+    }
+    const optsHtml = def.options.length > 0
+      ? def.options.map(o => `
+          <label class="ms-opt">
+            <span class="ms-opt-l">
+              <input type="checkbox" data-dyn-chk="${escapeAttr(k)}" value="${escapeAttr(o.val)}" ${selSet.has(o.val) ? 'checked' : ''}>
+              <span>${escapeHtml(o.label)}</span>
+            </span>
+            <span class="ms-opt-cnt">(${o.cnt})</span>
+          </label>
+        `).join('')
+      : '<div style="padding:8px 6px; font-size:11.5px; color:var(--ink-3);">当前列暂无可选值</div>';
+
     return `
-      <select class="filter-select${isAct ? ' is-filtered' : ''}" data-dyn-filter="${escapeAttr(k)}" title="按「${escapeAttr(def.label)}」筛选">
-        ${optsHtml}
-      </select>
+      <div class="ms-wrap table-ms-wrap" data-dyn-wrap="${escapeAttr(k)}">
+        <button type="button" class="ms-trigger table-ms-trigger${isAct ? ' is-filtered' : ''}" data-dyn-trigger="${escapeAttr(k)}" title="按「${escapeAttr(def.label)}」多选筛选">
+          <span class="table-ms-label">${escapeHtml(triggerText)}</span>
+          <span style="font-size:10px; opacity:0.7; flex-shrink:0;">▾</span>
+        </button>
+        <div class="ms-panel table-ms-panel${isOpen ? ' open' : ''}" data-dyn-panel="${escapeAttr(k)}">
+          <div class="ms-actions">
+            <span style="color:var(--ink-3); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(def.label)}（可多选）</span>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="ms-act-btn" data-dyn-all="${escapeAttr(k)}">全选</button>
+              <button type="button" class="ms-act-btn" data-dyn-clear="${escapeAttr(k)}">清空</button>
+            </div>
+          </div>
+          <div class="ms-list">${optsHtml}</div>
+        </div>
+      </div>
     `;
   }).join('');
 
-  container.querySelectorAll('select[data-dyn-filter]').forEach(sel => {
-    sel.addEventListener('change', () => {
-      const k = sel.dataset.dynFilter;
-      if (sel.value === 'ALL') delete uiState.tableColFilters[k];
-      else uiState.tableColFilters[k] = sel.value;
+  container.querySelectorAll('.table-ms-wrap').forEach(wrap => {
+    const k = wrap.dataset.dynWrap;
+    const trigger = wrap.querySelector('.table-ms-trigger');
+    const panel = wrap.querySelector('.table-ms-panel');
+    const def = defMap.get(k);
+    if (!trigger || !panel || !def) return;
+
+    if (panel.classList.contains('open')) {
+      positionTableFilterPanel(trigger, panel);
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeRowContextMenu();
+      const wasOpen = panel.classList.contains('open');
+      closeAllDropdownPanels(panel);
+      if (wasOpen) {
+        panel.classList.remove('open');
+        openTableDynFilterKey = null;
+      } else {
+        panel.classList.add('open');
+        openTableDynFilterKey = k;
+        positionTableFilterPanel(trigger, panel);
+      }
+    });
+    panel.addEventListener('click', (e) => e.stopPropagation());
+
+    panel.querySelectorAll('input[data-dyn-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const curSet = getTableColFilterSet(k);
+        if (chk.checked) curSet.add(chk.value);
+        else curSet.delete(chk.value);
+        if (curSet.size === 0) delete uiState.tableColFilters[k];
+        else uiState.tableColFilters[k] = curSet;
+        if (uiState.pinnedInsertedRowIds instanceof Set) uiState.pinnedInsertedRowIds.clear();
+        openTableDynFilterKey = k;
+        renderTable();
+      });
+    });
+
+    panel.querySelector('[data-dyn-all]')?.addEventListener('click', () => {
+      if (def.options.length > 0) {
+        uiState.tableColFilters[k] = new Set(def.options.map(o => o.val));
+      }
+      if (uiState.pinnedInsertedRowIds instanceof Set) uiState.pinnedInsertedRowIds.clear();
+      openTableDynFilterKey = k;
+      renderTable();
+    });
+
+    panel.querySelector('[data-dyn-clear]')?.addEventListener('click', () => {
+      delete uiState.tableColFilters[k];
+      if (uiState.pinnedInsertedRowIds instanceof Set) uiState.pinnedInsertedRowIds.clear();
+      openTableDynFilterKey = k;
       renderTable();
     });
   });
@@ -5839,11 +6458,15 @@ function renderFlowControls(stats) {
     const flagOpts = [];
     if (prof === 'old') {
       if (stats.mig)    flagOpts.push({ val: 'flag:mig',    label: '是否需要迁移 = 是',   cnt: stats.mig });
+      if (stats.op)     flagOpts.push({ val: 'flag:op',     label: '是否需要补操作 = 是', cnt: stats.op });
       if (stats.supp)   flagOpts.push({ val: 'flag:supp',   label: '是否需要补数据 = 是', cnt: stats.supp });
       if (stats.script) flagOpts.push({ val: 'flag:script', label: '运维脚本 = 是',       cnt: stats.script });
     } else if (prof === 'new') {
+      if (stats.op)     flagOpts.push({ val: 'flag:op',     label: '是否需要补操作 = 是',   cnt: stats.op });
       if (stats.coll)   flagOpts.push({ val: 'flag:coll',   label: '是否需要收集 = 是',     cnt: stats.coll });
       if (stats.sample) flagOpts.push({ val: 'flag:sample', label: '需要线下样例数据 = 是', cnt: stats.sample });
+    } else if (stats.op) {
+      flagOpts.push({ val: 'flag:op', label: '是否需要补操作 = 是', cnt: stats.op });
     }
     addGroup('核心标识', flagOpts);
 
@@ -5904,8 +6527,12 @@ function renderFlowControls(stats) {
   }
 
   // 2. Multi-select dropdown for choosing which fields to display on flowchart cards (default all selected)
-  const defs = FLOW_FIELD_DEFS[getWorkspaceProfile(activeMenu)] || FLOW_FIELD_DEFS.generic;
+  const defs = getFlowFieldDefsForMenu(activeMenu);
   const vis = uiState.visibleFlowFields;
+  // Auto-enable 'op' when a user renames 是否需要迁移 -> 是否需要补操作 (or adds 是否需要补操作) on an existing session
+  if (defs.some(d => d.key === 'op') && !uiState._opFieldExplicitlyToggled && !vis.has('op') && vis.size > 0) {
+    vis.add('op');
+  }
   const listEl = document.getElementById('flowFieldMsList');
   const labelEl = document.getElementById('flowFieldMsLabel');
   const triggerBtn = document.getElementById('flowFieldMsBtn');
@@ -5913,6 +6540,7 @@ function renderFlowControls(stats) {
   const countForKey = (k) => {
     if (k === 'pri') return (stats.pri['高'] || 0) + (stats.pri['中'] || 0) + (stats.pri['低'] || 0);
     if (k === 'mig') return stats.mig;
+    if (k === 'op') return stats.op;
     if (k === 'supp') return stats.supp;
     if (k === 'script') return stats.script;
     if (k === 'coll') return stats.coll;
@@ -5943,6 +6571,7 @@ function renderFlowControls(stats) {
     listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
       cb.addEventListener('change', () => {
         const k = cb.dataset.fieldKey;
+        if (k === 'op') uiState._opFieldExplicitlyToggled = true;
         if (cb.checked) uiState.visibleFlowFields.add(k);
         else uiState.visibleFlowFields.delete(k);
         syncFlowNodePriorities();
@@ -5986,6 +6615,7 @@ function updateFlowHighlightTriggerUI(validMap = null) {
 function rowMatchesSingleFlowFilter(s, fk) {
   if (fk.startsWith('pri:')) return s.pri === fk.slice(4);
   if (fk === 'flag:mig') return s.mig;
+  if (fk === 'flag:op') return s.op;
   if (fk === 'flag:supp') return s.supp;
   if (fk === 'flag:script') return s.script;
   if (fk === 'flag:coll') return s.coll;
@@ -6059,7 +6689,8 @@ function syncFlowNodePriorities() {
   const badgeMap = { '高': 'b-high', '中': 'b-mid', '低': 'b-low' };
   const vis = uiState.visibleFlowFields || new Set();
   const ddlLbl = getDdlHeaderLabel();
-  const stats = { pri: {}, mig: 0, supp: 0, script: 0, coll: 0, sample: 0, ready: {}, readyRowCount: 0, owner: {}, ownerRowCount: 0, ddl: {} };
+  const stats = { pri: {}, mig: 0, op: 0, supp: 0, script: 0, coll: 0, sample: 0, ready: {}, readyRowCount: 0, owner: {}, ownerRowCount: 0, ddl: {} };
+  const allowOpVisible = vis.has('op') || (!uiState._opFieldExplicitlyToggled && vis.size > 0);
 
   tableState.rows.forEach(row => {
     const domId = getFlowNodeDomId(row);
@@ -6070,6 +6701,7 @@ function syncFlowNodePriorities() {
     const sig = getEffectiveRowFlowSignals(row, activeMenu);
     if (sig.pri) stats.pri[sig.pri] = (stats.pri[sig.pri] || 0) + 1;
     if (sig.mig) stats.mig++;
+    if (sig.op) stats.op++;
     if (sig.supp) stats.supp++;
     if (sig.script) stats.script++;
     if (sig.coll) stats.coll++;
@@ -6089,11 +6721,15 @@ function syncFlowNodePriorities() {
     const curProf = getWorkspaceProfile(activeMenu);
     if (curProf === 'old') {
       if (sig.mig && vis.has('mig'))       flags.push({ cls: 'fl-mig',    txt: '⇄需迁移',   tip: '是否需要迁移：是' });
+      if (sig.op && allowOpVisible)        flags.push({ cls: 'fl-op',     txt: '⚡需操作',   tip: '是否需要补操作：是' });
       if (sig.supp && vis.has('supp'))     flags.push({ cls: 'fl-supp',   txt: '＋需补数',   tip: '是否需要补数据：是' });
       if (sig.script && vis.has('script')) flags.push({ cls: 'fl-script', txt: '⚙运维脚本', tip: '通过运维脚本处理：是' });
     } else if (curProf === 'new') {
+      if (sig.op && allowOpVisible)        flags.push({ cls: 'fl-op',     txt: '⚡需操作',   tip: '是否需要补操作：是' });
       if (sig.coll && vis.has('coll'))     flags.push({ cls: 'fl-coll',   txt: '✦需收集',   tip: '是否需要收集：是' });
       if (sig.sample && vis.has('sample')) flags.push({ cls: 'fl-sample', txt: '📄线下样例', tip: '需要线下样例数据：是' });
+    } else {
+      if (sig.op && allowOpVisible)        flags.push({ cls: 'fl-op',     txt: '⚡需操作',   tip: '是否需要补操作：是' });
     }
 
     const showPri = !!(sig.pri && vis.has('pri'));
@@ -6126,8 +6762,22 @@ function syncFlowNodePriorities() {
       }
     }
 
+    // Live-sync 4th-layer note text (.f-node-note) on both built-in and dynamic flowchart nodes
+    const liveNote = String(row.note || '').trim();
+    let noteEl = nodeEl.querySelector('.f-node-note');
+    if (liveNote) {
+      if (!noteEl) {
+        noteEl = document.createElement('div');
+        noteEl.className = 'f-node-note';
+        nodeEl.appendChild(noteEl);
+      }
+      noteEl.textContent = liveNote;
+    } else if (noteEl) {
+      noteEl.remove();
+      noteEl = null;
+    }
+
     // 2. Row 2: Compact single-line metadata strip (数据需要Ready时间 / 负责人 / DDL — including subtask-computed parent DDL)
-    const noteEl = nodeEl.querySelector('.f-node-note');
     const metas = [];
     if (sig.ready && vis.has('ready')) {
       const rCls = sig.ready.includes('+') ? 'r-both' : (sig.ready.includes('试运') ? 'r-trial' : '');
@@ -7550,7 +8200,7 @@ function renderTable() {
       <th class="th-fixed col-freeze col-f0" style="text-align:center;">#</th>
       <th class="th-fixed h1 col-freeze col-f1"><div>第一层（系统）</div>${isPdmsFlowTemplate ? '<button type="button" class="th-sys-cfg-btn" id="thSysCfgBtn" title="在流程图中添加、删除或调整「第一层（系统）」的位置与初始尺寸">⚙ 流程图</button>' : ''}</th>
       <th class="th-fixed h2 col-freeze col-f2">第二层（模块/阶段）</th>
-      <th class="th-fixed h3 col-freeze col-f3">第三层（具体内容）</th>
+      <th class="th-fixed h3 col-freeze col-f3">第三层（具体内容 / 第四层）</th>
       ${showRelColNow ? '<th class="th-fixed hrel" style="width:242px;">关联流向（可配置）</th>' : ''}
       ${visibleCustomCols.map(({ h, idx }, vPos) => `
         <th class="th-custom" data-col-idx="${idx}">
@@ -7653,7 +8303,22 @@ function renderTable() {
   const filterCtx = renderAdaptiveTableFilters() || { defMap: new Map() };
 
   const q = uiState.search.trim().toLowerCase();
-  const activeColFilterEntries = Object.entries(uiState.tableColFilters || {}).filter(([, v]) => v && v !== 'ALL');
+  const activeColFilterEntries = Object.entries(uiState.tableColFilters || {}).filter(([, v]) => {
+    if (v instanceof Set) return v.size > 0;
+    return !!(v && v !== 'ALL');
+  });
+
+  // Compute system counts and prune any stale system filter entries
+  const sysCounts = new Map();
+  tableState.rows.forEach(r => {
+    const k = (r.l1 || '').trim();
+    if (k) sysCounts.set(k, (sysCounts.get(k) || 0) + 1);
+  });
+  const sysFilters = getSysFilters();
+  [...sysFilters].forEach(k => {
+    if (!sysCounts.has(k)) sysFilters.delete(k);
+  });
+  uiState.sysFilter = sysFilters.size === 1 ? [...sysFilters][0] : 'ALL';
 
   // Linked focus (single & Shift+Click multi-select) across Flowchart / Gantt / Table
   const selRowIds = getSelectedRowIds();
@@ -7695,8 +8360,9 @@ function renderTable() {
     }
   }
 
-  const hasFilter = !!(q || uiState.sysFilter !== 'ALL' || activeColFilterEntries.length > 0 || ganttFocusIdSet);
+  const hasFilter = !!(q || sysFilters.size > 0 || activeColFilterEntries.length > 0 || ganttFocusIdSet);
   const collapsedParents = uiState.collapsedTableParents || new Set();
+  const pinnedInsertedIds = uiState.pinnedInsertedRowIds instanceof Set ? uiState.pinnedInsertedRowIds : null;
 
   // Compute hierarchical row numbers & subtask counts per parent
   const subCountMap = new Map();
@@ -7717,6 +8383,7 @@ function renderTable() {
   });
 
   const rowDirectlyMatchesTableFilters = (r) => {
+    if (pinnedInsertedIds && pinnedInsertedIds.has(r.id)) return true;
     if (ganttFocusIdSet) {
       if (!ganttFocusIdSet.has(r.id)) return false;
       if (q) {
@@ -7726,7 +8393,7 @@ function renderTable() {
       return true;
     }
     if (!hasFilter && r.parentId && collapsedParents.has(r.parentId)) return false;
-    if (uiState.sysFilter !== 'ALL' && (r.l1 || '').trim() !== uiState.sysFilter) return false;
+    if (sysFilters.size > 0 && !sysFilters.has((r.l1 || '').trim())) return false;
     for (const [fk, fv] of activeColFilterEntries) {
       const def = filterCtx.defMap.get(fk);
       if (def && !rowMatchesAdaptiveFilter(r, def, fv)) return false;
@@ -7762,25 +8429,25 @@ function renderTable() {
 
   const sysGroupEl = document.getElementById('sysFilterGroup');
   if (sysGroupEl) {
-    const counts = new Map();
-    tableState.rows.forEach(r => {
-      const k = (r.l1 || '').trim();
-      if (k) counts.set(k, (counts.get(k) || 0) + 1);
-    });
     const prefOrder = ['报价通', 'RPM', 'PDMS', '研发准备'];
-    const sysKeys = [...counts.keys()].sort((a, b) => {
+    const sysKeys = [...sysCounts.keys()].sort((a, b) => {
       const ia = prefOrder.indexOf(a), ib = prefOrder.indexOf(b);
       if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
       return a.localeCompare(b, 'zh-CN');
     });
-    if (uiState.sysFilter !== 'ALL' && !counts.has(uiState.sysFilter)) {
-      uiState.sysFilter = 'ALL';
-    }
-    sysGroupEl.innerHTML = `<button class="seg-btn ${uiState.sysFilter === 'ALL' ? 'active' : ''}" data-sys="ALL">全部 (${tableState.rows.length})</button>`
-      + sysKeys.map(k => `<button class="seg-btn ${uiState.sysFilter === k ? 'active' : ''}" data-sys="${escapeAttr(k)}">${escapeHtml(k)} (${counts.get(k)})</button>`).join('');
+    sysGroupEl.innerHTML = `<button class="seg-btn ${sysFilters.size === 0 ? 'active' : ''}" data-sys="ALL" title="显示全部系统">全部 (${tableState.rows.length})</button>`
+      + sysKeys.map(k => `<button class="seg-btn ${sysFilters.has(k) ? 'active' : ''}" data-sys="${escapeAttr(k)}" title="点击多选/取消按「${escapeAttr(k)}」筛选">${escapeHtml(k)} (${sysCounts.get(k)})</button>`).join('');
     sysGroupEl.querySelectorAll('.seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        uiState.sysFilter = btn.dataset.sys;
+        const val = btn.dataset.sys;
+        if (val === 'ALL') {
+          sysFilters.clear();
+        } else {
+          if (sysFilters.has(val)) sysFilters.delete(val);
+          else sysFilters.add(val);
+        }
+        uiState.sysFilter = sysFilters.size === 1 ? [...sysFilters][0] : 'ALL';
+        if (uiState.pinnedInsertedRowIds instanceof Set) uiState.pinnedInsertedRowIds.clear();
         renderTable();
       });
     });
@@ -7838,7 +8505,8 @@ function renderTable() {
 
     return `
       <tr class="${rowClasses}" data-row-idx="${realIdx}" data-row-id="${escapeAttr(r.id)}" ${!isSub ? `data-parent-row-id="${escapeAttr(r.id)}"` : `data-sub-parent-id="${escapeAttr(r.parentId)}"`}>
-        <td class="cell-idx col-freeze col-f0">
+        <td class="cell-idx col-freeze col-f0" data-ctx-row="${escapeAttr(r.id)}" title="右键可打开行菜单（上方/下方插行、删行）">
+          ${vIdx === 0 ? `<button type="button" class="row-insert-edge-btn edge-top" data-insert-before="${escapeAttr(r.id)}" title="在最上方插入新行">+</button>` : ''}
           <div class="row-idx-top">
             ${!isSub
               ? `<span class="row-drag-handle" draggable="true" data-drag-parent="${escapeAttr(r.id)}" title="按住拖拽调整父任务顺序（子任务自动跟随）">⋮⋮</span>`
@@ -7858,7 +8526,8 @@ function renderTable() {
               <button type="button" class="row-move-btn" data-move-from="${escapeAttr(r.id)}" data-move-to="${escapeAttr(nextParentId)}" data-move-after="1" title="下移此父任务" ${!nextParentId ? 'disabled' : ''}>↓</button>
             </div>
           `}
-          <button class="row-del-btn" data-del-idx="${realIdx}" title="${isSub ? '删除此子任务' : '删除此行'}">✕</button>
+          <button class="row-del-btn" data-del-id="${escapeAttr(r.id)}" title="${isSub ? '删除此子任务' : '删除此行'}">✕</button>
+          <button type="button" class="row-insert-edge-btn edge-bottom" data-insert-after="${escapeAttr(r.id)}" title="${isSub ? '在此子任务下方插入新子任务' : '在此行下方插入新行'}">+</button>
         </td>
         <td class="col-freeze col-f1">
           <div class="cell-l1-wrap">
@@ -7873,10 +8542,12 @@ function renderTable() {
             ${isSub ? '<span class="l3-sub-indent">└</span>' : ''}
             <div class="cell-edit" contenteditable="true" data-field="l3" data-row-idx="${realIdx}" data-placeholder="${isSub ? '输入子任务名称...' : '输入第三层...'}" style="font-weight:${isSub ? 550 : 600};">${escapeHtml(r.l3)}</div>
           </div>
-          ${r.note ? `<div class="cell-l3-note">${escapeHtml(r.note)}</div>` : ''}
+          <div class="cell-l3-note${r.note ? '' : ' is-empty-note'}" contenteditable="true" data-field="note" data-row-idx="${realIdx}" data-placeholder="输入第四层说明（自动同步到流程图）...">${escapeHtml(r.note || '')}</div>
           <div class="l3-actions">
             ${isContextParent ? '<span class="gantt-context-tag" title="因下属子任务命中筛选而展示所属父任务">所属父任务</span>' : ''}
             <button type="button" class="row-locate-btn${isFocusedRow ? ' is-active' : ''}" data-locate-row="${escapeAttr(r.id)}" title="三端联动定位此任务（按住 Shift 点击可多选 · 不跳转滚动）">🎯 ${isFocusedRow ? '已定位' : '定位'}</button>
+            <button type="button" class="row-insert-btn" data-insert-after="${escapeAttr(r.id)}" title="${isSub ? '在此子任务下方插入新子任务（也可右键行号或悬停行号边缘 +）' : '在此行下方插入新行（也可右键行号或悬停行号边缘 +）'}">↵ 插行</button>
+            <button type="button" class="note-add-btn${r.note ? ' hidden' : ''}" data-add-note="${escapeAttr(r.id)}" title="编辑或补充第四层说明文字（将同步显示在流程图卡片底部）">+ 第四层</button>
             ${!isSub ? `<button type="button" class="sub-add-btn" data-add-sub="${escapeAttr(r.id)}" title="在此主任务下创建子任务（体现在表格与甘特图，不显示在流程图）">+ 子任务</button>` : ''}
             ${(!isSub && subCnt > 0) ? `<button type="button" class="sub-toggle-btn" data-toggle-sub="${escapeAttr(r.id)}" title="展开或收起子任务">${isSubCollapsed ? '▸' : '▾'} ${subCnt} 子任务</button>` : ''}
           </div>
@@ -8009,6 +8680,56 @@ function renderTable() {
     });
   });
 
+  // Bind Excel-style insert row buttons (+ edge buttons, ↵ 插行 button, and right-click on row # cell)
+  tbody.querySelectorAll('[data-insert-before]').forEach(btn => {
+    btn.addEventListener('mouseenter', () => btn.closest('tr')?.classList.add('row-insert-preview-top'));
+    btn.addEventListener('mouseleave', () => btn.closest('tr')?.classList.remove('row-insert-preview-top'));
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      insertRowRelative(btn.dataset.insertBefore, 'before');
+    });
+  });
+  tbody.querySelectorAll('[data-insert-after]').forEach(btn => {
+    if (btn.classList.contains('row-insert-edge-btn')) {
+      btn.addEventListener('mouseenter', () => btn.closest('tr')?.classList.add('row-insert-preview-bottom'));
+      btn.addEventListener('mouseleave', () => btn.closest('tr')?.classList.remove('row-insert-preview-bottom'));
+    }
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      insertRowRelative(btn.dataset.insertAfter, 'after');
+    });
+  });
+  tbody.querySelectorAll('td.cell-idx[data-ctx-row]').forEach(td => {
+    td.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeAllDropdownPanels();
+      closeRelPicker();
+      openRowContextMenu(e, td.dataset.ctxRow);
+    });
+  });
+
+  // Bind 「+ 第四层」 button to reveal and focus editable 4th-layer note box
+  tbody.querySelectorAll('.note-add-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tr = btn.closest('tr');
+      const noteEl = tr ? tr.querySelector('.cell-l3-note[data-field="note"]') : null;
+      if (!noteEl) return;
+      noteEl.classList.remove('is-empty-note');
+      btn.classList.add('hidden');
+      noteEl.focus();
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(noteEl);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch {}
+    });
+  });
+
   // Bind table「定位」buttons (3-way no-scroll focus + Shift+Click multi-select) & subtask create/collapse buttons
   tbody.querySelectorAll('.row-locate-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -8060,7 +8781,7 @@ function renderTable() {
         el._l1RowId = row?.id || null;
       }
       const fieldLabel = el.dataset.field
-        ? (el.dataset.field === 'l3' ? '任务名称' : el.dataset.field === 'l2' ? '模块/阶段' : '系统')
+        ? (el.dataset.field === 'l3' ? '任务名称' : el.dataset.field === 'l2' ? '模块/阶段' : el.dataset.field === 'note' ? '第四层说明' : '系统')
         : (tableState.customHeaders[Number(el.dataset.customIdx)] || '自定义字段');
       const rowLabel = row ? ((row.l3 || row.l2 || '').slice(0, 12)) : '';
       beginEditSessionUndo(`编辑「${rowLabel ? rowLabel + ' · ' : ''}${fieldLabel}」`);
@@ -8073,6 +8794,18 @@ function renderTable() {
         setTimeout(() => {
           maybePromptNewFlowSystem(targetRowId, beforeVal);
         }, 90);
+      } else if (el.dataset.field === 'note') {
+        const rIdx = Number(el.dataset.rowIdx);
+        const row = tableState.rows[rIdx];
+        const cleanVal = el.innerText.replace(/\r/g, '').trim();
+        if (!cleanVal) {
+          if (row) row.note = '';
+          el.textContent = '';
+          el.classList.add('is-empty-note');
+          const addBtn = el.closest('tr')?.querySelector('.note-add-btn');
+          if (addBtn) addBtn.classList.remove('hidden');
+          if (isPdmsFlowTemplate) syncFlowNodePriorities();
+        }
       }
     });
     el.addEventListener('input', () => {
@@ -8085,6 +8818,8 @@ function renderTable() {
         row[el.dataset.field] = val;
         if (el.dataset.field === 'l1') {
           el.className = `cell-l1-pill ${l1PillClass(val)}`;
+        } else if (el.dataset.field === 'note' || el.dataset.field === 'l3') {
+          if (isPdmsFlowTemplate) syncFlowNodePriorities();
         }
       } else if (el.dataset.customIdx !== undefined) {
         const cIdx = Number(el.dataset.customIdx);
@@ -8117,32 +8852,7 @@ function renderTable() {
 
   tbody.querySelectorAll('.row-del-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const rIdx = Number(btn.dataset.delIdx);
-      const row = tableState.rows[rIdx];
-      if (!row) return;
-      const childIds = tableState.rows.filter(r => r.parentId === row.id).map(r => r.id);
-      const msg = childIds.length
-        ? `确定删除「${row.l1} / ${row.l2} / ${row.l3}」及其下的 ${childIds.length} 个子任务吗？`
-        : `确定删除「${row.l1} / ${row.l2} / ${row.l3 || '未命名'}」吗？`;
-      if (confirm(msg)) {
-        pushUndoSnapshot(`删除${row.parentId ? '子任务' : '任务'}「${row.l3 || row.l2 || '未命名'}」`);
-        const delIds = new Set([row.id, ...childIds]);
-        // If deleting the last remaining subtask under a parent, carry its dates, progress & owner onto the parent automatically
-        if (row.parentId) {
-          carrySubtaskMetricsToParentBeforeDelete(row.parentId, delIds);
-        }
-        tableState.rows = tableState.rows.filter(r => !delIds.has(r.id));
-        if (Array.isArray(tableState.relations)) {
-          tableState.relations = tableState.relations.filter(rel => !delIds.has(rel.fromRowId) && !delIds.has(rel.toRowId));
-        }
-        const rSet = getSelectedRowIds();
-        let selectionChanged = false;
-        delIds.forEach(id => { if (rSet.delete(id)) selectionChanged = true; });
-        if (selectionChanged) rebuildSelectedFlowNodesFromRows();
-        persistNow();
-        renderTable();
-        updateHighlights();
-      }
+      confirmDeleteRowById(btn.dataset.delId);
     });
   });
 
@@ -8274,9 +8984,10 @@ function showNodePopover(nodeEl) {
       pills.push(`<span class="np-pill ${pCls}">优先级:${p}</span>`);
       return;
     }
-    if ((val === '是' || val === '否') && (hName.includes('迁移') || hName.includes('补数据') || hName.includes('补数') || hName.includes('脚本') || hName.includes('运维') || hName.includes('收集') || hName.includes('样例') || hName.includes('线下'))) {
+    if ((val === '是' || val === '否') && (hName.includes('迁移') || isOpFlagHeader(hName) || hName.includes('补数据') || hName.includes('补数') || hName.includes('脚本') || hName.includes('运维') || hName.includes('收集') || hName.includes('样例') || hName.includes('线下'))) {
       if (val === '是') {
         if (hName.includes('迁移')) pills.push('<span class="np-pill mig">需迁移</span>');
+        else if (isOpFlagHeader(hName)) pills.push('<span class="np-pill mid">需操作</span>');
         else if (hName.includes('补')) pills.push('<span class="np-pill yes">需补数</span>');
         else if (hName.includes('脚本') || hName.includes('运维')) pills.push('<span class="np-pill script">运维脚本</span>');
         else if (hName.includes('样例') || hName.includes('线下')) pills.push('<span class="np-pill sample">线下样例</span>');
@@ -8448,6 +9159,12 @@ function closeAllDropdownPanels(exceptPanel = null) {
   if (tfCfgPanelEl && tfCfgPanelEl !== exceptPanel) tfCfgPanelEl.classList.remove('open');
   if (colVisPanelEl && colVisPanelEl !== exceptPanel) colVisPanelEl.classList.remove('open');
   ganttMsPanels.forEach(p => { if (p !== exceptPanel) p.classList.remove('open'); });
+  document.querySelectorAll('.table-ms-panel').forEach(p => {
+    if (p !== exceptPanel) p.classList.remove('open');
+  });
+  if (!exceptPanel || !exceptPanel.classList.contains('table-ms-panel')) {
+    openTableDynFilterKey = null;
+  }
 }
 
 if (document.getElementById('flowHighlightMsBtn') && flowHlPanelEl) {
@@ -8533,9 +9250,15 @@ document.querySelectorAll('.gantt-ms-wrap').forEach(wrap => {
 });
 
 if (relPickerPopEl) relPickerPopEl.addEventListener('click', (e) => e.stopPropagation());
+if (rowContextMenuEl) rowContextMenuEl.addEventListener('click', (e) => e.stopPropagation());
+document.querySelector('.sheet-wrap')?.addEventListener('scroll', closeRowContextMenu, { passive: true });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeRowContextMenu();
+});
 document.addEventListener('click', () => {
   closeAllDropdownPanels();
   closeRelPicker();
+  closeRowContextMenu();
 });
 
 function clearAllGanttFilters() {
@@ -8592,16 +9315,19 @@ document.getElementById('tfClearAllBtn').addEventListener('click', () => {
 });
 
 document.getElementById('msSelectAllBtn').addEventListener('click', () => {
-  const defs = FLOW_FIELD_DEFS[getWorkspaceProfile(activeMenu)] || FLOW_FIELD_DEFS.generic;
+  const defs = getFlowFieldDefsForMenu(activeMenu);
+  uiState._opFieldExplicitlyToggled = true;
   uiState.visibleFlowFields = new Set(defs.map(d => d.key));
   syncFlowNodePriorities();
 });
 document.getElementById('msCoreOnlyBtn').addEventListener('click', () => {
-  const defs = FLOW_FIELD_DEFS[getWorkspaceProfile(activeMenu)] || FLOW_FIELD_DEFS.generic;
+  const defs = getFlowFieldDefsForMenu(activeMenu);
+  uiState._opFieldExplicitlyToggled = true;
   uiState.visibleFlowFields = new Set(defs.filter(d => d.core).map(d => d.key));
   syncFlowNodePriorities();
 });
 document.getElementById('msClearAllBtn').addEventListener('click', () => {
+  uiState._opFieldExplicitlyToggled = true;
   uiState.visibleFlowFields = new Set();
   syncFlowNodePriorities();
 });
@@ -8661,13 +9387,17 @@ document.querySelectorAll("#layoutSwitch .seg-btn").forEach(btn => {
 document.getElementById("tableSearch").addEventListener("input", (e) => {
   uiState.search = e.target.value;
   e.target.classList.toggle("is-filtered", !!uiState.search.trim());
+  if (uiState.pinnedInsertedRowIds instanceof Set) uiState.pinnedInsertedRowIds.clear();
   renderTable();
 });
 
 document.getElementById("clearTableFiltersBtn").addEventListener("click", () => {
   uiState.search = "";
   uiState.sysFilter = "ALL";
+  getSysFilters().clear();
   uiState.tableColFilters = {};
+  openTableDynFilterKey = null;
+  if (uiState.pinnedInsertedRowIds instanceof Set) uiState.pinnedInsertedRowIds.clear();
   getSelectedRowIds().clear();
   getSelectedNodeIds().clear();
   syncLegacySelectionPointers();
@@ -8683,10 +9413,11 @@ document.getElementById("clearTableFiltersBtn").addEventListener("click", () => 
 
 document.getElementById("addRowBtn").addEventListener("click", () => {
   pushUndoSnapshot("新增任务行");
-  const defaultSys = uiState.sysFilter !== "ALL"
-    ? uiState.sysFilter
+  const sysSet = getSysFilters();
+  const defaultSys = sysSet.size > 0
+    ? [...sysSet][0]
     : (isPdmsFlowTemplate ? "RPM" : "阶段一");
-  tableState.rows.push({
+  const newRow = {
     id: "r_" + Date.now(),
     parentId: null,
     nodeId: null,
@@ -8695,7 +9426,10 @@ document.getElementById("addRowBtn").addEventListener("click", () => {
     l3: "",
     note: "",
     custom: new Array(tableState.customHeaders.length).fill("")
-  });
+  };
+  tableState.rows.push(newRow);
+  if (!(uiState.pinnedInsertedRowIds instanceof Set)) uiState.pinnedInsertedRowIds = new Set();
+  uiState.pinnedInsertedRowIds.add(newRow.id);
   persistNow();
   renderTable();
 });
