@@ -264,7 +264,7 @@
   .swimlane-scroll { overflow-x: auto; padding-bottom: 6px; }
   .swimlane-stage {
     position: relative;
-    min-width: 1080px;
+    min-width: 1320px;
     padding: 26px 54px 26px 46px;
     background: radial-gradient(#E2E8F0 0.8px, transparent 0.8px) #FCFDFE;
     background-size: 18px 18px;
@@ -4024,6 +4024,8 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
   };
   const srcL = srcLane ? bounds.laneMap.get(srcLane) : null;
   const tgtL = tgtLane ? bounds.laneMap.get(tgtLane) : null;
+  const effectiveStageW = Math.max(stageRect.width, bounds.maxRight + 54);
+  const effectiveStageH = Math.max(stageRect.height, bounds.maxBottom + 26);
 
   const devLaneEl = document.getElementById('devPrepLane');
   const devLaneRect = (devLaneEl && !devLaneEl.classList.contains('hidden')) ? devLaneEl.getBoundingClientRect() : null;
@@ -4122,7 +4124,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
     const isRightEdge = srcL && srcL.right >= bounds.maxRight - 50;
     if (isRightEdge) {
       const idx = trackCounters.rightOuter++;
-      const loopX = Math.min(stageRect.width - 7, bounds.maxRight + 13 + (idx % 6) * 7);
+      const loopX = Math.min(effectiveStageW - 6, bounds.maxRight + 13 + (idx % 6) * 7);
       return { d: buildRoundedPolyline([[s.right + 3, s.cy], [loopX, s.cy], [loopX, t.cy], [t.right + 5, t.cy]], 8) };
     }
     const idx = trackCounters.same++;
@@ -4144,13 +4146,13 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
       // Case 4A: Bottom-Right <-> Top-Right (route cleanly OUTSIDE the right frame perimeter!)
       if (srcNearRight && tgtNearRight) {
         const idx = trackCounters.rightOuter++;
-        const outerX = Math.min(stageRect.width - 7, bounds.maxRight + 13 + (idx % 6) * 7);
+        const outerX = Math.min(effectiveStageW - 6, bounds.maxRight + 13 + (idx % 6) * 7);
         const srcBlockedRight = (srcL.right - s.right) > 75;
         const tgtBlockedRight = (tgtL.right - t.right) > 75;
         const pts = [];
         if (srcBlockedRight) {
           const exitY = srcLaneBelowTgt
-            ? Math.min(stageRect.height - 8, srcL.bottom + 10 + (idx % 3) * 5)
+            ? Math.min(effectiveStageH - 8, srcL.bottom + 10 + (idx % 3) * 5)
             : Math.max(8, srcL.top - 10 - (idx % 3) * 5);
           pts.push([s.cx, srcLaneBelowTgt ? s.bottom + 3 : s.top - 3], [s.cx, exitY], [outerX, exitY]);
         } else {
@@ -4158,7 +4160,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
         }
         if (tgtBlockedRight) {
           const enterY = tgtLaneBelowSrc
-            ? Math.min(stageRect.height - 8, tgtL.bottom + 10 + (idx % 3) * 5)
+            ? Math.min(effectiveStageH - 8, tgtL.bottom + 10 + (idx % 3) * 5)
             : Math.max(8, tgtL.top - 10 - (idx % 3) * 5);
           pts.push([outerX, enterY], [t.cx, enterY], [t.cx, tgtLaneBelowSrc ? t.bottom + 5 : t.top - 5]);
         } else {
@@ -4188,7 +4190,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
         if (srcL.cx > tgtL.cx) {
           // Source is bottom-right/middle -> target is upper-middle/left (e.g. 财务H0 -> RPM or 报价通)
           const exitX = Math.max(8, srcL.left - 14 - (idx % 4) * 6);
-          const gutterX = Math.min(stageRect.width - 10, tgtL.right + 14 + (idx % 4) * 6);
+          const gutterX = Math.min(effectiveStageW - 10, tgtL.right + 14 + (idx % 4) * 6);
           if (Math.abs(exitX - gutterX) < 10) {
             const sharedX = (exitX + gutterX) / 2;
             return { d: buildRoundedPolyline([[s.left - 3, s.cy], [sharedX, s.cy], [sharedX, t.cy], [t.right + 5, t.cy]], 9) };
@@ -4206,7 +4208,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
         }
 
         // Source is bottom-left/middle -> target is upper-right/middle
-        const exitX = Math.min(stageRect.width - 10, srcL.right + 14 + (idx % 4) * 6);
+        const exitX = Math.min(effectiveStageW - 10, srcL.right + 14 + (idx % 4) * 6);
         if (Math.abs(srcL.cx - tgtL.cx) < 60) {
           // Vertically aligned middle lanes: route along their shared right vertical gutter
           return { d: buildRoundedPolyline([[s.right + 3, s.cy], [exitX, s.cy], [exitX, t.cy], [t.right + 5, t.cy]], 9) };
@@ -4238,7 +4240,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
         const corridorY = Math.max(gapTop + 5, Math.min(tgtL.top - 5, gapMidY + yOffsets[idx % yOffsets.length]));
 
         if (srcL.cx < tgtL.cx) {
-          const exitX = Math.min(stageRect.width - 10, srcL.right + 14 + (idx % 4) * 6);
+          const exitX = Math.min(effectiveStageW - 10, srcL.right + 14 + (idx % 4) * 6);
           const gutterX = Math.max(8, tgtL.left - 14 - (idx % 4) * 6);
           if (Math.abs(exitX - gutterX) < 10) {
             const sharedX = (exitX + gutterX) / 2;
@@ -4258,10 +4260,10 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
 
         const exitX = Math.max(8, srcL.left - 14 - (idx % 4) * 6);
         if (Math.abs(srcL.cx - tgtL.cx) < 60) {
-          const rightGutterX = Math.min(stageRect.width - 10, srcL.right + 14 + (idx % 4) * 6);
+          const rightGutterX = Math.min(effectiveStageW - 10, srcL.right + 14 + (idx % 4) * 6);
           return { d: buildRoundedPolyline([[s.right + 3, s.cy], [rightGutterX, s.cy], [rightGutterX, t.cy], [t.right + 5, t.cy]], 9) };
         }
-        const gutterX = Math.min(stageRect.width - 10, tgtL.right + 14 + (idx % 4) * 6);
+        const gutterX = Math.min(effectiveStageW - 10, tgtL.right + 14 + (idx % 4) * 6);
         if (Math.abs(exitX - gutterX) < 10) {
           const sharedX = (exitX + gutterX) / 2;
           return { d: buildRoundedPolyline([[s.left - 3, s.cy], [sharedX, s.cy], [sharedX, t.cy], [t.right + 5, t.cy]], 9) };
@@ -4334,7 +4336,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
       const idx = trackCounters.topOuter++;
       const topOuterY = Math.max(7, bounds.minTop - 11 - (idx % 4) * 5.5);
       const exitX = Math.max(8, srcL.left - 14 - (idx % 4) * 6);
-      const enterX = Math.min(stageRect.width - 8, tgtL.right + 14 + (idx % 4) * 6);
+      const enterX = Math.min(effectiveStageW - 8, tgtL.right + 14 + (idx % 4) * 6);
       return {
         d: buildRoundedPolyline([[x1, y1], [exitX, y1], [exitX, topOuterY], [enterX, topOuterY], [enterX, y2], [x2, y2]], 9)
       };
@@ -4355,7 +4357,7 @@ function buildSmartFlowPath(a, s, t, stageRect, trackCounters, stageBounds) {
   if (x2 - x1 > 260 && srcL && tgtL) {
     const idx = trackCounters.topOuter++;
     const topOuterY = Math.max(7, bounds.minTop - 11 - (idx % 4) * 5.5);
-    const exitX = Math.min(stageRect.width - 8, srcL.right + 14 + (idx % 4) * 6);
+    const exitX = Math.min(effectiveStageW - 8, srcL.right + 14 + (idx % 4) * 6);
     const enterX = Math.max(8, tgtL.left - 14 - (idx % 4) * 6);
     return {
       d: buildRoundedPolyline([[x1, y1], [exitX, y1], [exitX, topOuterY], [enterX, topOuterY], [enterX, y2], [x2, y2]], 9)
