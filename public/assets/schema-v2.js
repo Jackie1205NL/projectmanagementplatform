@@ -78,6 +78,8 @@
       rows,
       relations,
       flowLayout: ws?.flowLayout ? JSON.parse(JSON.stringify(ws.flowLayout)) : null,
+      ganttFoldRanges: Array.isArray(ws?.ganttFoldRanges) ? JSON.parse(JSON.stringify(ws.ganttFoldRanges)) : [],
+      arrowRoutes: (ws?.arrowRoutes && typeof ws.arrowRoutes === 'object') ? JSON.parse(JSON.stringify(ws.arrowRoutes)) : {},
       updatedAt: ws?.updatedAt || null
     };
   }
@@ -164,6 +166,12 @@
     };
     if (wb?.flowLayout && Array.isArray(wb.flowLayout.systems)) {
       outWs.flowLayout = JSON.parse(JSON.stringify(wb.flowLayout));
+    }
+    if (Array.isArray(wb?.ganttFoldRanges) && wb.ganttFoldRanges.length > 0) {
+      outWs.ganttFoldRanges = JSON.parse(JSON.stringify(wb.ganttFoldRanges));
+    }
+    if (wb?.arrowRoutes && typeof wb.arrowRoutes === 'object' && Object.keys(wb.arrowRoutes).length > 0) {
+      outWs.arrowRoutes = JSON.parse(JSON.stringify(wb.arrowRoutes));
     }
     return outWs;
   }
@@ -498,6 +506,21 @@
     const lFl = lWs.flowLayout ?? null;
     const mergedFlowLayout = (JSON.stringify(lFl) !== JSON.stringify(bFl)) ? lFl : sFl;
 
+    const bGfr = Array.isArray(bWs.ganttFoldRanges) ? bWs.ganttFoldRanges : [];
+    const sGfr = Array.isArray(sWs.ganttFoldRanges) ? sWs.ganttFoldRanges : [];
+    const lGfr = Array.isArray(lWs.ganttFoldRanges) ? lWs.ganttFoldRanges : [];
+    const mergedGanttFoldRanges = (JSON.stringify(lGfr) !== JSON.stringify(bGfr)) ? lGfr : sGfr;
+
+    const bAr = (bWs.arrowRoutes && typeof bWs.arrowRoutes === 'object') ? bWs.arrowRoutes : {};
+    const sAr = (sWs.arrowRoutes && typeof sWs.arrowRoutes === 'object') ? sWs.arrowRoutes : {};
+    const lAr = (lWs.arrowRoutes && typeof lWs.arrowRoutes === 'object') ? lWs.arrowRoutes : {};
+    const mergedArrowRoutes = {};
+    for (const ak of new Set([...Object.keys(bAr), ...Object.keys(sAr), ...Object.keys(lAr)])) {
+      const bv = bAr[ak] ?? null, sv = sAr[ak] ?? null, lv = lAr[ak] ?? null;
+      const chosen = (JSON.stringify(lv) !== JSON.stringify(bv)) ? lv : sv;
+      if (chosen && typeof chosen === 'object') mergedArrowRoutes[ak] = JSON.parse(JSON.stringify(chosen));
+    }
+
     const mergedWs = {
       key: mergeScalar(bWs.key, sWs.key, lWs.key) || sWs.key || lWs.key,
       label: mergeScalar(bWs.label, sWs.label, lWs.label) || sWs.label || lWs.label,
@@ -508,6 +531,12 @@
     };
     if (mergedFlowLayout && Array.isArray(mergedFlowLayout.systems)) {
       mergedWs.flowLayout = JSON.parse(JSON.stringify(mergedFlowLayout));
+    }
+    if (mergedGanttFoldRanges.length > 0) {
+      mergedWs.ganttFoldRanges = JSON.parse(JSON.stringify(mergedGanttFoldRanges));
+    }
+    if (Object.keys(mergedArrowRoutes).length > 0) {
+      mergedWs.arrowRoutes = mergedArrowRoutes;
     }
     return mergedWs;
   }
